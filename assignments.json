@@ -1,0 +1,719 @@
+{
+  "schema": 1,
+  "language": "Rust 1.98.0",
+  "edition": "2024",
+  "target": "x86_64-unknown-linux-gnu",
+  "stages": [
+    {
+      "number": 1,
+      "path": "pa1",
+      "title": "Source and tokens",
+      "mode": "--emit-tokens",
+      "status": "implemented-draft",
+      "scope": "UTF-8, BOM/CRLF/shebang handling, comments, token boundaries, spans",
+      "test_families": [
+        "invalid encodings",
+        "nested comments",
+        "lifetime/character ambiguity",
+        "raw delimiters"
+      ]
+    },
+    {
+      "number": 2,
+      "path": "pa2",
+      "title": "Literals",
+      "mode": "--emit-literals",
+      "status": "implemented-draft",
+      "scope": "Literal values, escapes, suffixes and typed target numeric conversion; contextual lints deferred",
+      "test_families": [
+        "integer boundaries",
+        "floating rounding",
+        "string escapes",
+        "invalid suffixes"
+      ]
+    },
+    {
+      "number": 3,
+      "path": "pa3",
+      "title": "Token trees and attributes",
+      "mode": "--emit-token-trees",
+      "status": "implemented-draft",
+      "scope": "Delimiter trees, attribute/doc syntax and cfg facts; syntax-owned attachment and elision follow in PA5",
+      "test_families": [
+        "nested groups",
+        "mismatched delimiters",
+        "cfg/cfg_attr",
+        "disabled items"
+      ]
+    },
+    {
+      "number": 4,
+      "path": "pa4",
+      "title": "Expressions and statements",
+      "mode": "--emit-ast",
+      "status": "implemented-draft",
+      "scope": "Expression fragments and statements with bounded lookahead; full item/type/pattern grammar and attribute attachment at PA5",
+      "test_families": [
+        "precedence",
+        "blocks",
+        "labels",
+        "loops",
+        "calls",
+        "malformed expressions"
+      ]
+    },
+    {
+      "number": 5,
+      "path": "pa5",
+      "title": "Items types and patterns",
+      "mode": "--emit-crate-ast",
+      "status": "implemented-draft",
+      "scope": "Crate/item/type/pattern syntax, attribute ownership and configuration-aware typed traversal; module loading and names follow at PA6",
+      "test_families": [
+        "functions",
+        "ADTs",
+        "traits",
+        "impls",
+        "generic syntax",
+        "pattern forms"
+      ]
+    },
+    {
+      "number": 6,
+      "path": "pa6",
+      "title": "Modules and names",
+      "mode": "--emit-names",
+      "status": "implemented-draft",
+      "scope": "Crate/module scopes, visibility, namespaces, imports and interning",
+      "test_families": [
+        "shadowing",
+        "globs",
+        "privacy",
+        "module files",
+        "Unicode NFC identity"
+      ]
+    },
+    {
+      "number": 7,
+      "path": "pa7",
+      "title": "Macro matching",
+      "mode": "--emit-expanded",
+      "status": "implemented-draft",
+      "scope": "macro_rules matchers, fragment parser callbacks and transcription",
+      "test_families": [
+        "repetitions",
+        "separators",
+        "ordered rules",
+        "ambiguity",
+        "follow sets"
+      ]
+    },
+    {
+      "number": 8,
+      "path": "pa8",
+      "title": "Expansion and hygiene",
+      "mode": "--emit-expanded-crate",
+      "status": "implemented-draft",
+      "scope": "Worklist expansion, mixed-site hygiene, macro/name resolution, eager builtins and cached source inclusion",
+      "test_families": [
+        "dollar-crate",
+        "generated imports/items",
+        "recursion",
+        "definition/call-site spans",
+        "eager builtin dependencies",
+        "source and resource inclusion",
+        "environment providers"
+      ]
+    },
+    {
+      "number": 9,
+      "path": "pa9",
+      "title": "Types and inference",
+      "mode": "--emit-types",
+      "status": "implemented-draft",
+      "scope": "Canonical structural types, declaration/lifetime elaboration, scalar body constraints, coercions and retained typed facts; later validity obligations remain explicit",
+      "test_families": [
+        "type identity",
+        "numeric fallback",
+        "unresolved variables",
+        "occurs check"
+      ]
+    },
+    {
+      "number": 10,
+      "path": "pa10",
+      "title": "Typed bodies",
+      "mode": "--emit-body-ir",
+      "status": "implemented-draft",
+      "scope": "Typed function/initializer CFGs, snapshot values, places, storage boundaries, evaluation order and explicit pending region obligations",
+      "test_families": [
+        "control-flow joins",
+        "short circuit",
+        "calls",
+        "return paths",
+        "side effects"
+      ]
+    },
+    {
+      "number": 11,
+      "path": "pa11",
+      "title": "Procedural LowIR",
+      "mode": "--emit-lowir",
+      "status": "implemented-draft",
+      "scope": "Checked scalar procedures, initialization/write permission, demanded typed LowIR, native signatures, Rust arithmetic/casts and entry shim",
+      "test_families": [
+        "native scalar/control-flow programs",
+        "checked arithmetic panics",
+        "saturating casts and floating remainder",
+        "calls and stack arguments",
+        "initialization joins",
+        "entry shim and source packages"
+      ]
+    },
+    {
+      "number": 12,
+      "path": "pa12",
+      "title": "Aggregates and layout",
+      "mode": "--emit-lowir",
+      "additional_modes": [
+        "--emit-layouts"
+      ],
+      "status": "implemented-draft",
+      "scope": "Concrete owned aggregates, typed scalar discriminants, cached layouts, checked indexing, by-value calls and zero-sized values",
+      "test_families": [
+        "offsets",
+        "sizes",
+        "alignment",
+        "array indexing",
+        "enum variants",
+        "ZSTs"
+      ]
+    },
+    {
+      "number": 13,
+      "path": "pa13",
+      "title": "Pattern semantics",
+      "mode": "--emit-lowir",
+      "additional_modes": [
+        "--emit-patterns"
+      ],
+      "status": "implemented-draft",
+      "scope": "Owned pattern decisions, guards, conditional bindings and constant patterns; borrowed/text/slice inspection with explicit pending region/loan proofs",
+      "test_families": [
+        "guards",
+        "or-patterns",
+        "slices",
+        "unreachable arms",
+        "missing constructors"
+      ]
+    },
+    {
+      "number": 14,
+      "path": "pa14",
+      "title": "Moves and initialization",
+      "mode": "--emit-ownership",
+      "additional_modes": [
+        "--emit-lowir"
+      ],
+      "status": "implemented",
+      "scope": "Owned move paths, Copy/Clone obligations, definite initialization and maybe-written joins; user-reference loans, outlives and destruction remain separate proofs",
+      "test_families": [
+        "partial moves",
+        "disjoint fields",
+        "reinitialization",
+        "branch/loop joins"
+      ]
+    },
+    {
+      "number": 15,
+      "path": "pa15",
+      "title": "Lifetime contracts",
+      "mode": "--emit-regions",
+      "status": "implemented-draft",
+      "scope": "Region parameters, elision, outlives constraints and reference returns",
+      "test_families": [
+        "valid/invalid returns",
+        "nested references",
+        "caller/callee constraints"
+      ]
+    },
+    {
+      "number": 16,
+      "path": "pa16",
+      "title": "Borrow checking",
+      "mode": "--emit-loans",
+      "status": "implemented-draft",
+      "scope": "Non-lexical lifetimes, reborrows, loans and two-phase borrowing",
+      "test_families": [
+        "last use",
+        "alias conflicts",
+        "reborrows",
+        "field disjointness",
+        "loop loans"
+      ],
+      "additional_modes": [
+        "--emit-lowir"
+      ]
+    },
+    {
+      "number": 17,
+      "path": "pa17",
+      "title": "Destruction",
+      "mode": "--emit-lowir",
+      "status": "implemented-draft",
+      "scope": "Drop scopes, conditional drop flags and cleanup elaboration",
+      "test_families": [
+        "drop order",
+        "moved fields",
+        "partial initialization",
+        "replacement",
+        "early exits"
+      ]
+    },
+    {
+      "number": 18,
+      "path": "pa18",
+      "title": "Generics",
+      "mode": "--emit-lowir",
+      "additional_modes": [
+        "--emit-patterns"
+      ],
+      "status": "implemented-draft",
+      "scope": "Type/const substitution, generic bodies and demanded monomorphization",
+      "test_families": [
+        "instance identity",
+        "recursive demand",
+        "const arguments",
+        "repeated instantiations"
+      ]
+    },
+    {
+      "number": 19,
+      "path": "pa19",
+      "title": "Traits and methods",
+      "mode": "--emit-semantics",
+      "status": "implemented-draft",
+      "scope": "Trait and inherent impls, method lookup, bounds, receiver adjustments",
+      "test_families": [
+        "autoderef/autoref",
+        "qualified calls",
+        "bounds",
+        "ambiguous methods"
+      ],
+      "additional_modes": [
+        "--emit-lowir"
+      ]
+    },
+    {
+      "number": 20,
+      "path": "pa20",
+      "title": "Trait solving",
+      "mode": "--emit-trait-semantics",
+      "status": "implemented-draft",
+      "scope": "Obligations, associated items, normalization and coherence",
+      "test_families": [
+        "projections",
+        "orphan/overlap checks",
+        "recursive goals",
+        "solver caching"
+      ],
+      "additional_modes": [
+        "--emit-lowir"
+      ]
+    },
+    {
+      "number": 21,
+      "path": "pa21",
+      "title": "Advanced generic relationships",
+      "mode": "--emit-generic-semantics",
+      "status": "implemented",
+      "scope": "Variance, higher-ranked bounds, GATs, opaque types and generic drop checking",
+      "test_families": [
+        "binders",
+        "contracts",
+        "families",
+        "opaque",
+        "variance",
+        "dropck",
+        "integration"
+      ],
+      "additional_modes": [
+        "--emit-lowir"
+      ]
+    },
+    {
+      "number": 22,
+      "path": "pa22",
+      "title": "Unsized types",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Slices str metadata, fat pointers, unsizing and coercion sites",
+      "test_families": [
+        "sizedness",
+        "coercions",
+        "projections",
+        "pointers",
+        "addresses",
+        "casts",
+        "constants",
+        "integration"
+      ]
+    },
+    {
+      "number": 23,
+      "path": "pa23",
+      "title": "Trait objects",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Dyn compatibility, object lifetimes, marker obligations, vtables, dispatch, upcasting and dynamic storage tails",
+      "test_families": [
+        "annotations",
+        "conversions",
+        "members",
+        "markers",
+        "hidden-results",
+        "dispatch",
+        "lifetimes",
+        "upcasts",
+        "storage"
+      ]
+    },
+    {
+      "number": 24,
+      "path": "pa24",
+      "title": "Closures",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Capture analysis, environment layout, move capture and call-trait shims",
+      "test_families": [
+        "capture precision",
+        "Fn/FnMut/FnOnce",
+        "moved captures",
+        "closure coercions"
+      ]
+    },
+    {
+      "number": 25,
+      "path": "pa25",
+      "title": "Constant evaluation",
+      "mode": "--emit-constants",
+      "additional_modes": [
+        "--emit-lowir"
+      ],
+      "status": "implemented",
+      "scope": "Const functions, statics, promotions and symbolic allocation provenance",
+      "test_families": [
+        "const restrictions",
+        "pointers",
+        "recursive calls",
+        "limits",
+        "const generics"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "const-memory",
+          "const-callables",
+          "source-runtime"
+        ],
+        "deferred_requirements": [
+          "25.3",
+          "25.4",
+          "25.5",
+          "25.6",
+          "25.7",
+          "25.8",
+          "25.9"
+        ]
+      }
+    },
+    {
+      "number": 26,
+      "path": "pa26",
+      "title": "Language and library hooks",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Operators, indexing, iteration, question-mark, built-in derives and formatting",
+      "test_families": [
+        "desugaring",
+        "trait selection",
+        "early return",
+        "derive bounds",
+        "formatting"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "hook-closure",
+          "format-derive",
+          "generic-transport",
+          "source-runtime"
+        ],
+        "deferred_requirements": [
+          "26.1",
+          "26.3",
+          "26.6",
+          "26.7",
+          "26.8",
+          "26.9",
+          "26.10"
+        ]
+      }
+    },
+    {
+      "number": 27,
+      "path": "pa27",
+      "title": "Unsafe language",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Unsafe operations, raw pointers, unions, packed access and validity",
+      "test_families": [
+        "required unsafe contexts",
+        "alignment",
+        "raw borrows",
+        "union reads"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "raw-validity",
+          "const-memory"
+        ],
+        "deferred_requirements": [
+          "27.4",
+          "27.5",
+          "27.6",
+          "27.7"
+        ]
+      }
+    },
+    {
+      "number": 28,
+      "path": "pa28",
+      "title": "Intrinsics and atomics",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Memory and numeric intrinsics, atomics and volatile operations",
+      "test_families": [
+        "orderings",
+        "compare-exchange",
+        "casts",
+        "u128",
+        "memory overlap"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "intrinsic-closure",
+          "const-memory",
+          "generic-transport",
+          "const-callables",
+          "source-runtime"
+        ],
+        "deferred_requirements": [
+          "28.1",
+          "28.4",
+          "28.5",
+          "28.6"
+        ]
+      }
+    },
+    {
+      "number": 29,
+      "path": "pa29",
+      "title": "Crates and metadata",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Separate compilation, crate identities, metadata and generic body exports",
+      "test_families": [
+        "multi-crate dependencies",
+        "symbol identity",
+        "visibility",
+        "deterministic exports"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "value-metadata",
+          "provided-profile",
+          "generic-transport"
+        ],
+        "deferred_requirements": [
+          "29.2",
+          "29.3",
+          "29.4",
+          "29.5",
+          "29.6"
+        ]
+      }
+    },
+    {
+      "number": 30,
+      "path": "pa30",
+      "title": "Foreign interfaces",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "C ABI, repr attributes, linkage and imported/exported declarations",
+      "test_families": [
+        "repr(C)",
+        "aggregate ABI",
+        "callbacks",
+        "exported globals",
+        "C interoperability"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "ffi-closure",
+          "value-metadata",
+          "generic-transport"
+        ],
+        "deferred_requirements": [
+          "30.5",
+          "30.6"
+        ]
+      }
+    },
+    {
+      "number": 31,
+      "path": "pa31",
+      "title": "Compiler/library bindings",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Source-declared lang items, compiler intrinsics and builtins, internal features and sysroot ownership",
+      "test_families": [
+        "lang-item identity and signatures",
+        "intrinsic declarations and const eligibility",
+        "builtin expansion and capability answers",
+        "duplicate and forged bindings",
+        "panic-abort runtime boundary"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "source-runtime"
+        ],
+        "deferred_requirements": []
+      }
+    },
+    {
+      "number": 32,
+      "path": "pa32",
+      "title": "Pinned core bootstrap",
+      "mode": "--emit-lowir",
+      "suite_kind": "consumers",
+      "status": "implemented",
+      "scope": "Original pinned upstream core, its required internal language features and independently executed consumers",
+      "test_families": [
+        "complete core source build",
+        "real generic bodies across crates",
+        "layout and const trait protocols",
+        "slices iterators and formatting",
+        "deterministic sysroot metadata"
+      ]
+    },
+    {
+      "number": 33,
+      "path": "pa33",
+      "title": "Allocator and alloc bootstrap",
+      "mode": "--emit-lowir",
+      "suite_kind": "consumers",
+      "status": "implemented",
+      "scope": "Allocator/runtime contracts and original upstream alloc with real container and destruction behavior",
+      "test_families": [
+        "allocation and reallocation",
+        "Box Vec String and collections",
+        "allocation failure",
+        "drop and ownership across crates",
+        "allocator ABI and symbols"
+      ]
+    },
+    {
+      "number": 34,
+      "path": "pa34",
+      "title": "Edition and crate build integration",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Rust 2021 and 2024 crate graphs, features, target cfg, build scripts and generated inputs",
+      "test_families": [
+        "per-crate editions",
+        "feature and dependency resolution",
+        "host versus target artifacts",
+        "build script outputs",
+        "reproducible build provenance"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "host-graph-closure"
+        ],
+        "deferred_requirements": []
+      }
+    },
+    {
+      "number": 35,
+      "path": "pa35",
+      "title": "Upstream crate acceptance",
+      "mode": "--emit-lowir",
+      "suite_kind": "consumers",
+      "status": "implemented",
+      "scope": "Original pinned upstream crates (unicode-ident, tinyvec_macros, tinyvec, unicode-normalization) with independent consumers; serde_core and serde_json deferred to PA45",
+      "test_families": [
+        "complete locked dependency graph",
+        "Unicode XID and normalization consumers",
+        "small-vector inline and heap consumers",
+        "deterministic whole-graph reproducibility",
+        "compile time and memory scaling"
+      ],
+      "contract": {
+        "kind": "finite",
+        "carried_by": "pa45",
+        "deferred_units": [
+          "core-crates",
+          "alloc-crates"
+        ],
+        "deferred_requirements": []
+      }
+    },
+    {
+      "number": 36,
+      "path": "pa36",
+      "title": "Std and platform bootstrap",
+      "mode": "--emit-lowir",
+      "suite_kind": "consumers",
+      "status": "implemented",
+      "scope": "Original upstream std for the pinned platform and panic-abort profile, with independent platform consumers",
+      "test_families": [
+        "complete std dependency graph",
+        "platform runtime and linkage",
+        "thread and TLS behavior",
+        "I/O and error consumers",
+        "panic abort and panic hooks"
+      ]
+    },
+    {
+      "number": 37,
+      "path": "pa37",
+      "title": "Reproducible self-hosting",
+      "mode": "--emit-lowir",
+      "suite_kind": "self-hosting",
+      "status": "implemented",
+      "scope": "RustGM built by RustGM through CPPGM: stage 1 passes the PA1-PA24 oracles, stage 2 is byte-identical to stage 1, strict mode with zero bring-up records",
+      "test_families": [
+        "stage 1 against the PA1-PA24 oracles",
+        "stage 1 against stage 2 byte identity",
+        "strict build with zero bring-up records",
+        "reproducible inputs and deterministic output",
+        "bounded build resources"
+      ]
+    }
+  ]
+}
