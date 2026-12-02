@@ -5,6 +5,9 @@ output. Start with [PA1](pa1/README.md) and implement the compiler in `src/`.
 Use Rust, Cargo, Python 3 and GNU Make. The pinned Rust toolchain is declared in
 `rust-toolchain.toml`. The course target is Linux x86-64.
 
+The starter code and original course materials are licensed under [Apache-2.0](LICENSE).
+See [NOTICE](NOTICE) for third-party terms and attribution.
+
 ```sh
 make
 make -C pa1 test
