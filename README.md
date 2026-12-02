@@ -21,6 +21,16 @@ case list and input options. Each fixture's `.ref`, `.ref.stderr`, and
 Test reports are written to `obj/tests/`. Set
 `RUSTGM_TEST_APP=/absolute/path/to/rustgm` to test an existing executable.
 
+For a published assignment export on Linux x86-64, install and run the pinned
+reference compiler with:
+
+```sh
+make setup-reference
+make -C pa1 test RUSTGM_TEST_APP="$(pwd)/obj/reference/rustgm"
+```
+
+`reference.lock.json` ties the executable to the exported source revision and
+CPPGM backend lock. The installer verifies the archive and executable hashes.
 
 ## Course order
 
