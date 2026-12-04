@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Build a procedural-macro host executable with RustGM.
+
+A macro crate becomes a host in two whole-graph sessions over one source
+tree (spec.md, "Procedural-macro hosts"):
+
+1. The interface session expands the std graph, `rustc-literal-escaper`, the
+   original `proc_macro`, the macro crate's dependencies and the macro crate,
+   and writes the interface and the harness crate.
+2. The host session compiles the same graph, then the server crate and the
+   harness crate as the binary, and links it through CPPGM and the host
+   linker.
+
+The graph file names the macro crate's own guests (its dependencies, then the
+crate) and the folders they come from:
+`{"crate": NAME, "guests": [{name, edition, path, cfg, env}, ...],
+"inputs": {TREE_FOLDER: SOURCE, ...}}`. Guest paths are relative to the
+tool's tree, and sources relative to the graph file. The host is a host tool
+(`scripts/host_tools.py`), cached by identity.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+
+import build_self_hosting as whole  # noqa: E402
+import host_tools  # noqa: E402
+
+FORMAT = 'rustgm-proc-macro-host/2'
+SERVER = 'rustgm_proc_macro_server'
+SERVER_INPUTS = {
+    'rustgm/proc-macro-server/src': ROOT / 'dev/proc-macro-server/src',
+    # The server includes the protocol's constants by path from the frontend.
+    'rustgm/src/expand/procedural/protocol.rs': ROOT / 'dev/src/expand/procedural/protocol.rs',
+}
+LIBRARY_GUESTS = [
+    {'name': 'rustc_literal_escaper', 'edition': '2021',
+     'path': 'library/vendor/rustc-literal-escaper-0.0.8/src/lib.rs',
+     'cfg': ['feature="rustc-dep-of-std"']},
+    {'name': 'proc_macro', 'edition': '2024', 'path': 'library/proc_macro/src/lib.rs',
+     'cfg': ['feature="default"', 'feature="rustc-dep-of-std"']},
+]
+
+
+def load(graph_path):
+    graph_path = Path(graph_path).resolve(strict=True)
+    graph = json.loads(graph_path.read_text())
+    name = graph['crate']
+    if not graph['guests'] or graph['guests'][-1]['name'] != name:
+        raise ValueError("the macro crate must be the graph's last guest")
+    inputs = {folder: (graph_path.parent / source).resolve(strict=True)
+              for folder, source in graph['inputs'].items()}
+    return graph, inputs
+
+
+def build(graph_path, compiler, *, cache=host_tools.CACHE, timeout=3600, optimization=1):
+    graph, inputs = load(graph_path)
+    return build_graph(graph, inputs, compiler, cache=cache, timeout=timeout,
+                       optimization=optimization)
+
+
+def build_graph(graph, inputs, compiler, *, cache=host_tools.CACHE, timeout=3600, optimization=1):
+    """Build one macro crate's host from its guests and resolved inputs."""
+    if set(inputs) & set(SERVER_INPUTS):
+        raise ValueError('a macro crate input overlaps the server crate')
+    inputs = {**inputs, **SERVER_INPUTS}
+    name = graph['crate']
+    core, std_guests, _ = host_tools.hosted_configuration.guests()
+    macro_guests = [*std_guests, *LIBRARY_GUESTS, *graph['guests']]
+    harness_relative = f'rustgm/harness/{name}.rs'
+    compiler = Path(compiler).resolve(strict=True)
+
+    def interface(sources, folder, key):
+        expansion = {'core': core, 'guests': macro_guests,
+                     'arguments': ['--proc-macro-crate', name]}
+        arguments, roots = whole.source_arguments(expansion, application=False)
+        # The strict profile selects LowIR; this session only expands.
+        arguments = [argument for argument in arguments if argument != '--emit-lowir']
+        path = folder / f'{name}.interface'
+        harness = sources / harness_relative
+        harness.parent.mkdir(parents=True, exist_ok=True)
+        command = [str(compiler), '--emit-expanded-crate', *arguments,
+                   '--proc-macro-identity', key, '--proc-macro-interface-output', str(path),
+                   '--proc-macro-harness-output', str(harness), roots[0]]
+        result = whole.measure(command, cwd=sources, stdout=folder / 'interface.stdout',
+                               stderr=folder / 'interface.stderr', limit=timeout,
+                               environment=whole.COMPILER_ENVIRONMENT)
+        (folder / 'interface.stdout').unlink()
+        if result['status'] != 0 or result['timed_out'] or not path.is_file():
+            raise ValueError(f'interface session failed; see {folder / "interface.stderr"}')
+        return {'crate': name, 'interface': whole.artifact(path),
+                'interface_seconds': result['seconds']}
+
+    guests = [*LIBRARY_GUESTS, *graph['guests'],
+              {'name': SERVER, 'edition': '2024',
+               'path': 'rustgm/proc-macro-server/src/lib.rs', 'cfg': []},
+              {'name': 'app', 'edition': '2024', 'path': harness_relative, 'cfg': []}]
+    return host_tools.build(name, guests, inputs, compiler,
+                            arguments=['--proc-macro-crate', name], cache=cache,
+                            timeout=timeout, optimization=optimization, prepare=interface)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('graph', type=Path)
+    parser.add_argument('--compiler', type=Path, default=ROOT / 'obj/rust/release/rustgm')
+    parser.add_argument('--cache', type=Path, default=host_tools.CACHE)
+    parser.add_argument('--timeout', type=int, default=3600)
+    parser.add_argument('--optimization', type=int, default=1)
+    args = parser.parse_args()
+    try:
+        record = build(args.graph, args.compiler, cache=args.cache, timeout=args.timeout,
+                       optimization=args.optimization)
+    except (OSError, ValueError, KeyError) as error:
+        print(f'proc-macro host: {error}', file=sys.stderr)
+        return 1
+    print(json.dumps(record, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

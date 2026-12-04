@@ -18,7 +18,9 @@ OUTPUTS = {'lowir': 'program.lowir', 'native_links': 'program.native-links.json'
 PROFILE = ('--emit-lowir', '--cap-lints=allow', '--edition=2024', '--crate-name', 'core',
            '--source-contract-attempted-bytes=4294967295',
            '--source-contract-retained-bytes=4294967295')
-COMPILER_ENVIRONMENT = {**ENVIRONMENT, 'STD_ENV_ARCH': 'x86_64'}
+# A sysroot crate's recorded build-script environment is its own
+# (`--source-guest-env`), never the session's.
+COMPILER_ENVIRONMENT = dict(ENVIRONMENT)
 SUPPORT = ('backend.py', 'host_inputs.py', 'host_process.py', 'native_links.py',
            'package_snapshot.py', 'stage1_run.py', 'target_units.py')
 
@@ -48,8 +50,13 @@ def cfg(arguments, flag, name, settings):
         arguments.extend([flag, setting if name is None else f'{name}={setting}'])
 
 
-def source_arguments(configuration):
-    """Build the strict CLI from an ordered crate plan with explicit cfg resets."""
+def source_arguments(configuration, application=True):
+    """Build the strict CLI from an ordered crate plan with explicit cfg resets.
+
+    The graph ends with the binary guest `app` unless `application` is false,
+    as for a session that only expands its final guest. Optional `arguments`
+    are further driver options, such as a procedural-macro crate's name.
+    """
     core = configuration['core']
     disambiguator = core['disambiguator']
     if identifier(disambiguator) != disambiguator:
@@ -59,7 +66,7 @@ def source_arguments(configuration):
                  '--source-core', f'core@{disambiguator}']
     cfg(arguments, '--cfg', None, core['cfg'])
     guests = configuration['guests']
-    if not isinstance(guests, list) or not guests or guests[-1]['name'] != 'app':
+    if not isinstance(guests, list) or not guests or (application and guests[-1]['name'] != 'app'):
         raise ValueError('the source graph must end with the compiler application')
     names = {'core'}
     for guest in guests:
@@ -72,6 +79,24 @@ def source_arguments(configuration):
         arguments.extend(['--source-guest', f'{name}@{edition}={path}'])
     for guest in guests:
         cfg(arguments, '--source-guest-cfg', guest['name'], guest.get('cfg'))
+    for guest in guests:
+        # A crate's own environment, as Cargo sets a build script's
+        # `rustc-env` and `OUT_DIR` for its crate alone.
+        variables = guest.get('env', {})
+        if not isinstance(variables, dict) or any(
+                not isinstance(key, str) or not key or '=' in key or '\0' in key
+                or not isinstance(value, str) or '\0' in value
+                for key, value in variables.items()):
+            raise ValueError('invalid source guest environment')
+        if variables and guest.get('cfg') is None:
+            raise ValueError('a source guest environment needs the guest\'s own cfg scope')
+        for key, value in sorted(variables.items()):
+            arguments.extend(['--source-guest-env', f"{guest['name']}={key}={value}"])
+    extra = configuration.get('arguments', [])
+    if not isinstance(extra, list) or any(
+            not isinstance(value, str) or not value or '\0' in value for value in extra):
+        raise ValueError('invalid source graph driver arguments')
+    arguments.extend(extra)
     return arguments, roots
 
 
