@@ -48,6 +48,13 @@ def case_edition(case, stage="course"):
     return edition
 
 
+def case_panic(case, stage="course"):
+    strategy = case.get("panic_strategy", "abort")
+    if strategy not in ("abort", "unwind"):
+        raise ValueError(f"{stage}: panic_strategy must be abort or unwind")
+    return strategy
+
+
 def validate_environment(stage, environment):
     if (not isinstance(environment, dict)
             or any(not isinstance(key, str) or not key or "=" in key or "\0" in key
@@ -61,12 +68,17 @@ def library_arguments(case, mode):
     library = case.get("library")
     provider = case.get("source_provider", False)
     program = case.get("source_program", False)
+    object_unit = case.get("object_unit", False)
     if not isinstance(provider, bool) or not isinstance(program, bool):
         raise ValueError("source_provider and source_program must be explicit booleans")
     if provider and program:
         raise ValueError("source_provider and source_program are mutually exclusive")
     kind = case.get("rustc", {}).get("kind")
     library_kind = kind == "library"
+    if type(object_unit) is not bool or (object_unit and (
+            not library_kind or mode != "--emit-lowir" or provider
+            or case.get("native", {}).get("kind") != "object")):
+        raise ValueError("object_unit requires a native object case without source publication")
     if provider and not library_kind:
         raise ValueError("source providers require an explicit library identity")
     if program and (kind != "program" or "crates" in case):
@@ -89,7 +101,7 @@ def library_arguments(case, mode):
     if "--crate-name" in case.get("args", [])[::2]:
         raise ValueError("library identity cannot have a competing crate-name argument")
     context = ["--source-core", f"{name}@{disambiguator}"] if (provider or program) else []
-    artifact = ["--crate-type=lib"] if (library_kind and mode == "--emit-lowir") else []
+    artifact = ["--crate-type=lib"] if (library_kind and mode == "--emit-lowir" and not object_unit) else []
     return [*context, *artifact, "--crate-name", name, "--crate-disambiguator", disambiguator]
 
 
@@ -145,6 +157,7 @@ def load_cases(root, stage, *, unit=None):
             auxiliary.add(file)
         auxiliary.update(validate_inputs(root, stage, case, set(paths), case.get("mode", manifest["mode"])))
         case_edition(case, stage)
+        case_panic(case, stage)
         validate_environment(stage, case.get("environment", {}))
         args = case.get("args", [])
         if "cfg" in case:
@@ -191,6 +204,8 @@ def run_case(root, stage, mode, case, app, timeout, *, graph=None):
     fixture = root / stage / case["path"]
     mode = case.get("mode", mode)
     command = [*app, mode, f"--edition={case_edition(case, stage)}", *case.get("args", []), *library_arguments(case, mode)]
+    if "panic_strategy" in case:
+        command.append(f"--panic={case_panic(case, stage)}")
     data = source_bytes(root, stage, case)
     source = []
     if case.get("input") == "file":

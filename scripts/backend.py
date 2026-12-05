@@ -260,8 +260,10 @@ def build_many(sources, output, *, native_plan=None, native_search=(), native_ob
     if len(native_search) > 1024 or len(native_objects) > 1024:
         raise ValueError("native search/object count exceeds profile budget")
     if len(sources) > 1 or native_plan is not None or native_search or native_objects:
-        libraries = native_links.load(native_plan) if native_plan is not None else []
-        build_objects(sources, output, libraries=libraries, search=native_search, native_objects=native_objects)
+        plan = native_links.read_plan(native_plan) if native_plan is not None else {}
+        build_objects(sources, output, libraries=plan.get("libraries", []),
+                      rust_personality=plan.get("personality") is not None,
+                      search=native_search, native_objects=native_objects)
         return
     tools = load_tools()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -274,18 +276,22 @@ def build_many(sources, output, *, native_plan=None, native_search=(), native_ob
     invoke([tools["lowir2native"], "-O0", "-o", str(output), *units])
 
 
-def build_objects(sources, output, *, libraries=(), search=(), native_objects=(), run=None):
+def build_objects(sources, output, *, libraries=(), rust_personality=False, search=(), native_objects=(), run=None):
     # The executable reader concatenates symbols instead of merging declarations.
     # The object driver validates with the host ABI facts, including SSEUP.
     # The standalone reader deliberately has a narrower executable profile.
     if not sources or any(source.suffix != ".lowir" or not source.is_file() for source in sources):
         raise ValueError("object bridge accepts only existing serialized .lowir inputs")
+    if rust_personality and len(sources) != 1:
+        raise ValueError("the Rust personality requires one whole-graph LowIR input")
     tools = load_tools(("cppgm",))
     output.parent.mkdir(parents=True, exist_ok=True)
     objects = []
     for index, source in enumerate(sources):
         object_file = output.with_suffix(f".unit-{index}.o")
         emit_object(source, object_file, tools, run=run)
+        if rust_personality:
+            bind_rust_personality(object_file, run=run)
         objects.append(str(object_file))
     for path in native_objects:
         verify_object(path)
@@ -308,6 +314,17 @@ def emit_object(source, output, tools, *, run=None):
     # This mode validates serialized LowIR with the host-object ABI facts enabled.
     # The suffix gate prevents the multi-input driver from selecting a frontend.
     (invoke if run is None else run)([tools["cppgm"], "-O0", "-c", str(source), "-o", str(output)])
+    verify_object(output)
+
+
+def bind_rust_personality(output, *, objcopy='objcopy', run=None):
+    # CPPGM v0.13.1 emits GCC-compatible tables but fixes the host personality
+    # to its C++ symbol. Bind both the target and its COMDAT cell per Rust
+    # object so separately compiled C++ code retains its own personality.
+    (invoke if run is None else run)([
+        objcopy, "--redefine-sym", "__gxx_personality_v0=rust_eh_personality",
+        "--redefine-sym", "DW.ref.__gxx_personality_v0=DW.ref.rust_eh_personality", str(output),
+    ])
     verify_object(output)
 
 
@@ -504,6 +521,32 @@ def require_bridge_weak_bindings(module, stated):
         raise ValueError(f"{module.name} does not keep its cell private and defined")
 
 
+def bridge_roundtrip(folder, form, flags, tools):
+    module, view = folder / (form + ".o"), folder / (form + ".lowir")
+    verify_object(module)
+    # Both text views must produce the same object as the in-process bridge.
+    for source, name in ((view, "view"), (folder / "text.lowir", "text")):
+        compiled = folder / f"{form}-{name}.o"
+        invoke([tools["cppgm"], "-O0", *flags, "-c", str(source), "-o", str(compiled)])
+        if module.read_bytes() != compiled.read_bytes():
+            raise ValueError(f"object compiled in process differs from the driver's object "
+                             f"of {source} ({form})")
+    return module, view.read_text()
+
+
+def bridge_unwind(folder, form, flags, tools):
+    module, stated = bridge_roundtrip(folder, form, flags, tools)
+    operations = ("eh_cleanup ^", "eh_try ^", "eh_end", "resume", "eh_catch_all, 1", "exception ptr")
+    if not all(operation in stated for operation in operations):
+        raise ValueError(f"the bridge's library view lost unwind operations ({form})")
+    observer = folder / f"{form}-observer"
+    invoke(["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror",
+            str(ROOT / "tests/backend/exception-observer.cc"), str(module), "-o", str(observer)])
+    result = subprocess.run([str(observer)], capture_output=True, timeout=5)
+    if result.returncode or result.stdout or result.stderr:
+        raise ValueError(f"the bridge object failed to clean up or catch a C++ exception ({form})")
+
+
 def test_bridge():
     """The Rust side of the library handshake: the module of library.c, built
     through RustGM's LowIR model and stated by the bridge crate."""
@@ -527,19 +570,10 @@ def test_bridge():
                          + result.stderr.decode(errors="replace"))
     strict = ["cc", "-std=c11", "-Wall", "-Wextra", "-Werror"]
     for form, flags in (("fixed", []), ("pic", ["-fPIC"])):
-        module, view = folder / (form + ".o"), folder / (form + ".lowir")
-        verify_object(module)
-        stated = view.read_text()
+        module, stated = bridge_roundtrip(folder, form, flags, tools)
         missing = [words for words in BRIDGE_TEXT if words not in stated]
         if missing:
             raise ValueError(f"the bridge's library view lacks {missing}")
-        # The library's view and RustGM's own text must both make this object:
-        # the bridge states the module the reader builds from that text.
-        for source, name in ((view, "view"), (folder / "text.lowir", "text")):
-            compiled = folder / f"{form}-{name}.o"
-            invoke([tools["cppgm"], "-O0", *flags, "-c", str(source), "-o", str(compiled)])
-            if module.read_bytes() != compiled.read_bytes():
-                raise ValueError(f"object compiled in process differs from the driver's object of the {name} ({form})")
         require_bridge_weak_bindings(module, stated)
         require_instruction(module, "movntps", "0f 2b", ("rg_library_stream",))
         observer = folder / (form + "-observer")
@@ -547,6 +581,7 @@ def test_bridge():
         result = subprocess.run([str(observer)], capture_output=True, timeout=5)
         if result.returncode or result.stdout or result.stderr:
             raise ValueError(f"object the bridge compiled did not link and compute its declared results ({form})")
+        bridge_unwind(folder / "unwind", form, flags, tools)
     print("PASS: the in-process bridge states RustGM's LowIR to the library; its objects equal the driver's "
           "objects of the library view and of RustGM's text, and link")
 
@@ -587,11 +622,16 @@ def main():
             sys.stdout.write(library_config())
         elif args.source and args.o:
             if args.emit_object:
-                if args.native_links or args.native_search or args.native_object:
+                if args.native_search or args.native_object:
                     raise ValueError("native dependencies require final executable linking")
                 if len(args.source) != 1:
                     raise ValueError("object bridge requires exactly one LowIR input")
+                plan = native_links.read_plan(args.native_links) if args.native_links else {}
+                if plan.get("schema") == 1:
+                    raise ValueError("native dependencies require final executable linking")
                 build_object(args.source[0].resolve(), args.o.resolve())
+                if plan.get("personality") is not None:
+                    bind_rust_personality(args.o.resolve())
             else:
                 build_many([source.resolve() for source in args.source], args.o.resolve(),
                            native_plan=args.native_links, native_search=args.native_search,
