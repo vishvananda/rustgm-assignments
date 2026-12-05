@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "source_commit": "6ac0f1023af81db8d10a7a356686e892e78945ef",
-  "backend_commit": "c37fb6f9de8fa22d3ae66364951928f39bbd5e25",
-  "backend_lock_sha256": "7bca4d7fd93a061364999b53146af359141aaf03738c30c278664c6c920e852f",
+  "source_commit": "d904b1fed303db902df1abe740f4dc70e245a242",
+  "backend_commit": "187a6d5ff7e981de3ed79821fc3d38606f5175db",
+  "backend_lock_sha256": "fab3bdf3880afa827653a9e6204084698259adb1eed48e22badff8df960fee98",
   "target": "x86_64-unknown-linux-gnu",
   "profile": "release",
-  "url": "https://github.com/vishvananda/rustgm/releases/download/reference-binaries/rustgm-reference-6ac0f1023af8-324dc8cedb3b60995be9d6a6542683f7ed85290cf28b8c78d0a0ea667ac4d00d.tar.gz",
-  "archive_sha256": "324dc8cedb3b60995be9d6a6542683f7ed85290cf28b8c78d0a0ea667ac4d00d",
-  "binary_sha256": "eff636a3287d349d7fc03c459f643c0918b9f1db0875e204faca9c9fdc4f8879"
+  "url": "https://github.com/vishvananda/rustgm/releases/download/reference-binaries/rustgm-reference-d904b1fed303-d7442352a31c4a5f369d0ef63831598fc704ccb146d8b99dadb564885ae8f031.tar.gz",
+  "archive_sha256": "d7442352a31c4a5f369d0ef63831598fc704ccb146d8b99dadb564885ae8f031",
+  "binary_sha256": "f732a230d07971addee95c45a1cf5b136ea32aade4f101c0eae3cd3503e251d6"
 }

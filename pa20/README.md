@@ -43,7 +43,19 @@ method contracts and demanded bodies. Preserve declaration-time formation and
 lifetime obligations even if the resulting type no longer mentions their inputs.
 Keep retained declaration field types available for variance while layout consumes
 normalized storage. Associated equality is not injective: equal output types do
-not establish equality of Self or any trait argument.
+not establish equality of Self or any trait argument. An associated equality
+whose subject still holds inference variables, such as `<E<?X> as It>::Item ==
+u16` from a blanket implementation's condition, infers them through the member
+of the only implementation header that can match that subject; ambiguous headers
+and a differing member still reject. A subject whose trait input is itself a
+projection, such as a flattened iterator's
+`<<I as Iter>::Item as IntoIter>::Item` while its element is an open integer,
+leaves the member to ordinary normalization. A selected implementation's member
+that names a header variable only a projection premise determines, as `T` in
+`impl<'a, T: 'a + Copy, I: Iter<Item = &'a T>> Iter for Copied<I>`, takes that
+premise's own normal form, so `next` on a `Copied` chain over open integers
+yields the slice's own integer before `+=` or an `Iter<Item = u8>` bound fixes
+it (`tests/spec/projections/member-inference/`).
 
 Support inherent associated type aliases on concrete closed owners when the
 source enables `inherent_associated_types`. A type and function of the same
@@ -103,7 +115,20 @@ the selected impl, member, substitutions and proof obligations for later phases.
 Keep immutable environments fixed for each query. A compatible candidate
 must satisfy its input equations under the current assumptions. Reject a
 candidate that would have to equate a rigid associated type with an
-unjustified parameter or concrete type. A caller premise can supply the
+unjustified parameter or concrete type. A projection left in two complete
+normal forms is a rigid alias: relate it to an application of the same
+associated item through its inputs, whose lifetimes become region obligations.
+An impl header whose trait argument projects through an impl lifetime, as in
+`impl<'de, A: Seq<'de>> Convert<'de, A::Error> for D<A>`, therefore applies to
+`<D<A> as Convert<'de, A::Error>>` and satisfies its own result bounds (see
+`tests/spec/projected-lifetime-headers/`). Applications of one associated item
+to identical inputs are one type before those inputs are known. Two pending
+projections of `Res<?V, ?E>` are therefore equal without inferring either
+variable; applications to different inputs stay distinct. A copy of a
+projection under new regions, such as a projected receiver mapped into a
+method's lifetimes, is a new application and needs its own normal form even
+when no other projection is pending (`tests/spec/pending-projections/`).
+A caller premise can supply the
 projection that fixes an inferred trait argument. Preserve that projection
 when checking the argument's type and coercion. Do not publish an unfinished
 declaration environment to break a dependency cycle. Structural type caches must

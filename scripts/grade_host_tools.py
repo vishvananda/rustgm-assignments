@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Grade PA38: build scripts and procedural-macro hosts compiled by RustGM.
+"""Grade a host-tools stage (PA38, PA39): build scripts and procedural-macro
+hosts compiled by RustGM, and the expansions and programs that use them.
 
-`pa38/tests/outcomes.json` declares every case before any reference exists.
+`STAGE/tests/outcomes.json` declares every case before any reference exists.
 `scripts/host_tools_oracle.py` then records the pinned rustc's results as the
-references, under `pa38/tests/oracles/`, and their hashes in
-`pa38/tests/oracles.json`. This grader builds every host tool with the
+references, under `STAGE/tests/oracles/`, and their hashes in
+`STAGE/tests/oracles.json`. This grader builds every host tool with the
 candidate (cached by identity, `scripts/host_tools.py`) and compares:
 
 - **scripts:** each build script's status, directives, generated files and
@@ -12,8 +13,9 @@ candidate (cached by identity, `scripts/host_tools.py`) and compares:
   with the RustGM-built script
 - **macros:** each macro crate's host, over original crates configured by the
   RustGM-built scripts
-- **expansions:** `--emit-expanded-crate` cases, whose `OUT` literal equals
-  what the rustc-built program prints, and whose failures are diagnosed
+- **expansions:** `--emit-expanded-crate` cases, whose `OUT` literal (or the
+  declared `constants`, one per line) equals what the rustc-built program
+  prints, and whose failures are diagnosed
 - **programs:** native programs whose output equals the rustc-built ones'
 - **identity** and **scaling** checks
 """
@@ -29,19 +31,22 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import backend  # noqa: E402
 from resource_runner import quiet_crash_reports  # noqa: E402
+import build_environment  # noqa: E402
 import build_self_hosting as whole  # noqa: E402
 import grade_pa34_driver  # noqa: E402
 import host_tools  # noqa: E402
 import proc_macro_host  # noqa: E402
 import setup_rust_src  # noqa: E402
 
-STAGE = ROOT / 'pa38'
+NAME = 'pa38'
+STAGE = ROOT / NAME
 TESTS = STAGE / 'tests'
 TARGET = 'x86_64-unknown-linux-gnu'
 PROBE = ROOT / 'scripts/script_probe.py'
@@ -55,10 +60,19 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def select(stage):
+    """Grade `stage`, a host-tools assignment such as `pa38` or `pa39`."""
+    global NAME, STAGE, TESTS
+    if stage not in setup_rust_src.HOST_TOOL_CRATES:
+        raise ValueError(f'{stage}: not a host-tools stage')
+    NAME, STAGE = stage, ROOT / stage
+    TESTS = STAGE / 'tests'
+
+
 def load():
     outcomes = json.loads((TESTS / 'outcomes.json').read_text())
-    if outcomes.get('schema') != 1 or outcomes.get('stage') != 'pa38':
-        raise ValueError('pa38: malformed outcomes')
+    if outcomes.get('schema') != 1 or outcomes.get('stage') != NAME:
+        raise ValueError(f'{NAME}: malformed outcomes')
     declared = set()
     for script in outcomes['scripts']:
         if 'package' in script and script['package'].startswith('tests/'):
@@ -67,37 +81,61 @@ def load():
         if 'package' in library:
             declared.add(f"{library['package']}/{library['root']}")
     for macro in outcomes['macros']:
-        declared.add(f"{macro['package']}/src/lib.rs")
+        if 'package' in macro:
+            declared.add(f"{macro['package']}/src/lib.rs")
     for case in outcomes['expansions']:
         declared.add(f"tests/expansion/{case['name']}.rs")
     for program in outcomes['programs']:
         declared.add(f"tests/native/{program['name']}.rs")
     present = {path.relative_to(STAGE).as_posix() for path in TESTS.rglob('*.rs')}
     if present != declared:
-        raise ValueError(f'pa38: declared and present sources differ: {sorted(present ^ declared)}')
+        raise ValueError(f'{NAME}: declared and present sources differ: {sorted(present ^ declared)}')
     return outcomes
 
 
 def oracles():
     receipt = json.loads((TESTS / 'oracles.json').read_text())
     if receipt.get('outcomes_sha256') != sha256((TESTS / 'outcomes.json').read_bytes()):
-        raise ValueError('pa38: the oracles were recorded for other outcomes')
+        raise ValueError(f'{NAME}: the oracles were recorded for other outcomes')
     present = {path.relative_to(STAGE).as_posix()
                for path in (TESTS / 'oracles').rglob('*') if path.is_file()}
     if present != set(receipt['files']):
-        raise ValueError('pa38: the oracle files differ from their receipt')
+        raise ValueError(f'{NAME}: the oracle files differ from their receipt')
     for relative, digest in receipt['files'].items():
         if sha256((STAGE / relative).read_bytes()) != digest:
-            raise ValueError(f'pa38: oracle {relative} differs from its recorded hash')
+            raise ValueError(f'{NAME}: oracle {relative} differs from its recorded hash')
     return receipt
 
 
 def package_dir(entry):
     """A script's or library's package root: an original crate or a fixture."""
     if 'crate' in entry:
-        vendor = setup_rust_src.ensure_vendor_crates(ROOT, crates=setup_rust_src.PA38_CRATES)
+        vendor = setup_rust_src.ensure_vendor_crates(
+            ROOT, crates=setup_rust_src.HOST_TOOL_CRATES[NAME])
         return vendor / entry['crate']
     return (STAGE / entry['package']).resolve(strict=True)
+
+
+def package_environment(entry, package):
+    """Cargo's package environment for a crate's compiles and its script run: an
+    original crate's from its manifest; a fixture package, which has none,
+    declares its folder's name and version 0.0.0."""
+    if 'crate' in entry:
+        identity = re.fullmatch(r'(.+?)-(\d+\.\d+\.\d+.*)', package.name)
+        if identity is None:
+            raise ValueError(f'crate folder {package.name} lacks its version')
+        return build_environment.package_environment(
+            SimpleNamespace(root=package, name=identity[1], version=identity[2]))
+    environment = {'CARGO_MANIFEST_DIR': str(package), 'CARGO_PKG_NAME': package.name,
+                   'CARGO_PKG_VERSION': '0.0.0', 'CARGO_PKG_AUTHORS': ''}
+    for key, value in (('MAJOR', '0'), ('MINOR', '0'), ('PATCH', '0'), ('PRE', '')):
+        environment['CARGO_PKG_VERSION_' + key] = value
+    return environment
+
+
+def crate_environment(entry, package, name):
+    """The environment Cargo gives one crate's compile."""
+    return {**package_environment(entry, package), 'CARGO_CRATE_NAME': name}
 
 
 def feature_cfgs(features):
@@ -106,13 +144,11 @@ def feature_cfgs(features):
 
 def script_environment(entry, package, out_dir, log, compiler):
     """PA34's declared environment for one script run."""
-    name, _, version = package.name.rpartition('-') if 'crate' in entry else (package.name, '', '0.0.0')
     environment = {
         'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'OUT_DIR': str(out_dir),
         'TARGET': TARGET, 'HOST': TARGET, 'NUM_JOBS': '1', 'OPT_LEVEL': '0',
         'DEBUG': 'false', 'PROFILE': 'debug', 'CARGO_ENCODED_RUSTFLAGS': '',
-        'CARGO_PKG_NAME': name, 'CARGO_PKG_VERSION': version or '0.0.0',
-        'CARGO_MANIFEST_DIR': str(package), 'CARGO_CFG_TARGET_OS': 'linux',
+        **package_environment(entry, package), 'CARGO_CFG_TARGET_OS': 'linux',
         'CARGO_CFG_TARGET_ARCH': 'x86_64', 'CARGO_CFG_TARGET_POINTER_WIDTH': '64',
         'CARGO_CFG_TARGET_ENDIAN': 'little', 'CARGO_CFG_TARGET_FAMILY': 'unix',
         'CARGO_CFG_UNIX': '', 'CARGO_CFG_PANIC': 'abort',
@@ -225,7 +261,7 @@ class Grader:
             row['error'] = str(error)
         self.rows.append(row)
         verdict = 'PASS' if error is None else f'FAIL — {error}'
-        print(f'pa38/{family}/{name}: {verdict}', flush=True)
+        print(f'{NAME}/{family}/{name}: {verdict}', flush=True)
 
     # Build scripts ---------------------------------------------------------
     def script(self, entry):
@@ -258,7 +294,8 @@ class Grader:
                 self.record('scripts', entry['name'], error)
         with ThreadPoolExecutor(max_workers=self.jobs) as pool:
             list(pool.map(task, self.outcomes['scripts']))
-        self.pa34_driver()
+        if any(entry['name'] == 'pa34-driver' for entry in self.outcomes['scripts']):
+            self.pa34_driver()
 
     def pa34_driver(self):
         """PA34's driver, replayed twice with its RustGM-built script."""
@@ -289,20 +326,19 @@ class Grader:
         library = self.outcomes['libraries'][name]
         package = package_dir(library)
         cfg = feature_cfgs(library['features'])
-        environment = {}
+        environment = crate_environment(library, package, name)
         if library.get('script'):
             observed = self.scripts.get(library['script'])
             if observed is None:
                 raise ValueError(f"library {name} lacks its script {library['script']}")
-            cfgs, environment = directives(observed['stdout'])
+            cfgs, variables = directives(observed['stdout'])
             cfg += cfgs
+            environment.update(variables)
             environment['OUT_DIR'] = str(generated_store(observed['out_dir']))
         root = Path(library['root'])
         folder = f'crates/{name}/{root.parent.as_posix()}'
         guest = {'name': name, 'edition': library['edition'],
-                 'path': f'crates/{name}/{root.as_posix()}', 'cfg': cfg}
-        if environment:
-            guest['env'] = environment
+                 'path': f'crates/{name}/{root.as_posix()}', 'cfg': cfg, 'env': environment}
         return guest, {folder: package / root.parent}
 
     def libraries(self, names):
@@ -325,10 +361,11 @@ class Grader:
     def host(self, macro):
         guests, inputs = self.libraries(macro.get('dependencies', []))
         name = macro['name']
-        package = (STAGE / macro['package']).resolve(strict=True)
+        package = package_dir(macro)
         graph = {'crate': name, 'guests': [*guests, {
             'name': name, 'edition': macro['edition'], 'path': f'macros/{name}/src/lib.rs',
-            'cfg': []}]}
+            'cfg': feature_cfgs(macro.get('features', [])),
+            'env': crate_environment(macro, package, name)}]}
         inputs[f'macros/{name}/src'] = package / 'src'
         return proc_macro_host.build_graph(graph, inputs, self.app, timeout=COMPILE_TIMEOUT)
 
@@ -384,7 +421,11 @@ class Grader:
         if case['status'] == 0:
             if stderr and not case.get('stderr_contains'):
                 raise ValueError(f'unexpected stderr: {stderr[:400]}')
-            value = constant(result.stdout.decode(), 'OUT')
+            # The rustc-built program prints each named constant on its own line.
+            view = result.stdout.decode()
+            names = case.get('constants')
+            value = (constant(view, 'OUT') if names is None
+                     else ''.join(constant(view, name) + '\n' for name in names))
             expected = (TESTS / 'oracles/expansion' / f"{case['name']}.out").read_text()
             if value != expected:
                 raise ValueError(f'OUT differs from the rustc-built program\'s: {first_difference(value, expected)}')
@@ -571,6 +612,7 @@ def main(argv=None):
     quiet_crash_reports()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--app', default=str(ROOT / 'obj/rust/release/rustgm'))
+    parser.add_argument('--stage', default='pa38', help='the host-tools stage to grade')
     parser.add_argument('--jobs', type=int, default=int(os.environ.get('RUSTGM_TEST_JOBS', '2')))
     parser.add_argument('--family', action='append', choices=FAMILIES,
                         help='run only these families (scripts and macros run when later ones need them)')
@@ -578,13 +620,15 @@ def main(argv=None):
     parser.add_argument('--evidence-root', type=Path, default=ROOT / 'obj/tests')
     args = parser.parse_args(argv)
     try:
+        select(args.stage)
+        declared = json.loads((TESTS / 'suite.json').read_text())['families']
         outcomes = load()
         receipt = oracles()
         if args.case:
             for family in ('expansions', 'programs'):
                 outcomes[family] = [case for case in outcomes[family] if case['name'] in args.case]
-        families = set(args.family or FAMILIES)
-        work = (args.evidence_root / 'pa38' / str(time.time_ns())).resolve()
+        families = set(args.family or declared)
+        work = (args.evidence_root / NAME / str(time.time_ns())).resolve()
         work.mkdir(parents=True)
         grader = Grader(args.app, outcomes, receipt, work, args.jobs)
         started = time.monotonic()
@@ -601,15 +645,15 @@ def main(argv=None):
         if 'scaling' in families:
             grader.scaling()
         passed = sum(row['passed'] for row in grader.rows)
-        result = {'schema': 1, 'stage': 'pa38', 'app': str(grader.app),
+        result = {'schema': 1, 'stage': NAME, 'app': str(grader.app),
                   'app_sha256': whole.digest(grader.app), 'families': sorted(families),
                   'seconds': round(time.monotonic() - started, 3), 'rows': grader.rows}
         (work / 'results.json').write_text(json.dumps(result, indent=2, default=str) + '\n')
-        print(f'pa38: {passed}/{len(grader.rows)} in {result["seconds"]:.1f}s')
+        print(f'{NAME}: {passed}/{len(grader.rows)} in {result["seconds"]:.1f}s')
         print(f'Evidence: {work.relative_to(ROOT)}')
         return 0 if passed == len(grader.rows) else 1
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-        print(f'pa38 grading error: {error}', file=sys.stderr)
+        print(f'{NAME} grading error: {error}', file=sys.stderr)
         return 2
 
 

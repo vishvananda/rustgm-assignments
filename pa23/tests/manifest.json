@@ -1717,6 +1717,22 @@
       }
     },
     {
+      "path": "tests/spec/dispatch/object-dispatch/object-inherited-region-result.rs",
+      "exit_status": 0,
+      "features": [
+        "pa23.dispatch"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
       "path": "tests/spec/dispatch/object-dispatch/object-intrinsic-outlives.rs",
       "exit_status": 0,
       "features": [
@@ -2151,6 +2167,38 @@
         "emit": "obj"
       },
       "maintainer_origin": "dev/tests/object_dispatch.rs:CASES",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/dispatch/object-dispatch/object-projected-field.rs",
+      "exit_status": 0,
+      "features": [
+        "pa23.dispatch"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/dispatch/object-dispatch/object-projected-drop-field.rs",
+      "exit_status": 0,
+      "features": [
+        "pa23.dispatch"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
       "native": {
         "kind": "execute",
         "outcome": "pass"
@@ -2885,6 +2933,90 @@
         "emit": "obj"
       },
       "maintainer_origin": "dev/tests/object_conversions.rs:erased_referent_must_outlive_the_object_bound"
+    },
+    {
+      "path": "tests/spec/lifetimes/supertrait-bindings/implied-type.rs",
+      "exit_status": 0,
+      "features": [
+        "pa23.lifetimes"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/lifetimes/supertrait-bindings/implied-nested.rs",
+      "exit_status": 0,
+      "features": [
+        "pa23.lifetimes"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/lifetimes/supertrait-bindings/implied-region.rs",
+      "exit_status": 0,
+      "features": [
+        "pa23.lifetimes"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/lifetimes/supertrait-bindings/required-at-use.rs",
+      "exit_status": 1,
+      "features": [
+        "pa23.lifetimes"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/lifetimes/supertrait-bindings/unrelated-binding.rs",
+      "exit_status": 1,
+      "features": [
+        "pa23.lifetimes"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/lifetimes/supertrait-bindings/declared-bound-not-implied.rs",
+      "exit_status": 1,
+      "features": [
+        "pa23.lifetimes"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj"
+      }
     },
     {
       "path": "tests/spec/markers/auto-bounds/auto-conditional-slot.rs",

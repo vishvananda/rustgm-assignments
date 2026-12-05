@@ -15,6 +15,11 @@ existing LowIR backend contract.
   marker-only objects and aliases. Distinguish user traits from builtin markers
   by resolved identity. Retain the binding time of defaulted object lifetimes,
   including defaults supplied by container parameters and supertraits.
+  An object also keeps the equalities that its principal's supertraits bind
+  for `Self`. Their results' outlives requirements are the object's own:
+  required where its type is written and implied by a signature that names it.
+  The trait's own where-clauses are neither; see
+  `tests/spec/lifetimes/supertrait-bindings/`.
 - Check dyn compatibility before forming an object. Reject incompatible
   supertraits, associated constants, unrestricted generic methods, required
   generic associated types and forbidden uses of `Self`. Respect `Self: Sized`
@@ -32,7 +37,8 @@ existing LowIR backend contract.
   selected table without changing the established packing and validity checks.
   Raw dereference semantics remain owned by PA27.
 - Dispatch shared/mutable receiver methods, inherited and default methods,
-  associated argument/results, and lifetime-generic methods. Reified methods use
+  associated argument/results (including a result an inherited binding fixes to
+  the object's lifetime), and lifetime-generic methods. Reified methods use
   ordinary callable identities. Prove additional method conditions at the call
   or reification site; an absent conditional method slot is no proof of a bound.
 - Implement structural `Send`, `Sync`, `Unpin`, `UnwindSafe` and `RefUnwindSafe`
