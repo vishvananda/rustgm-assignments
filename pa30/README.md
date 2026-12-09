@@ -83,3 +83,18 @@ make -C pa30 test
 
 The manifest declares expected LowIR and diagnostics, and names any C sources
 needed by executable cases in `native.providers`.
+
+The [source artifact fixture](tests/spec/source-variadic-import/outcomes.json)
+checks generic library bodies that call a private C variadic import directly
+and through a function pointer. A fresh consumer instantiates both bodies,
+and a C observer reads the promoted integer and double through `va_arg`.
+Run `scripts/check_source_artifact_clients.py
+--case source-variadic-import` with the compiler, pinned rustc and a fresh
+output directory.
+
+The [weak static fixture](tests/spec/source-weak-static-storage/outcomes.json)
+instantiates generic source bodies in a fresh consumer. The provider supplies
+the storage for the weak addresses. The C observer checks the address of
+linked data, calls the linked callback and observes null for missing data and
+an empty Option for the missing callback. Run the same checker with
+`--case source-weak-static-storage`.

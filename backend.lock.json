@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "repository": "https://github.com/vishvananda/cppgm",
-  "release": "v0.13.1",
-  "commit": "187a6d5ff7e981de3ed79821fc3d38606f5175db",
+  "release": "v0.13.4",
+  "commit": "1bfec8c765cff252346424b2f743f84c8091b0d1",
   "target": "x86_64-linux",
   "sha256": {
-    "lowir": "044780f80a1f2e4f3ea45bd89bdf1c48e9072b47faf32c460911d2fa7eab6756",
-    "lowir2native": "8380eb958375f5105cd52431d2413bb84740f86ad6ea99b8d38e4b43407bf522"
+    "lowir": "987f7b5268542ab56e3829d84d4dad15222e8054844534f5be08843db728c99f",
+    "lowir2native": "89bc757c776a3d963916122d599aabd7a5fd51672586e180e71b4afaa7da7fc8"
   },
   "optional": {
     "object": {
-      "commit": "187a6d5ff7e981de3ed79821fc3d38606f5175db",
+      "commit": "1bfec8c765cff252346424b2f743f84c8091b0d1",
       "target": "x86_64-linux",
       "object_format": "elf64-x86-64",
       "capabilities": [
@@ -18,22 +18,22 @@
         "assembly"
       ],
       "sha256": {
-        "cppgm": "07ca9d59f3ae5e3581c52c15fa61d53c94af0c518416bf018b041ee52b734954"
+        "cppgm": "08d961588074e40d7b487738a18337112d60c01191a45251cb34d6ba50987a7d"
       }
     },
     "library": {
-      "commit": "187a6d5ff7e981de3ed79821fc3d38606f5175db",
+      "commit": "1bfec8c765cff252346424b2f743f84c8091b0d1",
       "target": "x86_64-linux",
       "abi_version": 5,
       "sha256": {
-        "ir_symbol_model.h": "57f173eaa1ddba0ed03507d21eddd7b23889f829ee43586f5ff7bd562ab45f82",
-        "lowir_c_vocabulary.h": "7936b9b5b623ea130be4633f027415d1ea4828bbb83b2269e953a8328c044c57",
-        "lowir_interface.h": "962efdb24e6d443ef89cdadeb899bdb3ba9eac91811d19be74814b59f6ef532b",
+        "ir_symbol_model.h": "ead1c65b176606f3fdd0b321c6c0044ec77dbff85dfc873d55b32b2c45686cee",
+        "lowir_c_vocabulary.h": "e3859cec86cd88443eade91dedacd8f54489ece7c34ed69e933419f99fdf7072",
+        "lowir_interface.h": "cd1a952658032305c9a5be1150c7456681a6019389f6b33af416b58df7d860eb",
         "lowir_local_model.h": "c86e297feb696a680fb5a71cd660a616dbdcd35f2240b7940aa24b51ab76fa0b",
         "lowir_model.h": "6b837fee4b987ad3a5eed88f191e12805bcda89db7cc51d3c19166c5230ba467",
         "lowir_records.h": "2510c117cadadaec532c0e6265c41296377e1811d85e8b7e889aafdcfcd543a0",
-        "libcppgm_lowir.a": "c93bb395a30c9dd7670ec08c028d503b2b94ddc0786fe5f4962281c5efc8354e",
-        "libcppgm_lowir.so": "800d3f0e46f981cd5323056694381259f0bc979fc9533212e50fb30321331b14"
+        "libcppgm_lowir.a": "fae14cb92ee40d23bb06eac6b1c92d8b15fa039bbe36b866638688cc1b1d90e0",
+        "libcppgm_lowir.so": "f66f818f81f600feea6b2879890226e08bda4aee0eea1498eb7620abd06ca05f"
       }
     }
   }

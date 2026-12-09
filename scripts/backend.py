@@ -51,6 +51,41 @@ BRIDGE_TEXT = (
     "operand obj<64x64>",
     "use 0 0 512 0",
     "    asm @",
+    "vector pmaddwd ",
+    "vector pmaddubsw ",
+    "vector pmulhrsw ",
+    "vector psadbw ",
+    "vector pshufb ",
+    "vector psignb ",
+    "vector psignd ",
+    "vector psignw ",
+    "vector cmpps ",
+    "vector cmppd ",
+    "vector cmpss ",
+    "vector cmpsd ",
+    "vector minps ",
+    "vector minpd ",
+    "vector minss ",
+    "vector minsd ",
+    "vector maxps ",
+    "vector maxpd ",
+    "vector maxss ",
+    "vector maxsd ",
+    "vector rcpss ",
+    "vector rsqrtss ",
+    "vector rcpps ",
+    "vector rsqrtps ",
+    "vector dpps ",
+    "vector dppd ",
+    "vector insertps ",
+    "vector roundps ",
+    "vector roundpd ",
+    "vector roundss ",
+    "vector roundsd ",
+    "vector phminposuw ",
+    "vector ptestz ",
+    "vector ptestc ",
+    "vector ptestnzc ",
 )
 # The bridge crate builds apart from the frontend's Cargo cache.
 BRIDGE_TARGET = ROOT / "obj" / "rust" / "bridge"
@@ -318,7 +353,7 @@ def emit_object(source, output, tools, *, run=None):
 
 
 def bind_rust_personality(output, *, objcopy='objcopy', run=None):
-    # CPPGM v0.13.1 emits GCC-compatible tables but fixes the host personality
+    # The pinned CPPGM emits GCC-compatible tables with the host personality set
     # to its C++ symbol. Bind both the target and its COMDAT cell per Rust
     # object so separately compiled C++ code retains its own personality.
     (invoke if run is None else run)([
