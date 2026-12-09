@@ -1,0 +1,25 @@
+# PA38 fixture ownership
+
+[outcomes.json](outcomes.json) declares every case before any reference was
+recorded, and `scripts/grade_host_tools.py` refuses an undeclared `.rs` file.
+`scripts/host_tools_oracle.py --record` records the pinned rustc's results in
+[oracles/](oracles) and their hashes in [oracles.json](oracles.json). It
+refuses to record when rustc contradicts a declared outcome. Never edit an
+oracle by hand.
+
+| Folder | Family | Contents |
+| --- | --- | --- |
+| `build-scripts/` | build scripts | Scripts with generated files, cfg, env and warning directives, consumed by a library that also reads its package environment; a script that exits 3; a script that panics |
+| `macros/` | host/target split | Four macro crates: `introspect` (transport and span callbacks), `isolation` (statics, output, environment and failures), `hygiene` (call, mixed and def sites) and `course` (over original proc-macro2 and quote) |
+| `expansion/` | token transport, isolation, expansion failures | One crate per case. A success defines `OUT`; the rustc-built program prints it |
+| `native/` | native runs | Programs built through the LowIR pipeline and run |
+
+The original crates (unicode-ident 1.0.26, proc-macro2 1.0.107, quote 1.0.47)
+come from `scripts/setup_rust_src.py --with-pa35-crates`, checked against their
+locked SHA-256s. PA34's driver case reuses
+[pa34/tests/build-driver/gen_lib](../../pa34/tests/build-driver/gen_lib).
+
+A new case is declared in `outcomes.json` first. A failure case also declares
+`rustc_status`, which the oracle checks. It is null where rustc has no
+counterpart, such as a host that times out or cannot start. Attribute and
+derive entries are PA39 cases.

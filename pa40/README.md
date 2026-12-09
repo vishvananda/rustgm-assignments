@@ -1,0 +1,48 @@
+# RustGM Programming Assignment 40 — Panic and unwinding
+
+Extend [PA36](../pa36/README.md)'s panic-abort profile with unwinding.
+Reuse [PA17](../pa17/README.md)'s cleanup plans and
+[PA30](../pa30/README.md)'s foreign-call rules.
+
+## Required implementation
+
+Retain the selected panic strategy and callable unwind policy during
+checking and lowering. In unwind mode, execute required cleanup on
+exceptional paths. Run each required destructor exactly once and preserve
+the original cleanup ordering. Handle a second panic during unwinding
+according to the selected runtime. Keep the existing abort behavior
+available.
+
+Use the declared runtime, personality, and cleanup representation.
+Implement `C-unwind` interoperability and enforce the selected caller
+and callee's unwind boundary. Extend [PA32's `ffi_unwind_calls` check](../pa32/README.md#diagnostics-used-by-core)
+to foreign calls that can propagate an unwind through their enclosing
+function. Check the required lowering and runtime capabilities with the
+pinned CPPGM backend.
+
+## Tool surface
+
+Select the panic profile with `--panic=abort` or `--panic=unwind`. The
+default is `abort`. The strategy determines `cfg(panic)` and
+`ffi_unwind_calls`. A propagating body reports calls to foreign
+`C-unwind` declarations or through `C-unwind` pointers under the scoped
+lint policy. A closure uses its own Rust calling convention.
+
+Preserve the strategy in callable and link information. Link and run
+unwinding programs through the configured runtime and the host ELF object
+backend. The whole-graph unwind profile compiles the original `std` and
+`panic_unwind` sources and links the host unwinder. Macro hosts use the same
+profile. Macros can catch their own panic payloads. Unhandled panics report
+through the original bridge.
+
+## Check your implementation
+
+Test a panic with ownership cleanup, a destructor that panics during
+unwinding, propagation across a permitted C-unwind boundary, and
+abort-mode execution. Observe the destructor sequence in the running
+program as well as its termination.
+
+Run `make test-pa40` from the repository root. With a prebuilt compiler,
+`scripts/check_pa40_unwind.py --app PATH` runs the native comparisons through
+the storage wrapper. The [fixture guide](tests/README.md) describes the
+declared outcomes.
