@@ -414,8 +414,7 @@
         "carried_by": "pa45",
         "deferred_units": [
           "const-memory",
-          "const-callables",
-          "source-runtime"
+          "const-callables"
         ],
         "deferred_requirements": [
           "25.3",
@@ -446,15 +445,10 @@
         "kind": "finite",
         "carried_by": "pa45",
         "deferred_units": [
-          "hook-closure",
           "format-derive",
-          "generic-transport",
-          "source-runtime"
+          "generic-transport"
         ],
         "deferred_requirements": [
-          "26.1",
-          "26.3",
-          "26.6",
           "26.7",
           "26.8",
           "26.9",
@@ -479,14 +473,11 @@
         "kind": "finite",
         "carried_by": "pa45",
         "deferred_units": [
-          "raw-validity",
           "const-memory"
         ],
         "deferred_requirements": [
           "27.4",
-          "27.5",
-          "27.6",
-          "27.7"
+          "27.5"
         ]
       }
     },
@@ -508,15 +499,12 @@
         "kind": "finite",
         "carried_by": "pa45",
         "deferred_units": [
-          "intrinsic-closure",
           "const-memory",
           "generic-transport",
-          "const-callables",
-          "source-runtime"
+          "const-callables"
         ],
         "deferred_requirements": [
           "28.1",
-          "28.4",
           "28.5",
           "28.6"
         ]
@@ -570,7 +558,6 @@
         "kind": "finite",
         "carried_by": "pa45",
         "deferred_units": [
-          "ffi-closure",
           "value-metadata",
           "generic-transport"
         ],
@@ -597,9 +584,7 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "source-runtime"
-        ],
+        "deferred_units": [],
         "deferred_requirements": []
       }
     },
@@ -786,6 +771,42 @@
         "--emit-lowir",
         "--emit-loans",
         "--emit-crate-ast"
+      ]
+    },
+    {
+      "number": 42,
+      "path": "pa42",
+      "title": "Target-specific closure",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Target attributes and assembly contracts against explicit backend capabilities",
+      "test_families": [
+        "asm constraints",
+        "target features",
+        "unsupported capability rejection"
+      ],
+      "additional_modes": [
+        "--emit-types"
+      ]
+    },
+    {
+      "number": 43,
+      "path": "pa43",
+      "title": "Async lowering",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Async functions/blocks, suspension liveness and future state machines",
+      "test_families": [
+        "poll transitions",
+        "stored locals",
+        "readiness",
+        "suspension state"
+      ],
+      "additional_modes": [
+        "--emit-types",
+        "--emit-crate-ast",
+        "--emit-expanded-crate",
+        "--emit-names"
       ]
     }
   ]

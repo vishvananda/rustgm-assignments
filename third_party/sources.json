@@ -229,6 +229,150 @@
       "adaptation": "none; original bytes retained",
       "oracle": "compile-fail",
       "owning_assignment": "pa2"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/eflags.rs",
+      "destination": "pa42/tests/upstream/rust/eflags.rs",
+      "sha256": "9662f8eaabf031a5c941ea3e9473bd781115fb2581c7e0c38d8e8ae18beb92d9",
+      "adaptation": "none; original bytes retained; x86-64 function bodies are inserted verbatim into the no_core fixture",
+      "oracle": "source-integer-assembly/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/cpuid.rs",
+      "destination": "pa42/tests/upstream/rust/cpuid.rs",
+      "sha256": "7061c9caa88fe5ddeff983f94cb921c921f948f85bd483c56fd62001136747c3",
+      "adaptation": "none; original bytes retained; declaration and complete active tail are inserted verbatim into an authored generic wrapper",
+      "oracle": "source-fixed-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/sse2.rs",
+      "destination": "pa42/tests/upstream/rust/sse2.rs",
+      "sha256": "d156dbd31cc547034e7950cc169943e9ec69bfc3e74911f0529d6fca3030c7a5",
+      "adaptation": "none; original bytes retained; complete _mm_stream_si32 declaration and body inserted verbatim into a source provider",
+      "oracle": "source-fixed-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/sse41.rs",
+      "destination": "pa42/tests/upstream/rust/sse41.rs",
+      "sha256": "cf570ce5b07bf529bbf7e7759701a52a09e0ad119108ed58c600886e7f651647",
+      "adaptation": "none; original bytes retained; complete _mm_stream_load_si128 declaration and body inserted verbatim into a source provider",
+      "oracle": "source-memory-assembly/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/avx.rs",
+      "destination": "pa42/tests/upstream/rust/avx.rs",
+      "sha256": "c50244e9e20413e5044d101b5ba63792dd730afcb31c0338f213092c69968e00",
+      "adaptation": "none; original bytes retained; selected complete streaming functions inserted verbatim into source-wide-registers",
+      "oracle": "source-wide-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/avx2.rs",
+      "destination": "pa42/tests/upstream/rust/avx2.rs",
+      "sha256": "658c474f8b9a798c190095562504727e1a4ece787dd6798b85a3bcbfacb6b172",
+      "adaptation": "none; original bytes retained; selected complete streaming functions inserted verbatim into source-wide-registers",
+      "oracle": "source-wide-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+      "destination": "pa42/tests/upstream/rust/avx512f.rs",
+      "sha256": "4af745549c5b2767a496732d06fd8325b1ad46705f648aebc0656a330e0e28c1",
+      "adaptation": "none; original bytes retained; selected complete streaming functions inserted verbatim into source-wide-registers",
+      "oracle": "source-wide-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/bt.rs",
+      "destination": "pa42/tests/upstream/rust/x86_bt.rs",
+      "sha256": "af67a510f27a4db2f62658d055e004f390429bd1e1a23c273796ac8bf586777a",
+      "adaptation": "none; the original 64-bit pointer macro and four functions are used verbatim",
+      "oracle": "source-byte-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86_64/bt.rs",
+      "destination": "pa42/tests/upstream/rust/x86_64_bt.rs",
+      "sha256": "5be7e08dc0b9eb3227790e33731b8052ca901790692f5dc76a3a2bd657c6ed72",
+      "adaptation": "none; the original 64-bit pointer macro and four functions are used verbatim",
+      "oracle": "source-byte-registers/outcomes.json",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/compiler-builtins/compiler-builtins/src/probestack.rs",
+      "destination": "pa42/tests/upstream/rust/probestack.rs",
+      "sha256": "0ee11ae0cce89f3727341bb825e235736a4f666c5f04c9ac5303ba2f30fa460b",
+      "adaptation": "none; complete original module used by asm-native/custom-stack-control.json",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs",
+      "destination": "pa42/tests/upstream/rust/avx512fp16.rs",
+      "sha256": "52c4ac09a450232c95add80327ecd8747448eb3d5e245adcab02501feebc9f51",
+      "adaptation": "none; selected functions or macros inserted byte for byte by asm-native/fp16-control.json",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/macros.rs",
+      "destination": "pa42/tests/upstream/rust/x86_macros.rs",
+      "sha256": "6dcbb17e71adbd31fce60f1838aa0f3cef392c359c2601d96b1986075bf89d8e",
+      "adaptation": "none; selected functions or macros inserted byte for byte by asm-native/fp16-control.json",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/x86/sse.rs",
+      "destination": "pa42/tests/upstream/rust/sse.rs",
+      "sha256": "1fb5cd529eca1b2f1afc7c809357bd7d5be62b60555984fa2c31f53ad47842a8",
+      "adaptation": "none; selected declarations or functions appear byte for byte in the SIMD arithmetic fixture",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/core/src/intrinsics/simd/mod.rs",
+      "destination": "pa42/tests/upstream/rust/simd_intrinsics.rs",
+      "sha256": "07df38c7ccb6ddccbdf7c905869adc2d2a3af77a70c69e2b2e7cfdd3efff838b",
+      "adaptation": "none; selected declarations or functions appear byte for byte in the SIMD arithmetic fixture",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/simd.rs",
+      "destination": "pa42/tests/upstream/rust/stdarch_simd.rs",
+      "sha256": "e015a74955dff1f3a989387937ec1cd25934e533600bd6858f0887c2255b0e94",
+      "adaptation": "none; original SIMD minimum and maximum helpers appear byte for byte in the SIMD arithmetic fixture",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
+    },
+    {
+      "repository": "rust",
+      "path": "library/stdarch/crates/core_arch/src/macros.rs",
+      "destination": "pa42/tests/upstream/rust/core_arch_macros.rs",
+      "sha256": "1dbdf5eb7d56f5a5765aae6d616d04bdad7bbfd465d891f94b8779afe808d723",
+      "adaptation": "none; the original SIMD shuffle type and macro appear byte for byte in the SIMD arithmetic fixture",
+      "oracle": "source-fragment",
+      "owning_assignment": "pa42"
     }
   ]
 }
