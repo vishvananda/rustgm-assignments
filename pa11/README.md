@@ -13,7 +13,7 @@ compact IDs, per-function slots/temporaries/literals/argument arenas, stable
 emission identities and a worklist that emits each demanded function once.
 No parsing, resolution, inference, literal decoding or rendered phase transport
 belongs in lowering. No rustc, C++ source or reference executable may implement
-a failed Rust frontend phase. The external backend accepts LowIR only.
+a failed Rust frontend phase. CPPGM accepts checked LowIR, not Rust source.
 
 The executable profile includes unit, bool, char, all twelve integer types,
 f32/f64, zero-sized function items, function pointers, locals, assignments,
@@ -108,21 +108,30 @@ make -C pa11 test
 ```
 
 [The manifest](tests/manifest.json) defines the expected LowIR, diagnostics,
-and exit statuses. To run the assignment's empty `main` fixture in the
-student repository, install the pinned backend and use the build below.
+and exit statuses.
+
+**Use the CPPGM library for native builds.** Pass your checked program to the
+library in memory, emit an ELF object, and let the host linker link it. Start
+with the [C example](../examples/lowir-library/return42.c) in the student
+repository:
+
+```sh
+make setup-backend
+make backend-example
+```
+
+Keep `--emit-lowir` for PA11's text checks and for debugging. To inspect the
+text and try the compatibility runner, build and run the empty `main` fixture:
 
 ```sh
 make
-make setup-backend
 obj/student/release/rustgm --emit-lowir -o obj/program.lowir pa11/tests/spec/entry/empty.rs
 python3 scripts/backend.py obj/program.lowir -o obj/program
 ./obj/program
 ```
 
 The empty program exits 0. For your own nontrivial examples, check the
-program's scalar results and any expected abort behavior. The optional
-[C example](../examples/lowir-library/return42.c) shows how to construct
-LowIR with the CPPGM library and link its object output.
+program's scalar results and any expected abort behavior.
 
 Lowering must be linear in emitted IR, with iterative demand and CFG
 traversal. Use a bounded monotone worklist and packed bitsets for the
