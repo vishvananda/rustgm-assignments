@@ -412,19 +412,8 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "const-memory",
-          "const-callables"
-        ],
-        "deferred_requirements": [
-          "25.3",
-          "25.4",
-          "25.5",
-          "25.6",
-          "25.7",
-          "25.8",
-          "25.9"
-        ]
+        "deferred_units": [],
+        "deferred_requirements": []
       }
     },
     {
@@ -444,16 +433,8 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "format-derive",
-          "generic-transport"
-        ],
-        "deferred_requirements": [
-          "26.7",
-          "26.8",
-          "26.9",
-          "26.10"
-        ]
+        "deferred_units": [],
+        "deferred_requirements": []
       }
     },
     {
@@ -472,13 +453,8 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "const-memory"
-        ],
-        "deferred_requirements": [
-          "27.4",
-          "27.5"
-        ]
+        "deferred_units": [],
+        "deferred_requirements": []
       }
     },
     {
@@ -498,16 +474,8 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "const-memory",
-          "generic-transport",
-          "const-callables"
-        ],
-        "deferred_requirements": [
-          "28.1",
-          "28.5",
-          "28.6"
-        ]
+        "deferred_units": [],
+        "deferred_requirements": []
       }
     },
     {
@@ -526,18 +494,8 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "value-metadata",
-          "provided-profile",
-          "generic-transport"
-        ],
-        "deferred_requirements": [
-          "29.2",
-          "29.3",
-          "29.4",
-          "29.5",
-          "29.6"
-        ]
+        "deferred_units": [],
+        "deferred_requirements": []
       }
     },
     {
@@ -557,14 +515,8 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "value-metadata",
-          "generic-transport"
-        ],
-        "deferred_requirements": [
-          "30.5",
-          "30.6"
-        ]
+        "deferred_units": [],
+        "deferred_requirements": []
       }
     },
     {
@@ -637,9 +589,7 @@
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "host-graph-closure"
-        ],
+        "deferred_units": [],
         "deferred_requirements": []
       }
     },
@@ -650,21 +600,19 @@
       "mode": "--emit-lowir",
       "suite_kind": "consumers",
       "status": "implemented",
-      "scope": "Original pinned upstream crates (unicode-ident, tinyvec_macros, tinyvec, unicode-normalization) with independent consumers; serde_core and serde_json deferred to PA45",
+      "scope": "Original pinned upstream crates across core-crates (itoa, serde_core), alloc-crates (itoa, memchr, zmij, serde_core, serde_json), and unicode-crates (unicode-ident, tinyvec_macros, tinyvec, unicode-normalization) with RustGM-compiled build scripts and independent consumers",
       "test_families": [
-        "complete locked dependency graph",
-        "Unicode XID and normalization consumers",
-        "small-vector inline and heap consumers",
+        "complete locked dependency graphs",
+        "core-only itoa and serde_core consumers",
+        "alloc-only serde_json and zmij consumers",
+        "Unicode XID, normalization, and tinyvec consumers",
         "deterministic whole-graph reproducibility",
         "compile time and memory scaling"
       ],
       "contract": {
         "kind": "finite",
         "carried_by": "pa45",
-        "deferred_units": [
-          "core-crates",
-          "alloc-crates"
-        ],
+        "deferred_units": [],
         "deferred_requirements": []
       }
     },
@@ -825,6 +773,61 @@
         "self references",
         "async closures/traits"
       ]
+    },
+    {
+      "number": 45,
+      "path": "pa45",
+      "title": "Frontend acceptance",
+      "mode": "--emit-lowir",
+      "status": "implemented",
+      "scope": "Complete language/library census, upstream crate corpus, debug locations, reproducibility and scaling; full self-hosting with every Rust crate compiled by RustGM",
+      "test_families": [
+        "all previous stages",
+        "round trips",
+        "no stubs",
+        "deterministic output",
+        "performance",
+        "upstream library and crate acceptance",
+        "full self-hosting"
+      ],
+      "carries": {
+        "pa25": {
+          "units": [],
+          "requirements": []
+        },
+        "pa26": {
+          "units": [],
+          "requirements": []
+        },
+        "pa27": {
+          "units": [],
+          "requirements": []
+        },
+        "pa28": {
+          "units": [],
+          "requirements": []
+        },
+        "pa29": {
+          "units": [],
+          "requirements": []
+        },
+        "pa30": {
+          "units": [],
+          "requirements": []
+        },
+        "pa31": {
+          "units": [],
+          "requirements": []
+        },
+        "pa34": {
+          "units": [],
+          "requirements": []
+        },
+        "pa35": {
+          "units": [],
+          "requirements": []
+        }
+      }
     }
   ]
 }
