@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "cbae870609fda8f6aeee7f42b3af0d4529275c1d",
+  "source_commit": "b1cb99cca92c84de749c6feabff303016dbbfb26",
   "backend_lock_sha256": "ce7942441f9ffa8731c950a1dee809e8cc2f58abee66b70a8c4a86726321c94c",
   "cases": {
     "pa1": 51,
@@ -48,6 +48,1268 @@
     "pa43": 22,
     "pa44": 12,
     "pa45": 10
+  },
+  "verification": {
+    "schema": 1,
+    "driver": "scripts/verify_assignment.py",
+    "stages": {
+      "pa1": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 51,
+            "unit": "cases",
+            "declared": 51
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa2": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 142,
+            "unit": "cases",
+            "declared": 142
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa3": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 93,
+            "unit": "cases",
+            "declared": 93
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa4": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 203,
+            "unit": "cases",
+            "declared": 203
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa5": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 236,
+            "unit": "cases",
+            "declared": 236
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa6": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 260,
+            "unit": "cases",
+            "declared": 260
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa7": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 183,
+            "unit": "cases",
+            "declared": 183
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa8": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 136,
+            "unit": "cases",
+            "declared": 136
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa9": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 203,
+            "unit": "cases",
+            "declared": 203
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa10": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 81,
+            "unit": "cases",
+            "declared": 81
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa11": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 192,
+            "unit": "cases",
+            "declared": 192
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa12": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 125,
+            "unit": "cases",
+            "declared": 125
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa13": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 810,
+            "unit": "cases",
+            "declared": 810
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa14": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 124,
+            "unit": "cases",
+            "declared": 124
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa15": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 206,
+            "unit": "cases",
+            "declared": 206
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa16": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 353,
+            "unit": "cases",
+            "declared": 353
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa17": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 208,
+            "unit": "cases",
+            "declared": 208
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa18": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 522,
+            "unit": "cases",
+            "declared": 522
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa19": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 1264,
+            "unit": "cases",
+            "declared": 1264
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa20": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 1665,
+            "unit": "cases",
+            "declared": 1665
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa21": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 894,
+            "unit": "cases",
+            "declared": 894
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa22": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 393,
+            "unit": "cases",
+            "declared": 393
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa23": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 429,
+            "unit": "cases",
+            "declared": 429
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa24": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 802,
+            "unit": "cases",
+            "declared": 802
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa25": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 488,
+            "unit": "cases",
+            "declared": 488
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa26": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 955,
+            "unit": "cases",
+            "declared": 955
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa27": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 410,
+            "unit": "cases",
+            "declared": 410
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa28": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 633,
+            "unit": "cases",
+            "declared": 633
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa29": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 274,
+            "unit": "cases",
+            "declared": 274
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa30": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 178,
+            "unit": "cases",
+            "declared": 178
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa31": {
+        "ordinary": [
+          "text"
+        ],
+        "full": [
+          "text"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 60,
+            "unit": "cases",
+            "declared": 60
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa32": {
+        "ordinary": [
+          "consumers"
+        ],
+        "full": [
+          "consumers"
+        ],
+        "gates": {
+          "consumers": {
+            "target": "test",
+            "count": 18,
+            "unit": "cases",
+            "declared": 18
+          }
+        },
+        "progress": [
+          "consumers"
+        ]
+      },
+      "pa33": {
+        "ordinary": [
+          "consumers"
+        ],
+        "full": [
+          "consumers"
+        ],
+        "gates": {
+          "consumers": {
+            "target": "test",
+            "count": 12,
+            "unit": "cases",
+            "declared": 12
+          }
+        },
+        "progress": [
+          "consumers"
+        ]
+      },
+      "pa34": {
+        "ordinary": [
+          "text",
+          "driver"
+        ],
+        "full": [
+          "text",
+          "driver"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 54,
+            "unit": "cases",
+            "declared": 54
+          },
+          "driver": {
+            "target": "test-driver",
+            "count": 1,
+            "unit": "gate"
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa35": {
+        "ordinary": [
+          "consumers"
+        ],
+        "full": [
+          "consumers"
+        ],
+        "gates": {
+          "consumers": {
+            "target": "test",
+            "count": 12,
+            "unit": "cases",
+            "declared": 12
+          }
+        },
+        "progress": [
+          "consumers"
+        ]
+      },
+      "pa36": {
+        "ordinary": [
+          "consumers"
+        ],
+        "full": [
+          "consumers"
+        ],
+        "gates": {
+          "consumers": {
+            "target": "test",
+            "count": 14,
+            "unit": "cases",
+            "declared": 14
+          }
+        },
+        "progress": [
+          "consumers"
+        ]
+      },
+      "pa37": {
+        "ordinary": [],
+        "full": [
+          "self-hosting"
+        ],
+        "gates": {
+          "self-hosting": {
+            "target": "test",
+            "count": 4,
+            "unit": "cases",
+            "declared": 4,
+            "optimization": 3,
+            "artifacts": [
+              "object",
+              "lowir"
+            ],
+            "ladder": "pa1-pa24",
+            "checks": [
+              "stage1",
+              "ladder",
+              "stage2",
+              "compare",
+              "negative-controls"
+            ],
+            "ladder_checks": [
+              "text:pa1",
+              "text:pa2",
+              "text:pa3",
+              "text:pa4",
+              "text:pa5",
+              "text:pa6",
+              "text:pa7",
+              "text:pa8",
+              "text:pa9",
+              "text:pa10",
+              "text:pa11",
+              "text:pa12",
+              "text:pa13",
+              "text:pa14",
+              "text:pa15",
+              "text:pa16",
+              "text:pa17",
+              "text:pa18",
+              "text:pa19",
+              "text:pa20",
+              "text:pa21",
+              "text:pa22",
+              "text:pa23",
+              "text:pa24"
+            ]
+          }
+        },
+        "progress": [
+          "stage1"
+        ]
+      },
+      "pa38": {
+        "ordinary": [
+          "host-tools"
+        ],
+        "full": [
+          "host-tools"
+        ],
+        "gates": {
+          "host-tools": {
+            "target": "test",
+            "count": 49,
+            "unit": "cases",
+            "declared": 46,
+            "case_ids": [
+              "expansions/abort",
+              "expansions/captures",
+              "expansions/construct",
+              "expansions/counter",
+              "expansions/course-describe",
+              "expansions/crate-root",
+              "expansions/derive-as-bang",
+              "expansions/docs",
+              "expansions/echo-spacing",
+              "expansions/environment",
+              "expansions/from-str",
+              "expansions/groups",
+              "expansions/hygiene-def",
+              "expansions/hygiene-mixed",
+              "expansions/lex-error",
+              "expansions/literals",
+              "expansions/missing-host",
+              "expansions/nested",
+              "expansions/noisy",
+              "expansions/other-host",
+              "expansions/panic-message",
+              "expansions/panic-payload",
+              "expansions/paths",
+              "expansions/rebuild-spacing",
+              "expansions/refuse",
+              "expansions/spacing",
+              "expansions/spans",
+              "expansions/spin",
+              "expansions/unknown-entry",
+              "expansions/unparsable",
+              "expansions/words",
+              "identity/host-keys",
+              "macros/course",
+              "macros/hygiene",
+              "macros/introspect",
+              "macros/isolation",
+              "programs/counter",
+              "programs/course",
+              "programs/generated",
+              "programs/hygiene",
+              "programs/introspection",
+              "scaling/echo",
+              "scripts/directives",
+              "scripts/exits",
+              "scripts/pa34-driver",
+              "scripts/pa34-driver-replay",
+              "scripts/panics",
+              "scripts/proc-macro2",
+              "scripts/quote"
+            ]
+          }
+        },
+        "progress": [
+          "host-tools"
+        ]
+      },
+      "pa39": {
+        "ordinary": [
+          "host-tools"
+        ],
+        "full": [
+          "host-tools"
+        ],
+        "gates": {
+          "host-tools": {
+            "target": "test",
+            "count": 18,
+            "unit": "cases",
+            "declared": 18,
+            "case_ids": [
+              "expansions/attribute-arguments",
+              "expansions/attribute-configured",
+              "expansions/attribute-groups",
+              "expansions/attribute-inner",
+              "expansions/attribute-order",
+              "expansions/attribute-statement",
+              "expansions/course-derive",
+              "expansions/derive-as-attribute",
+              "expansions/helper-without-derive",
+              "macros/probe",
+              "macros/serde_derive",
+              "programs/helper-scope",
+              "programs/probes",
+              "programs/serde-roundtrip",
+              "scripts/proc-macro2",
+              "scripts/quote",
+              "scripts/serde",
+              "scripts/serde_core"
+            ]
+          }
+        },
+        "progress": [
+          "host-tools"
+        ]
+      },
+      "pa40": {
+        "ordinary": [
+          "text",
+          "native"
+        ],
+        "full": [
+          "text",
+          "native"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 7,
+            "unit": "cases",
+            "declared": 7
+          },
+          "native": {
+            "target": "test-native",
+            "count": 21,
+            "unit": "cases",
+            "case_ids": [
+              "tests/spec/native-unwind/abort.rs#0",
+              "tests/spec/native-unwind/abort.rs#1",
+              "tests/spec/native-unwind/abort.rs#2",
+              "tests/spec/native-unwind/abort.rs#3",
+              "tests/spec/native-unwind/abort.rs#4",
+              "tests/spec/native-unwind/abort.rs#5",
+              "tests/spec/native-unwind/unwind.rs#0",
+              "tests/spec/native-unwind/unwind.rs#1",
+              "tests/spec/native-unwind/unwind.rs#2",
+              "tests/spec/native-unwind/unwind.rs#3",
+              "tests/spec/native-unwind/unwind.rs#4",
+              "tests/spec/native-unwind/unwind.rs#5",
+              "payload-and-guards",
+              "normal",
+              "return",
+              "assign",
+              "double",
+              "binding",
+              "break",
+              "array",
+              "macro-unwind"
+            ]
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa41": {
+        "ordinary": [
+          "text",
+          "native"
+        ],
+        "full": [
+          "text",
+          "native"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 430,
+            "unit": "cases",
+            "declared": 430
+          },
+          "native": {
+            "target": "test-native",
+            "count": 1,
+            "unit": "gate"
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa42": {
+        "ordinary": [
+          "text",
+          "targets",
+          "hosted"
+        ],
+        "full": [
+          "text",
+          "targets",
+          "hosted"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 76,
+            "unit": "cases",
+            "declared": 76
+          },
+          "targets": {
+            "target": "test-targets",
+            "count": 1,
+            "unit": "gate"
+          },
+          "hosted": {
+            "target": "test-hosted",
+            "count": 64,
+            "unit": "fixtures",
+            "case_ids": [
+              "pa42-hosted-avx-floating-tests",
+              "pa42-hosted-avx-unaligned-load",
+              "pa42-hosted-avx-zero",
+              "pa42-hosted-avx2-integers",
+              "pa42-hosted-avx512-bfloat",
+              "pa42-hosted-avx512-bit-shuffle",
+              "pa42-hosted-avx512-complex-half",
+              "pa42-hosted-avx512-fixup",
+              "pa42-hosted-avx512-float-arithmetic",
+              "pa42-hosted-avx512-float-casts",
+              "pa42-hosted-avx512-float-transforms",
+              "pa42-hosted-avx512-fused-math",
+              "pa42-hosted-avx512-gpr-conversions",
+              "pa42-hosted-avx512-half-arithmetic",
+              "pa42-hosted-avx512-half-predicates",
+              "pa42-hosted-avx512-half-transforms",
+              "pa42-hosted-avx512-integer-lanes",
+              "pa42-hosted-avx512-intersection",
+              "pa42-hosted-avx512-narrow-integer-fp16",
+              "pa42-hosted-avx512-scalar-predicates",
+              "pa42-hosted-bmi",
+              "pa42-hosted-cache-flush-opt",
+              "pa42-hosted-carry",
+              "pa42-hosted-crypto",
+              "pa42-hosted-f16c-narrowing",
+              "pa42-hosted-float-comparisons",
+              "pa42-hosted-float-extrema",
+              "pa42-hosted-float-masks",
+              "pa42-hosted-fxsr",
+              "pa42-hosted-gfni-wide",
+              "pa42-hosted-gfni",
+              "pa42-hosted-half-masks",
+              "pa42-hosted-indexed-memory",
+              "pa42-hosted-masked-compaction",
+              "pa42-hosted-masked-narrowing",
+              "pa42-hosted-packed-conversions",
+              "pa42-hosted-packed-float-integers",
+              "pa42-hosted-packed-half-integers",
+              "pa42-hosted-packed-int-float",
+              "pa42-hosted-packed-int-half",
+              "pa42-hosted-packed-shifts",
+              "pa42-hosted-packed-shuffles",
+              "pa42-hosted-packed-strings",
+              "pa42-hosted-prefetch",
+              "pa42-hosted-processor-reads",
+              "pa42-hosted-quoted-assembly",
+              "pa42-hosted-reciprocal",
+              "pa42-hosted-scalar-conversions",
+              "pa42-hosted-scalar-status",
+              "pa42-hosted-sha",
+              "pa42-hosted-sliding-sad",
+              "pa42-hosted-sse-integers",
+              "pa42-hosted-sse3-sse42",
+              "pa42-hosted-sse41",
+              "pa42-hosted-stdarch",
+              "pa42-hosted-ternary-logic",
+              "pa42-hosted-two-table-permute",
+              "pa42-hosted-unavailable-rtm",
+              "pa42-hosted-vaes",
+              "pa42-hosted-vnni",
+              "pa42-hosted-vpclmul",
+              "pa42-hosted-x86-control",
+              "pa42-hosted-xcr",
+              "pa42-hosted-xstate"
+            ],
+            "execution": "compile-all-run-supported"
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa43": {
+        "ordinary": [
+          "text",
+          "hosted"
+        ],
+        "full": [
+          "text",
+          "hosted"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 22,
+            "unit": "cases",
+            "declared": 22
+          },
+          "hosted": {
+            "target": "test-hosted",
+            "count": 29,
+            "unit": "fixtures",
+            "case_ids": [
+              "pa43-hosted-async-arguments",
+              "pa43-hosted-async-branches",
+              "pa43-hosted-async-field-captures",
+              "pa43-hosted-async-owned-child",
+              "pa43-hosted-async-owned-output",
+              "pa43-hosted-async-partial-storage",
+              "pa43-hosted-async-residual",
+              "pa43-hosted-async-stack-borrows",
+              "pa43-hosted-async-stack-cleanup",
+              "pa43-hosted-async-stack-unwind",
+              "pa43-hosted-async-static-places",
+              "pa43-hosted-async",
+              "pa43-hosted-coroutine-field-captures",
+              "pa43-hosted-coroutine-owned-return",
+              "pa43-hosted-generated-coroutine",
+              "pa43-hosted-generator-captures",
+              "pa43-hosted-generator-edges",
+              "pa43-hosted-generator-field-captures",
+              "pa43-hosted-generator-item-context",
+              "pa43-hosted-generator-owned-items",
+              "pa43-hosted-generator-stack-cleanup",
+              "pa43-hosted-generator-storage",
+              "pa43-hosted-generic-resumables",
+              "pa43-hosted-interrupted-returns",
+              "pa43-hosted-nested-resumables",
+              "pa43-hosted-operand-storage",
+              "pa43-hosted-pin-macro",
+              "pa43-hosted-wide-state",
+              "pa43-hosted-yield-places"
+            ]
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa44": {
+        "ordinary": [
+          "text",
+          "hosted",
+          "source-transport"
+        ],
+        "full": [
+          "text",
+          "hosted",
+          "source-transport"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 12,
+            "unit": "cases",
+            "declared": 12
+          },
+          "hosted": {
+            "target": "test-hosted",
+            "count": 29,
+            "unit": "fixtures",
+            "case_ids": [
+              "pa44-hosted-array-async-drop",
+              "pa44-hosted-async-box-cleanup-unwind",
+              "pa44-hosted-async-box-cleanup",
+              "pa44-hosted-async-enum-cleanup-leaf-unwind",
+              "pa44-hosted-async-enum-cleanup-root-unwind",
+              "pa44-hosted-async-enum-cleanup",
+              "pa44-hosted-async-helper-cancel",
+              "pa44-hosted-async-helper-unwind-leaf",
+              "pa44-hosted-async-helper-unwind-root",
+              "pa44-hosted-async-trait",
+              "pa44-hosted-cancel-guards",
+              "pa44-hosted-cancel-moved-fields",
+              "pa44-hosted-cancel-partial-product",
+              "pa44-hosted-consuming-lending",
+              "pa44-hosted-explicit-lending",
+              "pa44-hosted-inferred-lending",
+              "pa44-hosted-lending-async",
+              "pa44-hosted-mixed-async-drop",
+              "pa44-hosted-overlapping-lending",
+              "pa44-hosted-owning-async-closure",
+              "pa44-hosted-pinned-guard",
+              "pa44-hosted-pinned-interior",
+              "pa44-hosted-recursive-async-drop",
+              "pa44-hosted-shared-lending",
+              "pa44-hosted-suspending-array-drop",
+              "pa44-hosted-suspension-borrow",
+              "pa44-hosted-suspension-unwind",
+              "pa44-hosted-sync-async-drop",
+              "pa44-hosted-trivial-async-drop"
+            ]
+          },
+          "source-transport": {
+            "target": "test-source-transport",
+            "count": 1,
+            "unit": "gate"
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      },
+      "pa45": {
+        "ordinary": [
+          "text",
+          "hosted"
+        ],
+        "full": [
+          "text",
+          "hosted",
+          "self-hosting"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 10,
+            "unit": "cases",
+            "declared": 10
+          },
+          "hosted": {
+            "target": "test-hosted",
+            "count": 2,
+            "unit": "fixtures",
+            "case_ids": [
+              "pa45-hosted-cross-feature-acceptance",
+              "pa45-hosted-unwind-async-acceptance"
+            ]
+          },
+          "self-hosting": {
+            "target": "test-self-hosting",
+            "count": 1,
+            "unit": "gate",
+            "optimization": 3,
+            "artifacts": [
+              "object",
+              "lowir"
+            ],
+            "ladder": "complete",
+            "checks": [
+              "stage1",
+              "ladder",
+              "stage2",
+              "compare",
+              "negative-controls"
+            ],
+            "ladder_checks": [
+              "consumers:pa32",
+              "consumers:pa33",
+              "consumers:pa35",
+              "consumers:pa36",
+              "driver:pa34",
+              "host-tools:pa38",
+              "host-tools:pa39",
+              "hosted:pa40-unwind",
+              "hosted:pa41-editions",
+              "hosted:pa42-fixtures",
+              "hosted:pa42-target-intrinsics",
+              "hosted:pa43-async",
+              "hosted:pa44-fixtures",
+              "hosted:pa44-source-transport",
+              "hosted:pa45-fixtures",
+              "text:pa1",
+              "text:pa10",
+              "text:pa11",
+              "text:pa12",
+              "text:pa13",
+              "text:pa14",
+              "text:pa15",
+              "text:pa16",
+              "text:pa17",
+              "text:pa18",
+              "text:pa19",
+              "text:pa2",
+              "text:pa20",
+              "text:pa21",
+              "text:pa22",
+              "text:pa23",
+              "text:pa24",
+              "text:pa25",
+              "text:pa26",
+              "text:pa27",
+              "text:pa28",
+              "text:pa29",
+              "text:pa3",
+              "text:pa30",
+              "text:pa31",
+              "text:pa34",
+              "text:pa4",
+              "text:pa40",
+              "text:pa41",
+              "text:pa42",
+              "text:pa43",
+              "text:pa44",
+              "text:pa45",
+              "text:pa5",
+              "text:pa6",
+              "text:pa7",
+              "text:pa8",
+              "text:pa9"
+            ]
+          }
+        },
+        "progress": [
+          "text"
+        ]
+      }
+    }
   },
   "handouts_only": []
 }

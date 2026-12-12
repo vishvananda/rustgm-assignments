@@ -2,7 +2,7 @@ include ../scripts/student-assignment.mk
 
 test: test-driver
 .PHONY: test-driver
-ifeq ($(origin RUSTGM_TEST_APP),undefined)
+ifeq ($(origin RUSTGM_TEST_APP),file)
 test-driver: all
 endif
 test-driver:
