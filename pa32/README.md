@@ -37,11 +37,33 @@ The first request succeeds. The second exits 1 with
 `this lint expectation is unfulfilled`. The full suite checks this separately
 from reproducibility and execution of all 18 consumers.
 
+The sorting consumer checks all pairs of a fieldless enum whose signed
+discriminants differ from declaration order. Derived ordering follows the
+discriminants. For variants that have fields, equality also compares their
+contents. Smaller source providers may lack the discriminant intrinsic.
+
+The constants consumer reinterprets a single-element array as its element
+in a constant expression. For `Option<Entry>` the pointer used to select the
+variant occupies only the first word. Check both variants and preserve the
+separate integer field when reading a present entry.
+
+Follow the test attribute through the original core prelude. The option
+consumer uses a qualified path and the traits consumer imports an alias.
+In an ordinary build, both remove the annotated function before its body
+is checked. Resolve the identity through the provider's exported macros.
+
 When a consumer exposes a layout problem, compare a default PA12 enum with
 a representation-qualified control. Check the tag and payload offsets in
 the layout view, emitted loads and imported metadata before applying a more
 compact layout. A special representation for one enum can break ordinary
 enums if applied globally.
+
+Start with a client that imports core and calls one method. Grow the number
+of unused methods in a small provider, then vary the number of calls on a
+fixed receiver. Compare the bodies actually loaded and the work per call.
+For the same metadata inputs, compare ordinary import with
+`--metadata-self-check`. If only a library build fails, inspect which
+additional declarations and bodies that metadata profile has to publish.
 
 ## Prepare the core build
 

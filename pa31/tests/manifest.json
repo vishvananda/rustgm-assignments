@@ -11,6 +11,9 @@
  ],
  "discovery": [
   "tests/grading",
+  "tests/spec/diagnostic-values/native.rs",
+  "tests/spec/diagnostic-values/missing-feature.rs",
+  "tests/spec/diagnostic-values/duplicate.rs",
   "tests/spec/const-eval-select-runtime/ctfe-placeholder-must-not-run.rs",
   "tests/spec/const-eval-select-ctfe/owned-tuple.rs",
   "tests/spec/const-eval-select-ctfe/mapped-through-return.rs",
@@ -1738,6 +1741,163 @@
     "outcome": "pass",
     "driver": "tests/grading/transport/instance-linkage/right.c"
    }
+  },
+  {
+   "path": "tests/grading/transport/client-identity/duplicate-sized.rs",
+   "source_sha256": "8ad14a94790381234720cc9c9a7df9b1985bb5fac0770fb299fd8e1352570b30",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa31.source-declarations"
+   ],
+   "work_units": [
+    "source-declarations"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/grading/local/valid-no-core-provider.rs",
+     "crate_name": "base",
+     "disambiguator": "pa31_valid_provider",
+     "externs": {},
+     "source_core": true,
+     "source_profile": "module-body-operations-v14",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "source_client": "base",
+   "library": {
+    "crate_name": "client",
+    "disambiguator": "client_duplicate_sized"
+   },
+   "rustc": {
+    "kind": "library",
+    "status": 1
+   }
+  },
+  {
+   "path": "tests/grading/transport/client-identity/unknown-extern.rs",
+   "source_sha256": "1c9601d64e01f3c545e5a37d949d07bf2f8842d60741152625465c08671fb319",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa31.source-declarations"
+   ],
+   "work_units": [
+    "source-declarations"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/grading/local/valid-no-core-provider.rs",
+     "crate_name": "base",
+     "disambiguator": "pa31_valid_provider",
+     "externs": {},
+     "source_core": true,
+     "source_profile": "module-body-operations-v14",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "source_client": "base",
+   "library": {
+    "crate_name": "client",
+    "disambiguator": "client_unknown_extern"
+   },
+   "rustc": {
+    "kind": "library",
+    "status": 1
+   }
+  },
+  {
+   "path": "tests/spec/diagnostic-values/native.rs",
+   "source_sha256": "347b331deea4d70979c0d19ba8b17318d63c65b900f7311d490164a3773696e7",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa31.source-declarations"
+   ],
+   "work_units": [
+    "source-declarations"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "rustc": {
+    "kind": "library",
+    "status": 0,
+    "default_lints": false
+   },
+   "library": {
+    "crate_name": "base",
+    "disambiguator": "pa31_diagnostic_native"
+   },
+   "source_provider": true,
+   "native": {
+    "kind": "object",
+    "reason": "Check the exported C function after expanding its diagnostic name."
+   }
+  },
+  {
+   "path": "tests/spec/diagnostic-values/missing-feature.rs",
+   "source_sha256": "1483f7337e98fa87985a39cb0e2b33586213fe1076e955a537c2fc695c9f9c28",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa31.source-declarations"
+   ],
+   "work_units": [
+    "source-declarations"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "rustc": {
+    "kind": "library",
+    "status": 1,
+    "default_lints": false
+   },
+   "library": {
+    "crate_name": "base",
+    "disambiguator": "pa31_diagnostic_missing_feature"
+   },
+   "source_provider": true
+  },
+  {
+   "path": "tests/spec/diagnostic-values/duplicate.rs",
+   "source_sha256": "09a59b831b1bdadc0a0e7c99b55a3386202ee3d1da1a431d155968c8dff54042",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa31.source-declarations"
+   ],
+   "work_units": [
+    "source-declarations"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "rustc": {
+    "kind": "library",
+    "status": 1,
+    "default_lints": false
+   },
+   "library": {
+    "crate_name": "base",
+    "disambiguator": "pa31_diagnostic_duplicate"
+   },
+   "source_provider": true
   },
   {
    "path": "tests/spec/const-eval-select-runtime/ctfe-placeholder-must-not-run.rs",

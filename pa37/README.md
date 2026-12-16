@@ -51,8 +51,8 @@ Pass the requested level to the library's compile call. See the exported
 
 If your driver still serializes LowIR, run `make -C pa37 test PA37_ARTIFACT=lowir`.
 The harness then passes that file to pinned CPPGM for object generation at
-`-O3`. Both transports have the same native gate. The maintainer uses the
-text compatibility path until its self-hosted driver includes the bridge.
+`-O3`. Both transports have the same native gate. The reference compiler
+uses the object path by default.
 The earlier text-oracle ladder still checks the explicit LowIR views it owns.
 
 A passing run also verifies negative controls (a perturbed stage 2 output and
@@ -92,6 +92,12 @@ Each generation can reuse a verified compile or link, including a good stage 1
 after a later failure. A changed compiler, graph, tool, build setting or
 artifact invalidates the affected work. Keep the same artifact setting
 when retrying.
+
+For a failed case, save the first diagnostic, exact command, graph, compiler
+hash and optimization level. Replay the same input with the seed and the
+saved stage 1 binary. If they disagree, try one saved LowIR artifact at
+`-O0` and `-O3` to distinguish a lowering difference from an optimization
+effect. Use the original full command for qualification.
 
 The driver checks the complete PA1–PA24 grade for the exact stage 1 compiler,
 harness, fixtures, references and environment before reusing a suite.

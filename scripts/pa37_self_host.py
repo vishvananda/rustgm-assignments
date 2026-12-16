@@ -219,6 +219,11 @@ def assemble_sources(root, work_dir, *, rust_src=None, crate_cache=None, skip_co
             copy_tree_regular(vendor / folder, sources / "vendor" / folder)
         copy_tree_regular(root / "dev/src", sources / "dev/src")
         copy_tree_regular(root / "dev/bin", sources / "dev/bin")
+        # The executable supplies the dynamic object adapter. Freeze it even
+        # for the text transport, since it is part of the compiler being built.
+        adapter = Path("dev/backend-bridge/src/ffi.rs")
+        (sources / adapter).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / adapter, sources / adapter)
         config = maintainer_configuration(root)
     else:
         config = discover_student_configuration(root, sources)
@@ -444,6 +449,24 @@ def full_ladder_plan(root, stage1_bin, work_dir, *, jobs=2,
     return checks
 
 
+def prepare_ladder_sources(root, checks):
+    """Finish installing shared inputs before any grader fingerprints them."""
+    labels = {label for label, _ in checks}
+    consumers = any(label.startswith("consumers:") for label in labels)
+    hosts = {stage for stage in setup_rust_src.HOST_TOOL_CRATES if f"host-tools:{stage}" in labels}
+    if consumers or hosts:
+        setup_rust_src.ensure_rust_library(root)
+    # PA32 and PA33 fingerprint the same vendor tree that PA35 and the
+    # host-tool checks use. A fresh installation must not change it mid-run.
+    crates = dict.fromkeys(setup_rust_src.PA35_ALL_CRATES if "consumers:pa35" in labels else ())
+    for stage in sorted(hosts):
+        crates.update(dict.fromkeys(setup_rust_src.HOST_TOOL_CRATES[stage]))
+    if crates:
+        setup_rust_src.ensure_vendor_crates(
+            root, crates=tuple(crates), cache_dir=os.environ.get("RUSTGM_CRATE_CACHE")
+        )
+
+
 def do_full_ladder(root, work_dir, *, jobs=2, app=None, receipt_name="full-ladder-receipt.json",
                    graded=False, force=False, include_native=True, include_workloads=True,
                    include_host_tools=True, include_hosted=True):
@@ -461,6 +484,7 @@ def do_full_ladder(root, work_dir, *, jobs=2, app=None, receipt_name="full-ladde
         include_native=include_native, include_workloads=include_workloads,
         include_host_tools=include_host_tools, include_hosted=include_hosted,
     )
+    prepare_ladder_sources(root, checks)
     if not graded:
         receipt_name = "full-ladder-progress.json"
     return self_host_ladder.run(root, work_dir, stage1_bin, checks, work_dir / receipt_name,
@@ -558,7 +582,7 @@ def do_bridge(root, work_dir, compiler, linker, *, optimization=GRADED_OPTIMIZAT
         "name": "rustgm_backend_bridge",
         "edition": "2024",
         "path": "dev/backend-bridge/src/lib.rs",
-        "cfg": [],
+        "cfg": ["bridge_handshake"],
         "env": envs,
     }
     built = {}
@@ -698,8 +722,8 @@ def main():
     parser.add_argument("--rust-src", type=Path, help="pinned Rust 1.98.0 library directory")
     parser.add_argument("--crate-cache", type=Path, help=".crate cache directory")
     parser.add_argument("--optimization", type=int, choices=range(4), default=GRADED_OPTIMIZATION)
-    parser.add_argument("--artifact", choices=("object", "lowir"),
-                        help="backend transport (student default: object, maintainer default: lowir)")
+    parser.add_argument("--artifact", choices=("object", "lowir"), default="object",
+                        help="backend transport (default: object)")
     parser.add_argument("--jobs", type=int, default=int(os.environ.get("RUSTGM_TEST_JOBS", "4")))
     parser.add_argument("--stage1-timeout", type=int, default=1800)
     parser.add_argument("--stage2-timeout", type=int, default=3600)
@@ -749,7 +773,7 @@ def main():
 
 
 def run(args):
-    artifact = args.artifact or ("lowir" if is_maintainer_repo(ROOT) else "object")
+    artifact = args.artifact
     work_dir = args.work.resolve()
     try:
         if args.action == "stage0":

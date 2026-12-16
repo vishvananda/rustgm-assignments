@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "13c7521cd956b9cea415d4eeece2d48906643d32",
+  "source_commit": "8119c23d1e7598e4a573bc2dba0d116483509c42",
   "backend_lock_sha256": "ce7942441f9ffa8731c950a1dee809e8cc2f58abee66b70a8c4a86726321c94c",
   "cases": {
     "pa1": 51,
@@ -12,7 +12,7 @@
     "pa7": 183,
     "pa8": 136,
     "pa9": 203,
-    "pa10": 81,
+    "pa10": 96,
     "pa11": 192,
     "pa12": 125,
     "pa13": 810,
@@ -33,9 +33,9 @@
     "pa28": 633,
     "pa29": 274,
     "pa30": 178,
-    "pa31": 60,
+    "pa31": 65,
     "pa32": 18,
-    "pa33": 12,
+    "pa33": 13,
     "pa34": 54,
     "pa35": 12,
     "pa36": 14,
@@ -234,9 +234,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 81,
+            "count": 96,
             "unit": "cases",
-            "declared": 81
+            "declared": 96
           }
         },
         "progress": [
@@ -633,9 +633,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 60,
+            "count": 65,
             "unit": "cases",
-            "declared": 60
+            "declared": 65
           }
         },
         "progress": [
@@ -671,9 +671,9 @@
         "gates": {
           "consumers": {
             "target": "test",
-            "count": 12,
+            "count": 13,
             "unit": "cases",
-            "declared": 12
+            "declared": 13
           }
         },
         "progress": [

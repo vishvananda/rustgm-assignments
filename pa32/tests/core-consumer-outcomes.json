@@ -28,9 +28,10 @@
       "features": [
         "Option and Result combinators",
         "the ? operator",
-        "derived Debug"
+        "derived Debug",
+        "qualified core prelude test attribute removal"
       ],
-      "source_sha256": "d2a53a8e454ba17e1534850db4e2e6594252acb340ea4fb411b61ddcfd23aca0",
+      "source_sha256": "aaa69565313c8760a0f41b8e8abe843881b9d3c4bce375a5d853f463e5e2515a",
       "stdout_sha256": "157ad6a64ae95be6fadc3c555ecd95e83df0af3f4eeb84422866b0c9969bd234"
     },
     {
@@ -135,9 +136,10 @@
         "const items and const fn",
         "statics and static mut",
         "const generics and associated consts",
-        "inline const and promotion"
+        "inline const and promotion",
+        "constant array reinterpretation with a reference niche and trailing data"
       ],
-      "source_sha256": "883ea16215a0f41a297039b8dc7a99e9542438bbda469f3eb89ba6649a3b44bc",
+      "source_sha256": "9a4d09cbd5fc14087d1363bb4700a82097934622682b83b29112e9db08794180",
       "stdout_sha256": "7883a54bda22e474d3e804d5360b78175349586a7ce9af7b8e650271f07cf273"
     },
     {
@@ -170,9 +172,10 @@
       "features": [
         "sort_unstable family and select_nth_unstable",
         "Ord, PartialOrd and Reverse",
+        "derived equality and ordering for signed sparse tags and equality for payload variants",
         "generic sorts through closures"
       ],
-      "source_sha256": "8ca6c14ea0e5fe126da1c3c06ae4e92bae3c21db935d02626bbf30838fc085d3",
+      "source_sha256": "0f7b894334b87b20f4a4fe5f238147c1dc012ec703087da136d5272f242c9f18",
       "stdout_sha256": "9ea4556a8048904e58734de2e722f6cc91eaad2f51d15d496bd12da71a0785cd"
     },
     {
@@ -207,9 +210,10 @@
         "operator traits",
         "Hash and Hasher",
         "closures, fn pointers and impl Trait",
-        "drop order"
+        "drop order",
+        "test attribute removal through a core prelude import alias"
       ],
-      "source_sha256": "31411e3c972db93beac8c974b13bf039887ce63eefdbc97815955fb0c47a3bf8",
+      "source_sha256": "3a5e0d8b60936cca2d398945380974a9a2b5bc56d6726d9d86602792b5bda77d",
       "stdout_sha256": "de73b16626f521fb0347be7b5f1b63cbbad12abe07cb7643229de78600cb69a9"
     },
     {
