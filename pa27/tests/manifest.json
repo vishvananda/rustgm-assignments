@@ -82,6 +82,7 @@
   "tests/spec/union-borrows/static-shared.rs",
   "tests/spec/union-borrows/uninitialized-wide.rs",
   "tests/spec/union-borrows/unit-family-boundary.rs",
+  "tests/spec/union-reference-views",
   "tests/spec/unions/array-element-write.rs",
   "tests/spec/unions/array-mut-reference-field.rs",
   "tests/spec/unions/borrow-safe.rs",
@@ -125,6 +126,9 @@
   "tests/spec/unions/safe-write.rs",
   "tests/spec/unions/same-field-subfield-disjoint.rs",
   "tests/spec/unions/single-init.rs",
+  "tests/spec/unions/static-nested-raw-pointer.rs",
+  "tests/spec/unions/static-raw-pointer.rs",
+  "tests/spec/unions/static-sync.rs",
   "tests/spec/unions/transparent-layout.rs",
   "tests/spec/unions/tuple-mut-reference-field.rs",
   "tests/spec/unions/tuple-reference-field-store.rs",
@@ -159,6 +163,8 @@
   "tests/spec/operators/ord-helpers/drop-min.rs",
   "tests/spec/operators/ord-helpers/drop-max.rs",
   "tests/spec/operators/ord-helpers/drop-clamp.rs",
+  "tests/spec/union-borrows/length-byte-valid.rs",
+  "tests/spec/union-borrows/length-byte-reject.rs",
   "tests/raw-slice-native/byte-literal.rs",
   "tests/raw-slice-native/empty-pattern.rs",
   "tests/raw-slice-native/generic-dynamic-index.rs",
@@ -223,6 +229,8 @@
   "tests/spec/raw-shared-reference/static-field.rs",
   "tests/spec/raw-shared-reference/static-reference.rs",
   "tests/spec/raw-shared-reference/symbolic-zst.rs",
+  "tests/spec/raw-shared-reference/transparent-tail-cast.rs",
+  "tests/spec/raw-shared-reference/transparent-tail-index.rs",
   "tests/spec/raw-shared-reference/uninitialized.rs",
   "tests/spec/raw-shared-reference/writable-alias.rs",
   "tests/spec/raw-slice-index/byte-literal.rs",
@@ -287,7 +295,11 @@
   "tests/spec/raw-store-validity/typed-scalars.rs",
   "tests/spec/raw-store-validity/writable-aggregate.rs",
   "tests/spec/raw-store-validity/writable-before-shared.rs",
-  "tests/spec/raw-store-validity/writable-call.rs"
+  "tests/spec/raw-store-validity/writable-call.rs",
+  "tests/spec/raw-shared-reference/packet-cast.rs",
+  "tests/spec/raw-shared-reference/packet-empty.rs",
+  "tests/spec/raw-shared-reference/packet-short.rs",
+  "tests/spec/raw-shared-reference/packet-published.rs"
  ],
  "cases": [
   {
@@ -3625,6 +3637,61 @@
    }
   },
   {
+   "path": "tests/spec/unions/static-raw-pointer.rs",
+   "source_sha256": "7e81a9a912c6c0c77cca794f9e3540b0961760f4ab9e7c057d4419f7bbd608fe",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/unions/static-nested-raw-pointer.rs",
+   "source_sha256": "880c63b3c6cae32361efb0b8cc8483b8f058f2f54f388d695bf04e0722cec675",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/unions/static-sync.rs",
+   "source_sha256": "f5a1beeaf968b9410b6ee870841f0b385602f9309d38741b46570f50dca33d09",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
    "path": "tests/spec/unions-native/shared-bytes.rs",
    "source_sha256": "d6f8e63b84da75d7a0ec35f30c4c6158a9195c3068b2ce40c0332f61572035ed",
    "exit_status": 0,
@@ -5814,6 +5881,375 @@
    "native": {
     "kind": "execute",
     "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/capture-native/raw-receiver-input.rs",
+   "source_sha256": "2326034f1e9616f8e12c399c0a0b063676abd749f8d5ff15f7b8606c04bfcb76",
+   "exit_status": 0,
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/capture-native/raw-receiver-moved.rs",
+   "source_sha256": "6912592d8b2171f2c457cd8583935896abc1fa7cb07c3e2e0d36ba25d371188f",
+   "exit_status": 0,
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/capture-precision/raw-receiver-referent.rs",
+   "source_sha256": "9c1268f84f668de127054ba86e7c8199e6bdc3a8e99bf015ee1acd3b38f29d1d",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/capture-precision/raw-receiver-local.rs",
+   "source_sha256": "ca105ec6ddec299612d24e3c51aa401b9d31766d52f6db7c94e31d8ad241a2fa",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/union-reference-views/str-tail.rs",
+   "source_sha256": "2aea1eff420cb0a9a00f544ca292e08530cb40794b6c82f8865dd6bab3627632",
+   "exit_status": 0,
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/union-reference-views/slice-tail.rs",
+   "source_sha256": "759b405d58672827f12082ea688d0187a046c164f1d25992a64f7bd8ead8bb55",
+   "exit_status": 0,
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/union-reference-views/sized-wrapper.rs",
+   "source_sha256": "8d0d306a63c9852de89e205f61a484bbfed09a301ef3ab37c892737262a68be8",
+   "exit_status": 0,
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/union-reference-views/prefix-in-bounds.rs",
+   "source_sha256": "443d533749f1aaeab7c166331746da777a6d49696a98c30c1597ff11c2e95bf2",
+   "exit_status": 0,
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/union-reference-views/tail-to-integers.rs",
+   "source_sha256": "1dd8d234c173e1a2f821644094c9d26d453a5d1a61cdd0c778356baad7f55152",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/union-reference-views/integers-to-tail.rs",
+   "source_sha256": "c2344d2223f8f6749f412f0797a8decbd239b84f70f969c9bdfcf464ac63c89e",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/union-reference-views/prefix-past-end.rs",
+   "source_sha256": "1a6d5afba1a4c6435d49753cd6f5ab8229c99904aa49a1f42b2c76bfd95e3d11",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/union-reference-views/unaligned-tail.rs",
+   "source_sha256": "f578190109406442698bb11f0ab19cd73a8527f99b4f6f3ab09fdc4003582ae7",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/capture-native/raw-result-caller-borrow.rs",
+   "source_sha256": "5f31be9ea43de53ab135fc7951980e2f0580aa4572472434b41fce7f2d575059",
+   "exit_status": 0,
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/capture-native/raw-result-static.rs",
+   "source_sha256": "d73a134266c2f3060d1a187c55082a84623bf0c387cffa9f34977e7eebd0c87f",
+   "exit_status": 0,
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/capture-native/raw-result-shapes.rs",
+   "source_sha256": "5fd9506f161eb08ff3457cc53979d8617103a47746f3c629686da7247ab0eafe",
+   "exit_status": 0,
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/capture-precision/raw-result-referent.rs",
+   "source_sha256": "4a4a39cb011893e561f6d08ecb1dbcad5325ef11107580da6a7db14df0d1786f",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.capture-precision"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/union-reference-views/packet-union.rs",
+   "source_sha256": "05f48bd913f21aa96d5c0695da0dbc37af2f84c6cbc090231c3a82a89ea7cbc9",
+   "exit_status": 0,
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "prelude": "tests/prelude/check.rs"
+  },
+  {
+   "path": "tests/spec/union-borrows/length-byte-valid.rs",
+   "source_sha256": "cdafd8f74781e7c20d78689462791fadfbfb122e170ea748fe268e34a829c8d2",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/union-borrows/length-byte-reject.rs",
+   "source_sha256": "522c2945c0dd467b214498cd9f2b7c2b6bb5f6eecb16fceb6677ace5be1c4707",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.unions"
+   ],
+   "work_units": [
+    "unsafe-places"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj",
+    "default_lints": true
    }
   },
   {
@@ -8335,6 +8771,120 @@
    "native": {
     "kind": "codegen",
     "reason": "Archived independent object outcome only. This source declares no independent runtime validity result."
+   }
+  },
+  {
+   "path": "tests/spec/raw-shared-reference/transparent-tail-cast.rs",
+   "source_sha256": "6da5f7b48d3d59119840b5a689c88fe0cc6c6d9d1f834eb3ee60225c379b2c4c",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa27.raw-validity"
+   ],
+   "work_units": [
+    "raw-validity"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/raw-shared-reference/transparent-tail-index.rs",
+   "source_sha256": "57f344ef6b33445c6ebda44c7f2a62e82bfa72a7200dbf4b5ce7eaeb072776a5",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.raw-validity"
+   ],
+   "work_units": [
+    "raw-validity"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/raw-shared-reference/packet-cast.rs",
+   "source_sha256": "cf4bfe64a2d7c7f4624765e2a8ce7f1b8bee3b2bc5c5016c2c05a40023e2b796",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa27.raw-validity"
+   ],
+   "work_units": [
+    "raw-validity"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/raw-shared-reference/packet-empty.rs",
+   "source_sha256": "fd81bf3c5ae1cfee590c9a289d195270e2bc695fb00bd6bfde649022f8c60b09",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa27.raw-validity"
+   ],
+   "work_units": [
+    "raw-validity"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/raw-shared-reference/packet-short.rs",
+   "source_sha256": "b7f3aed29647879be68e1777f371ee6c7cf2aa7b2a09d4b576956fef16a13f44",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.raw-validity"
+   ],
+   "work_units": [
+    "raw-validity"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/raw-shared-reference/packet-published.rs",
+   "source_sha256": "fd413df34031d45b8a25a83cfbe70f8642aa7895d910df1c2e79001cc6b8983e",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa27.raw-validity"
+   ],
+   "work_units": [
+    "raw-validity"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
    }
   }
  ]

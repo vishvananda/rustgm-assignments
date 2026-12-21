@@ -40,6 +40,12 @@ A plain raw address creates no reference loan or reference alignment promise.
 The direct `&raw const *p` and `&raw mut *p` forms can preserve the pointer
 without reading its referent.
 
+A slice or `str` built from a data pointer and a length has that length, even
+when the pointer starts a longer allocation. Indexing, patterns and later
+reborrows use it, as in the
+[raw-parts constants](tests/spec/hosted-raw-slice-length/main.rs). A
+published constant reference must lie inside its allocation.
+
 Access to mutable statics requires unsafe permission. Under edition 2024's
 default lint settings, forming an explicit or implicit reference to one is
 denied. A raw address is a distinct operation. When an assignment overwrites
@@ -60,6 +66,11 @@ For a raw pointer returned through a shared index, distinguish modifying
 the [pointee](tests/spec/operators/index-mut/raw-deref-shared.rs) from
 modifying the indexed slot. Only the latter needs mutable indexing.
 
+A [returned record](tests/spec/hosted-result-places/main.rs) can initialize
+a new field directly when its storage has the required alignment. A packed
+field can have weaker alignment. An assignment to an existing value must
+allow the call to read the old value before replacing it.
+
 ## Unions
 
 Lay out each union field at offset zero. Initialize exactly the selected field
@@ -70,6 +81,29 @@ retain their separate places. A move from a non-Copy field consumes the
 containing union. Use the canonical `ManuallyDrop` rules for eligible fields,
 and run an explicit union destructor without automatically destroying the
 overlapping fields.
+
+A reference read from a field written with another pointer type keeps the
+stored address and metadata and views that storage at its own pointee type,
+as a pointer cast does. A pointer to a slice, a `str` or a struct ending in
+one stores its data address and its length as separate words. The reference
+must be aligned for its pointee and stay inside its allocation for the
+pointee's whole size, prefix included; integer words have no allocation for
+it to view. The field of a `repr(transparent)` wrapper around an unsized tail
+is the viewed storage itself, as in the
+[`str` wrapper](tests/spec/union-reference-views/str-tail.rs).
+
+When the reference views a struct with a sized prefix, a field of that
+prefix uses its byte offset from the data address. The slice tail starts
+after the prefix and its padding. Keep the pointer's element count for
+the tail, including when that count is zero. Check the entire view against
+the original allocation when publishing a constant reference, even if the
+program never reads its fields. See the [cast](tests/spec/raw-shared-reference/packet-cast.rs)
+and [union](tests/spec/union-reference-views/packet-union.rs) examples.
+
+Use the [union length check](tests/spec/union-borrows/length-byte-valid.rs)
+to test constant evaluation. On the target, writing `0xab` to byte 1 of a
+zero word makes its high byte 171. Use that byte as an array length and
+repeat with a different expected length.
 
 ## Run the tests
 

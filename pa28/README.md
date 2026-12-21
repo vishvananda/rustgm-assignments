@@ -25,11 +25,25 @@ reified calls must select the same typed operation.
   as counted transfers. Evaluate their operands once, preserve source
   bytes when the regions overlap in `copy`, and leave overwritten storage
   undropped. A transfer of zero bytes performs no load or store. Preserve
-  the address and alignment rules for the selected operation.
+  the address and alignment rules for the selected operation. The
+  [union copy](tests/overlapping-memory-native/nonoverlap-invalid-bool-control.rs)
+  copies a byte through pointers to `bool` and inspects the result as a
+  byte. Loading it as a Boolean would lose bits.
 - For supported constant transfers, use symbolic storage. Check the selected
   range, lifetime, write permission, and const context. Preserve initialized
   byte masks and symbolic provenance on raw transfers. A typed load checks
   that the selected bytes are initialized and form a valid value.
+- In a [constant transfer](tests/spec/hosted-interior-transfers/main.rs)
+  through a shared borrow, check the destination against the original
+  allocation. A write inside an `UnsafeCell` can update its contents.
+  The bytes before and after the cell remain protected. Check the whole
+  range again after a pointer cast or offset.
+
+- Exercise [ordinary and volatile transfers](tests/spec/hosted-compact-bytes/main.rs)
+  on a record containing a byte array. Keep both neighboring bytes intact.
+  Passing the record to a function through a pointer must preserve the same
+  bytes as a direct call, even for sizes such as three or fifteen bytes.
+
 - Support the graded scalar `read_volatile` and `write_volatile` types,
   including thin pointer values. Keep ignored reads observable. Volatile
   calls require unsafe permission and are runtime-only, even in an

@@ -31,19 +31,43 @@ binders: supplying a late lifetime explicitly is invalid. Resolution of a bare
 path in an argument follows Rust's type/const ambiguity rules; a const block can
 select the value namespace explicitly.
 
+An enum named in a [unit pattern](tests/spec/constructors/qualified/explicit.rs)
+carries its arguments into the match. Infer an [omitted argument](tests/spec/constructors/qualified/inferred.rs)
+from the scrutinee and reject a [conflicting one](tests/spec/constructors/qualified/different.rs).
+
 Aliases, structs and enums can declare defaults. Resolve omitted arguments in
 one simultaneous substitution environment; a default can use earlier parameters.
 Explicit arguments need no unused defaults, but all default declarations still
 need validation. Finite applications such as `type A<T=A<u8>>=T` are valid;
 actual default or alias-body cycles are errors. Ordinary function and impl
 parameters cannot introduce defaults. Alias bounds are checked as declarations,
-but do not grant proof assumptions to a caller using the alias.
+but do not grant proof assumptions to a caller using the alias. A variant path
+through an alias, such as `A::<u8>::V`, in an expression or a pattern, writes
+the enum's arguments on the alias segment; its variant segment takes none
+(`tests/spec/aliases/reject-variant-arguments.rs`).
+A record pattern must also honor the alias's arguments. For example,
+`type Receipt = Stored<u8, u32>;` allows `Receipt { key, value }` to match
+a borrowed `Stored<u8, u32>` and rejects `Stored<u8, u16>`. Infer missing
+arguments through the alias body even when it reverses their order
+(`tests/spec/aliases/record-alias/`).
+
+A [tuple variant](tests/spec/constructors/defaults/enum.rs) uses the
+enum's trailing defaults when a caller supplies an explicit prefix of
+arguments. This also applies when the [constructor is stored](tests/spec/constructors/defaults/stored.rs)
+before the call. If the caller [omits the whole list](tests/spec/constructors/defaults/omitted.rs),
+the context can infer every argument. An explicit prefix fixes the
+defaults even if the [expected type](tests/spec/constructors/defaults/wrong-context.rs)
+would require a different argument.
 
 Classify parameter-default bounds from the original written requirement. A bound
 containing any lifetime, including an explicit static reference, is deferred to
 actual use. A lifetime introduced only by substituting the default does not defer
 an otherwise eligible check: a mutable reference default still fails `T: Copy`.
 Keep formation checks separate and enforce every bound when the default is used.
+
+An empty match used as a generic argument diverges. If the context leaves
+the argument type open, apply the edition's fallback for a diverging expression.
+An inhabited input still needs arms (`tests/spec/empty-match/`).
 
 Substitute arguments through signatures, aliases, aggregate fields, annotations,
 array lengths and selected body facts without reparsing source. Preserve binders
@@ -54,6 +78,8 @@ expression subset or a standalone const parameter, optionally in one block;
 general arithmetic on a parameter in a type-level length remains invalid under
 the pinned stable profile. Macro-forwarded literals and permitted expression/block
 roots enter this same const-argument grammar from their retained typed captures.
+As for an unbraced argument, a forwarded expression is a literal, a negated
+literal, a block or a one-segment path, which resolves as a written one does.
 Keep scalar kinds, unary negation, block safety, edition and source provenance;
 neither opaque arithmetic nor a type context becomes valid by forwarding. Runtime arithmetic on a scalar const parameter is
 ordinary checked arithmetic, including overflow and bounds panics.
@@ -71,6 +97,16 @@ unconstrained mutable reference `x` but reborrows `y` after the first field fixe
 the shared type. This context propagates through nested tuples and block tails.
 Separate holes in `(_,_)` remain independent; later inference does not undo an
 earlier move.
+
+A borrow passes on only part of its expected type. For `fn count(v: &[u8])`,
+the operand of `count(&id([7u8, 9]))` is expected as `[u8]`. That type is
+unsized, so it guides an array literal's elements but not a call, whose result
+is always sized. `id`'s own argument gives `T = [u8; 2]`, and `&[u8; 2]` then
+unsizes at the argument, also through block, `if` and `match` tails, for
+`&mut` and for `&str`. The coercion still decides what the call could not:
+unsuffixed elements become `u8`, and the open result of `make::<_>()` becomes
+`[u8]` and is rejected as unsized
+(`tests/spec/call-argument-context/borrowed-unsized-result.rs`).
 
 Resolve a bare pattern name before allocating a fresh binding. In
 `fn f<const N: usize>() { let N = 3usize; }` the pattern itself conflicts
@@ -123,6 +159,16 @@ derives. Generic patterns, moves, borrows, references and function-pointer calls
 use the preceding assignments' selected operations. Owned generic values pass
 through the same initialization and destruction checks as ordinary values.
 
+At a [join of generic values](tests/spec/arguments/branch-lifetimes/) in
+an `if` or `match` expression,
+one constructor can leave a type argument open while supplying a static
+reference for another argument. Infer the missing type from the other
+branches. A covariant argument can use the other branch's shorter borrow
+in either branch order. If one arm borrows an input and another
+borrows a local, infer a lifetime both can satisfy for the result.
+That borrow must still live long enough for
+each use of the result.
+
 Extend the built-in Drop implementation rules to type/const parameters. An impl
 must cover its complete nominal schema with distinct parameters; reordered type,
 const and lifetime parameters and aliases can express that same schema. Reject
@@ -132,6 +178,16 @@ selection. Prove each destructor template under its declared lifetime
 assumptions. Resolve concrete dispatch and build the cleanup plan for each
 demanded instance. A partial move keeps the containing object's remaining
 cleanup and lifetime requirements.
+
+A [wrapped field](tests/spec/destructor-field-bounds/direct.rs) of type
+`Marker<&'a mut T>` already requires `T: 'a`. Use this fact when checking
+the destructor's bounds, including through [nested wrappers](tests/spec/destructor-field-bounds/nested.rs)
+and [reordered type parameters](tests/spec/destructor-field-bounds/swapped.rs).
+Keep the field's type argument at the correct index when
+[a const parameter comes first](tests/spec/destructor-field-bounds/const-index.rs).
+A reference to a
+[different parameter](tests/spec/destructor-field-bounds/missing.rs)
+cannot supply that bound.
 
 Demand destructor code only from actual selected cleanup roots. A cached recipe,
 an unused ordinary owner or a path that diverges before cleanup does not itself
@@ -190,9 +246,25 @@ generic demand walk.
 Allow up to 128 simultaneously active distinct instances per declaration,
 100,000 instantiated bodies overall, and 64 MB of retained body and contract
 storage under its accounting. Callable dependency traversal and selected cleanup
-recipe discovery each have a 1,000,000-work bound. Existing type substitution,
-layout, promotion, ownership and cleanup budgets also apply. A bound is a diagnosed
-resource limit. Report the failure if the work cannot be completed within it.
+recipe discovery each have a 1,000,000-work bound. Count a distinct
+cleanup recipe once when discovering its dependencies. Even when
+[several fields](tests/spec/demand/repeated-cleanup.rs) share a
+recipe, run it for each initialized field at its drop site.
+The type substitution, layout, promotion, ownership and cleanup
+budgets also apply. Report a resource limit if the work cannot be
+completed within the applicable bound.
+
+[Source sysroot builds](../pa31/README.md#source-runtime) scale retained
+storage and dependency work with the distinct templates and ordinary
+bodies demanded. The [shared helper](tests/spec/demand/shared-leaf.rs)
+appears twice in the same expression and in multiple specializations.
+Reuse its selected body, execute each call, and retain the cleanup for
+each argument that requires destruction. A helper selected for
+[several mutable references](tests/spec/demand/shared-borrows.rs)
+must preserve the lifetime of [each argument](tests/spec/demand/wrong-borrow.rs).
+Repeated instances of
+[a growing function](tests/spec/demand/growing-function.rs) must still
+stop at the per-declaration limit.
 
 General inherent/trait method lookup belongs to PA19; associated items,
 normalization and general coherence to PA20; higher-ranked trait obligations,

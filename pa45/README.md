@@ -46,7 +46,9 @@ links objects and supplies the C runtime, as CPPGM's host does.
   in-process backend bridge with its build script and C interface.
 - Run every active assignment suite (PA1–PA45) through stage 1, including
   the PA32–PA36 library/upstream graphs, PA38–PA39 host tools and procedural
-  macros, and PA40–PA45 hosted/runtime checks.
+  macros, and PA40–PA45 hosted/runtime checks. A later active suite in your
+  checkout joins the ladder too: PA46 runs its Cargo builds with stage 1 as
+  rustc.
 - Stage 2 must match stage 1 byte for byte (`MATCH rustgm`), and the negative
   controls (a perturbed stage 2 executable and a nonzero bring-up record) must
   be rejected.
@@ -71,6 +73,11 @@ sources.
 For quick feedback, `make -C pa45 test-text` runs the ten text cases
 independently. The ordinary grade above and the self-hosting gate below
 are both required for PA45.
+
+Before a full run, try the [PA38 token checks](../pa38/README.md#check-token-origins)
+with the stage 1 executable. A checked arithmetic error in expansion can
+abort the host before it returns a diagnostic. Compare the first failing
+invocation under both compilers.
 
 Run the complete PA45 self-hosting gate (`pa45/tests/suite.json` and
 `pa45/configuration.json`) with:

@@ -130,6 +130,35 @@ fn primes(limit: usize) -> Vec<usize> {
     found
 }
 
+/// Borrowed slices whose argument is a borrowed `concat` or `join` result.
+fn span(values: &[u32]) -> (usize, u32) {
+    (values.len(), values.iter().sum())
+}
+
+fn bump_first(values: &mut [u32]) -> u32 {
+    values[0] += 10;
+    values.iter().sum()
+}
+
+fn width(text: &str) -> usize {
+    text.len()
+}
+
+/// A `ref mut` binding over `states[from]` borrows the element through
+/// `IndexMut`, as regex-automata's NFA builder patches a state in place.
+#[derive(Debug)]
+enum State {
+    Empty { next: usize },
+    Other,
+}
+
+fn patch(states: &mut Vec<State>, from: usize, to: usize) {
+    match states[from] {
+        State::Empty { ref mut next } => *next = to,
+        State::Other => {}
+    }
+}
+
 fn run(out: &mut Out) -> fmt::Result {
     let mut values: Vec<i32> = Vec::new();
     writeln!(out, "empty {} {} {:?} {:?}", values.len(), values.is_empty(), values.pop(), values.first())?;
@@ -209,6 +238,9 @@ fn run(out: &mut Out) -> fmt::Result {
     let mut sorted = words.clone();
     sorted.sort_by_key(|w| core::cmp::Reverse(w.len()));
     writeln!(out, "words {:?} {:?} {:?} {:?}", sorted, words.join("-"), words.concat().len(), [[1, 2], [3, 4]].join(&0))?;
+    let (head, rest): (&[u32], &[u32]) = (&[1, 2], &[3]);
+    let all: &[u32] = &[head, rest].concat();
+    writeln!(out, "borrowed {:?} {:?} {:?} {} {} {}", span(&[head, rest].concat()), span(&[rest, head].join(&0)), all, bump_first(&mut [rest, head].concat()), width(&["ab", "c"].concat()), width(&["x", "yz"].join("-")))?;
     let mut stable = vec![(2, 'a'), (1, 'b'), (2, 'c'), (1, 'd'), (2, 'e'), (1, 'f')];
     stable.sort_by_key(|pair| pair.0);
     writeln!(out, "stable {:?}", stable)?;
@@ -257,6 +289,13 @@ fn run(out: &mut Out) -> fmt::Result {
     windows.iter_mut().for_each(|v| *v *= 2);
     let peaks: Vec<i32> = windows.windows(3).filter(|w| w[1] > w[0] && w[1] > w[2]).map(|w| w[1]).collect();
     writeln!(out, "windows {:?} {:?} {:?}", peaks, windows.chunks(2).map(|c| c.iter().sum::<i32>()).collect::<Vec<_>>(), windows.split_first())?;
+    let mut states = vec![State::Empty { next: 0 }, State::Other, State::Empty { next: 0 }];
+    patch(&mut states, 0, 2);
+    patch(&mut states, 1, 0);
+    if let State::Empty { ref mut next } = states[2] {
+        *next = 7;
+    }
+    writeln!(out, "patched {:?}", states)?;
     let leaked: &'static mut [u16] = Vec::leak(vec![7u16, 8]);
     leaked[0] += 1;
     writeln!(out, "leak {:?}", leaked)?;

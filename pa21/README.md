@@ -13,6 +13,11 @@ associated type families and opaque types while preserving those proofs.
 
 ### Higher-ranked trait bounds
 
+Check the parameter list of every `for<...>` before using the bound.
+As in [PA15](../pa15/README.md), a lifetime introduced here cannot itself
+have a bound. Compare the [trait](tests/spec/binders/trait-lifetime-reject.rs)
+and [where-clause](tests/spec/binders/where-lifetime-reject.rs) forms.
+
 Support trait-position binders (`T: for<'a> A<'a>`) and where-clause binders
 (`for<'a> &'a T: A`). Respect their different lexical scopes. Resolve named
 lifetimes once and retain canonical binder identities and complete subjects,
@@ -25,6 +30,73 @@ not establish a bound for every lifetime. Using a universal caller assumption
 instantiates it for the requested application; it does not grant the caller a
 new universal assumption or equate unrelated lifetimes. Preserve correlations
 across multiple bound lifetimes, associated results and nested callable binders.
+
+A quantified equality determines a callee parameter the same way when its
+result does not name the binder's lifetimes: `F: for<'a> Apply<&'a T, Out = X>`
+infers `X` from the normal form of `<F as Apply<&'a T>>::Out` for a fresh `'a`,
+and the call still proves the clause for every lifetime. A caller premise whose
+result names the bound lifetime, as `Out = &'a u8`, supplies no single `X` and
+rejects (`tests/spec/binders/equality-arguments/`). A clause that settles an
+open input, as `F: for<'a> Apply<&'a Pair>` does for `f.apply(&value)`, gives
+the input a fresh lifetime for each bound one, never `'static`, and the
+borrowed argument then coerces to it.
+
+During method lookup, a blanket implementation can have open arguments
+and still require a trait that its receiver cannot satisfy. For example,
+a shared method requiring `F: for<'a> Accept<&'a A>` cannot hide a mutable
+method on a generic `F` with no such implementation or caller bound. When
+the bound holds, keep the shared method in the usual lookup order
+(`tests/spec/binders/method-lookup/`).
+
+A [supertrait](tests/spec/contracts/projected-supertrait-inputs/) can
+supply `for<'a> Accept<&'a Self::Input>`. When an inherited equality
+fixes `Input = Self`, a receiver of type `T` accepts `&T` at each
+borrow lifetime. This also applies when `T` is itself an associated
+type. Keep the lifetime bound by the same clause when substituting
+the input type.
+
+For a [method chain](tests/spec/contracts/projected-supertrait-results/),
+a bound such as `for<'a> Read<&'a Self::Input, Result = Self>` also
+fixes the first call's result. Use the same input equality when
+matching this result, even if the receiver is a nested associated
+type. Without the result equality, the second call needs separate
+evidence that the first result supports it.
+
+In [a default method](tests/spec/contracts/projected-static-methods/),
+the call `Self::Base::read()` can rely on bounds inherited through
+`Base`. If `Base: Entry` and `Entry: Reader`, the associated type
+meets `Reader`'s requirements, including equalities that hold for
+every input lifetime. Check the same requirements at the selected
+implementation of `Entry`.
+
+Coherence reads a quantified premise the same way. A type satisfies
+`F: for<'a> Callable<(&'a T,)>` only if it satisfies every instance, and
+lifetimes never separate impl headers, so a type with no possible
+`Callable<(&'static T,)>` implementation refutes the premise and that blanket
+header stays disjoint from the type's own impl. An instance that another crate
+could still implement, as `Callable<&'a Local>` for a downstream `Local`, does
+not refute it (`tests/spec/binders/quantified-coherence/`).
+
+A type formed inside a binder owes no outlives requirement to the binder's own
+lifetimes. In `for<'a> &'a R: Reader<Item = <&'a L as Reader>::Item>`, the
+projection's input `&'a L` does not require `L: 'a`; each application that
+instantiates the clause forms its own inputs. A lifetime from outside the
+binder keeps its requirement, so `<&'b L as Reader>::Item` there still needs
+`L: 'b` (`tests/spec/binders/projection-formation/`).
+
+The same rule covers a [generic view](tests/spec/binders/projected-views/)
+such as `View<&'a mut T>` in a higher-ranked bound. If an associated
+type of the view supplies a default type argument, selecting its impl
+can rely on the borrow being valid for each use of `'a`. Check every
+other requirement of the impl, including bounds on `T`.
+
+When comparing a method with its trait declaration, keep the implementation's
+quantified premises available under the method's own lifetime binders. For
+example, if a tuple decodes each argument through `T: Decode<'a>`, the bound
+`T: for<'x> Decode<'x>` lets the method spell out the tuple of decoded values.
+The method's `'a` remains independent of the receiver borrow and cannot be
+replaced with `'static`
+([method arguments](tests/spec/binders/method-arguments/)).
 
 Support quantified premises in function and nominal contracts, implementation
 conditions, supertraits and associated result bounds. Check unused declarations
@@ -52,12 +124,41 @@ and propagation through associated result bounds. Do not assume every GAT needs
 `Self: 'a`, or omit a required clause because the current impl happens to work.
 Use the retained typed signatures and contracts to compute these requirements.
 
+A projection outlives a lifetime when every input of its application does, even
+when no bound states it. Apply this in impl headers and associated definitions
+as well as in bodies, including a family application whose Self is itself a
+projection, such as `<<N as Divide<M>>::Output as Size>::Storage<T>`.
+
+In a [higher-ranked requirement](tests/spec/contracts/quantified-projection-lifetimes/),
+`for<'a> View<&'a Self>` can require a projected field to outlive
+every choice of `'a`. When each input to the projection is `'static`,
+the field meets that requirement. A borrow valid for one call
+does not establish it for every lifetime.
+
 Normalize each demanded family application with its own complete substitutions
 and proof environment. Repeated applications may share structural work; a result
 from one family argument or caller must not authorize another. Associated outputs
-remain non-injective. An unused generic definition still has to establish its
-result contract. Associated type defaults and inherent associated types remain
-outside the pinned stable profile. See
+remain non-injective. In a generic body, passing `M::Value<E>` to a
+parameter `M::Value<T>` can identify `T` as `E` while both uses retain
+the same abstract family and parent. A different parent cannot supply
+that argument, and a concrete implementation whose output is always `()`
+leaves the input unknown
+([examples](tests/spec/families/rigid-inputs/cases/lowir/)).
+
+[Borrowed results](tests/spec/families/borrowed-results/) can be used
+before all the inputs to a family are known. A method call or field
+access can rely on the record type of a uniquely matching implementation
+while a later annotation still determines a numeric parameter. Check the
+implementation's bounds after inference and keep the receiver's lifetime
+on the result.
+
+A family application's declared bounds hold wherever its
+application requirements do, without becoming premises of the scope. Like
+premises, they take precedence over impl headers: a blanket impl whose header
+also matches the rigid application does not normalize the outputs of a trait
+those bounds already implement. An unused generic definition still has to
+establish its result contract. Associated type defaults and inherent associated
+types remain outside the pinned stable profile. See
 [associated types](../doc/rust-reference/src/items/associated-items.md#associated-types).
 
 ### Opaque types and capture
@@ -69,6 +170,120 @@ own identity and checked hidden concrete type; callers use the published bounds.
 A matching hidden representation does not make two opaque declarations equal.
 Return values must establish one compatible hidden type and satisfy its declared
 bounds through ordinary body typing.
+
+A [default argument that uses `Self`](tests/spec/opaque/default-self/)
+refers to the result itself. In `fn key(n: u32) -> impl Pair`, the
+bound `Pair<Rhs = Self>` lets callers pair two results of `key`.
+A result of a second function with the same bound has a different
+identity. When proving the definition and selecting a concrete method,
+replace both occurrences of the result with its hidden type. Apply
+the same rule inside tuple arguments and respect an explicit `Rhs`.
+
+Two calls to [the same producer](tests/spec/opaque/default-self/borrowed-direct.rs)
+can capture different input lifetimes. Preserve each call's own borrows
+when selecting the concrete method. This applies when the operand lies
+inside a tuple and when a generic argument carries a borrow. A difference
+in the producer or its input element type still matters.
+
+An [adapter](tests/spec/opaque/item-borrows/borrow.rs) can require
+`R: Read<Item = &'a T>` while the caller is still inferring `T`.
+Use the producer's public `Read` bound during lookup. Once inference
+settles, check the associated equality and the adapter's `Copy`
+requirement. The [copied value](tests/spec/opaque/item-borrows/scope.rs)
+can outlive its source. The [reader](tests/spec/opaque/item-borrows/late.rs)
+retains the source borrow until the call.
+
+A [nested iterator-like result](tests/spec/opaque/nested-pairs/) can
+hide a chain of pairs. The public item bound still checks the lifetimes
+of both inputs at each step. An unrelated shorter input cannot supply
+the advertised borrow, and a generic input cannot become static.
+
+A [generic constructor](tests/spec/opaque/adapter-inputs/value.rs)
+can supply the hidden type. Use the declared trait bound to infer its
+remaining arguments. For example, `impl Value<u8>` constrains `T` in
+`Producer<T>` when `Producer<T>` implements `Value<T>`. A captured
+lifetime does not prevent a caller from matching a type parameter
+in a direct public bound. Check the complete bound afterwards.
+
+An [unsuffixed literal](tests/spec/opaque/numeric-results/) can be
+the hidden type. For example, if only `u16` implements `Number`,
+returning `31` from `fn sample() -> impl Number` selects `u16`.
+Apply the declared bounds before numeric fallback. When several integer
+types remain possible, the default `i32` must satisfy every bound.
+
+Compare [anonymous method inputs](tests/spec/opaque/method-equalities/)
+under the trait's associated equalities. When an implementation repeats
+`impl Feed<Item = Self::Part>`, the selected definition of `Part` also
+fixes the anonymous parameter's item type. The method cannot demand
+another item type.
+
+A declared associated type can determine the hidden type's missing
+argument. If a blanket implementation also matches the hidden type's
+shape, check its premises before deciding which result to use
+([example](tests/spec/opaque/competing-headers/cases/lowir/inferred.rs)).
+A constant result leaves the argument undetermined. Check the selected
+implementation's bounds after inferring the argument.
+
+At a call site, use an explicit associated equality on an opaque result
+to infer a captured argument. In the [tag example](tests/spec/opaque/capture-equations/cases/lowir/tag.rs),
+the consumer requires `View<u8, Tag = u16>` and the producer declares
+`impl View<I, Tag = T>`. These bounds determine `I` and `T`. Omitting
+`Tag = T` or returning a constant tag leaves `T` undetermined.
+
+An opaque operand's declared result can also determine a method's
+type argument. In [this pair](tests/spec/opaque/operand-equations/cases/lowir/pair.rs),
+`after(sep, second)` supplies the output type needed by `and`.
+Keep bounds for different inputs of the same trait distinct
+([ambiguous tag](tests/spec/opaque/operand-equations/cases/lowir/ambiguous.rs)).
+
+The [expected method result](tests/spec/opaque/receiver-results/cases/lowir/receiver.rs)
+can determine a type parameter of the opaque receiver through its
+declared associated equality. Match the trait arguments too. A
+[blanket implementation](tests/spec/opaque/receiver-results/cases/lowir/blanket.rs)
+of `Tag<u16>` cannot determine a type exposed only by `Tag<u8>`.
+
+An equality such as `Output = Maybe<F::Output>` lets a
+[method call](tests/spec/opaque/optional-results/cases/lowir/nested.rs)
+on the result constrain the element type before all of `F` is known.
+Resolve `F::Output` under the caller's bounds and check the element
+type and its [borrow lifetime](tests/spec/opaque/optional-results/cases/lowir/escape.rs).
+
+A later method argument can infer the generic argument of the function
+that produced the opaque receiver. Use the public trait bound to connect
+those inputs, even across an [adapter call](tests/spec/opaque/receiver-inputs/chained.rs).
+Check the full bound, including associated type projections, when the
+arguments are known.
+
+In [this input](tests/spec/opaque/anonymous-equalities/nested.rs),
+`impl Source<Item = impl Value>` introduces two anonymous parameters.
+The caller chooses the source, whose `Item` fixes the second parameter.
+Check the `Value` bound for that item. An associated equality can in turn
+contain another such equality. A positional argument such as
+`impl Source<impl Value>` cannot introduce the inner parameter.
+
+In this [parser call](tests/spec/opaque/projected-inputs/project.rs),
+the method's input fixes the stream type, and the expected result fixes
+the error type. Normalize `Input::Slice` from the public parser bound
+using that stream. A caller cannot request a different slice type or
+extend its lifetime.
+
+The same inference applies to a [forwarded opaque result](tests/spec/opaque/forwarded-inputs/direct.rs).
+If the declared result is `impl Produce<T>` and the returned call produces
+`impl Produce<U>`, the shared trait bound can determine `U`. Check the
+producer's requirements on that argument and the caller's full return
+contract.
+
+A [forwarder](tests/spec/opaque/forwarded-equations/cases/lowir/direct.rs)
+may also fix the producer's type arguments through public equations
+such as `Output = u8` and `Error = E`. Apply the same rule to a
+[structured result](tests/spec/opaque/forwarded-equations/cases/lowir/nested.rs).
+An equation omitted from the producer's public bound cannot supply
+an argument.
+
+For a [pair of opaque values](tests/spec/opaque/primitive-results/cases/lowir/pair.rs),
+a public `Output = u8` determines a type argument of `pair`. The enclosing
+return type can determine the error type of both operands later. Reject
+[an incompatible error type](tests/spec/opaque/primitive-results/cases/lowir/wrong-error.rs).
 
 Implement edition-2024 generic capture and explicit `use<...>` capture bounds
 under the pinned rules. Preserve type, const and lifetime capture, including
@@ -98,11 +313,22 @@ initialization, conditional cleanup, borrow validity and destruction order from
 earlier stages. Check outlives requirements in the actual caller environment,
 including for inputs erased by normalization.
 
+When a [temporary receiver](tests/spec/dropck/temporary-receivers/tail.rs)
+produces an opaque value, run the value's destructor before ending
+its borrow of that receiver. A value stored beyond the statement
+still needs a valid borrow for its entire lifetime.
+
 Library hooks such as PhantomData and UnsafeCell, unstable `may_dangle` promises,
 unsafe operations and trait-object destruction are separate responsibilities.
 Do not require them implicitly in the first safe generic controls. The existing
 [variance rules](../doc/rust-reference/src/subtyping.md) remain authoritative for
 the supported constructors.
+
+When an aggregate needs destruction, follow its owned fields through
+[nested tuples](tests/spec/dropck/opaque-tuple-nested.rs). A public
+opaque field can keep its captured lifetime live even when it promises
+`Copy`. Compare [the same borrow without a destructor](tests/spec/dropck/opaque-tuple-valid.rs)
+and [a plain reference](tests/spec/dropck/opaque-tuple-shared.rs).
 
 ## Command-line interface
 

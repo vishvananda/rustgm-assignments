@@ -91,13 +91,17 @@ def default_linker():
     return Path(linker).resolve(strict=True)
 
 
-def copy_tree_regular(src, dst):
-    """Copy a directory tree as regular files (rejecting or dereferencing symlinks cleanly)."""
+def copy_tree_regular(src, dst, *, cargo_target=None):
+    """Freeze regular files, including Rust modules named target."""
     src = Path(src).resolve(strict=True)
+    outputs = {src / "target"} if (src / "Cargo.toml").is_file() else set()
+    if cargo_target is not None:
+        outputs.add(Path(cargo_target).resolve())
     dst = Path(dst)
     dst.mkdir(parents=True, exist_ok=True)
     for directory, dirs, files in os.walk(src, followlinks=False):
-        dirs[:] = sorted(d for d in dirs if d not in (".git", "target", "__pycache__"))
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__")
+                         and Path(directory) / d not in outputs)
         rel = Path(directory).relative_to(src)
         target_dir = dst / rel
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -160,7 +164,7 @@ def discover_student_configuration(root, sources_dir):
             continue
         pkg_root = Path(pkg["manifest_path"]).parent
         folder_name = f"{pkg['name']}-{pkg['version']}"
-        copy_tree_regular(pkg_root, vendor_dst / folder_name)
+        copy_tree_regular(pkg_root, vendor_dst / folder_name, cargo_target=metadata["target_directory"])
         rel_src = Path(lib_target["src_path"]).relative_to(pkg_root).as_posix()
         features = sorted(nodes[pkg_id].get("features", []))
         guests.append({
@@ -171,7 +175,7 @@ def discover_student_configuration(root, sources_dir):
         })
     root_pkg = packages[root_id]
     root_features = [f'feature="{feat}"' for feat in sorted(nodes[root_id].get("features", []))]
-    copy_tree_regular(root / "src", sources_dir / "src")
+    copy_tree_regular(root / "src", sources_dir / "src", cargo_target=metadata["target_directory"])
     if custom.is_file():
         return json.loads(custom.read_text())
     lib_target = next(
@@ -342,6 +346,7 @@ def full_ladder_plan(root, stage1_bin, work_dir, *, jobs=2,
     ]
     consumer_stages = [s["path"] for s in active if s.get("suite_kind") == "consumers"]
     host_tool_stages = [s["path"] for s in active if s.get("suite_kind") == "host-tools"]
+    cargo_stages = [s["path"] for s in active if s.get("suite_kind") == "cargo"]
 
     checks = []
     for stage in text_stages:
@@ -383,6 +388,14 @@ def full_ladder_plan(root, stage1_bin, work_dir, *, jobs=2,
                 [sys.executable, str(root / "scripts/grade_host_tools.py"),
                  "--stage", stage, "--app", str(stage1_bin), "--jobs", str(jobs),
                  "--evidence-root", str(ev_root / "host-tools")],
+            ))
+        # Cargo drives the stage 1 compiler as rustc (PA46).
+        for stage in cargo_stages:
+            checks.append((
+                f"cargo:{stage}",
+                [sys.executable, str(root / "scripts/grade_cargo.py"),
+                 "--app", str(stage1_bin), "--jobs", str(jobs),
+                 "--evidence-root", str(ev_root / "cargo")],
             ))
     if include_native and (root / "scripts/check_native.py").is_file():
         for stage in text_stages:
@@ -454,13 +467,20 @@ def prepare_ladder_sources(root, checks):
     labels = {label for label, _ in checks}
     consumers = any(label.startswith("consumers:") for label in labels)
     hosts = {stage for stage in setup_rust_src.HOST_TOOL_CRATES if f"host-tools:{stage}" in labels}
-    if consumers or hosts:
+    cargo = "cargo:pa46" in labels
+    if consumers or hosts or cargo:
         setup_rust_src.ensure_rust_library(root)
     # PA32 and PA33 fingerprint the same vendor tree that PA35 and the
     # host-tool checks use. A fresh installation must not change it mid-run.
     crates = dict.fromkeys(setup_rust_src.PA35_ALL_CRATES if "consumers:pa35" in labels else ())
     for stage in sorted(hosts):
         crates.update(dict.fromkeys(setup_rust_src.HOST_TOOL_CRATES[stage]))
+    if cargo:
+        # PA46's crates.io graph, as attributed for it.
+        sources = json.loads((root / "third_party/sources.json").read_bytes())
+        crates.update(dict.fromkeys((entry["name"], entry["version"], entry["sha256"])
+                                    for entry in sources.get("crates", [])
+                                    if entry.get("owning_assignment") == "pa46"))
     if crates:
         setup_rust_src.ensure_vendor_crates(
             root, crates=tuple(crates), cache_dir=os.environ.get("RUSTGM_CRATE_CACHE")
@@ -516,8 +536,8 @@ def parse_bridge_directives(stdout):
                     raise ValueError(f"malformed backend-bridge rustc-env: {line}")
                 envs[key] = value
             break
-    if not search or not any(lib["name"] == "cppgm_lowir" and lib["kind"] == "static" for lib in libraries):
-        raise ValueError(f"backend-bridge build.rs omitted cppgm_lowir linkage: search={search}, libs={libraries}")
+    if not search or not any(lib["name"] == "urc_c_api" and lib["kind"] == "static" for lib in libraries):
+        raise ValueError(f"backend-bridge build.rs omitted urc_c_api linkage: search={search}, libs={libraries}")
     return search, libraries, envs
 
 
@@ -606,7 +626,7 @@ def do_bridge(root, work_dir, compiler, linker, *, optimization=GRADED_OPTIMIZAT
         print(f"F3 bridge: compiling {bin_name} with {compiler}...", flush=True)
         t_receipt = whole.build(graph_path, sources, compiler, graph["stage0_sha256"],
                                 bin_dir / "target", timeout)
-        print(f"F3 bridge: linking {bin_name} through CPPGM -O{optimization} + libcppgm_lowir.a...", flush=True)
+        print(f"F3 bridge: linking {bin_name} through CPPGM -O{optimization} + liburc_c_api.a...", flush=True)
         l_receipt = link_stage.link(
             bin_dir / "target", None, bin_dir / "native",
             linker, graph["tools"]["linker"], timeout=timeout, optimization=optimization,

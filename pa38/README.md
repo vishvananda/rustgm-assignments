@@ -35,14 +35,23 @@ Compile the original `proc_macro` library from the pinned sources. Compile a
 procedural-macro crate and its dependencies into one host executable:
 
 - Generate the entry table that rustc's proc-macro harness generates, in
-  source order.
+  source order. Like rustc, collect the entries after expansion: an entry
+  that a `macro_rules!` expansion at the crate root defines is one, in the
+  expansion's place.
 - Link the bridge's server half that your compiler supplies.
 - Record an interface: each entry's name, kind, derive helpers and
   definition location, and the identity of the executable.
 
 When a target crate invokes a function-like macro:
 
-1. Identify the macro's defining crate and exported entry.
+1. Identify the macro's defining crate and exported entry. An
+   [extern crate with `#[macro_use(describe)]`](tests/expansion/macro-use.rs)
+   makes the named entry available in nested modules, even when the
+   crate has a local alias. A library can also
+   [re-export the entire macro crate](tests/libraries/facade/src/lib.rs).
+   Its [client](tests/native/reexported-host.rs) can reach those entries
+   through the library's public alias or through a `$crate` path in
+   the library's declarative macro. Both paths invoke the defining host.
 2. Run the macro in its host process.
 3. Transfer typed token streams that keep each token's delimiter, spelling,
    span and hygiene.
@@ -56,6 +65,13 @@ into a diagnostic at the invocation location:
 - a host that fails to start
 - a panic, abort or timeout
 - output that does not parse
+
+Use the abort profile for build scripts and macro hosts in PA38 and
+[PA39](../pa39/README.md). The host's panic hook can report a string
+payload before termination. A non-string payload still identifies a
+panic. A direct abort has no panic payload. Distinguish all three in
+the [isolation macro](tests/macros/isolation/src/lib.rs). A macro that
+catches its own panic and continues requires [PA40](../pa40/README.md).
 
 Preserve the selected host, target and dependency identities in the build
 graph.
@@ -80,6 +96,23 @@ describes [procedural macros](../doc/rust-reference/src/procedural-macros.md).
   - hygiene
   - failure diagnostics
 - **Native runs:** build and run target programs that use the generated syntax.
+
+### Check token origins
+
+Run the [span case](tests/expansion/spans.rs) with overflow checks enabled
+in your compiler. The first token comes directly from source and can have
+no parent expansion. Check its span and edition before following any parent
+link. Now trace the [nested invocation](tests/expansion/crate-root.rs)
+and the forwarded expressions in the [native client](tests/native/introspection.rs).
+The spelling of a token alone cannot tell you which expansion supplied it.
+
+From a student checkout, run these cases and their prerequisites with
+your prebuilt compiler.
+
+```sh
+make -C pa38 test-selected RUSTGM_TEST_APP=/absolute/path/to/rustgm \
+    PA38_ARGS='--family expansions --family programs --case spans --case crate-root --case introspection'
+```
 
 ## Grading
 

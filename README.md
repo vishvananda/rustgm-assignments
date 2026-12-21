@@ -15,8 +15,9 @@ make -C pa1 test
 
 Each assignment's `test` target builds your compiler and compares its output
 and exit status with the expected results. The initial compiler reports an
-unimplemented mode. Look in each assignment's `tests/manifest.json` for the
-case list and input options. Each fixture's `.ref`, `.ref.stderr`, and
+unimplemented mode. See each handout for the grading command and inputs.
+For text suites, `tests/manifest.json` gives the case list and options.
+Each text fixture's `.ref`, `.ref.stderr`, and
 `.ref.exit_status` files give reference output, diagnostics, and status.
 Diagnostics and status are checked exactly. The LowIR execution rule below
 determines how the grader checks successful program output.
@@ -32,14 +33,14 @@ make -C pa1 test RUSTGM_TEST_APP="$(pwd)/obj/reference/rustgm"
 ```
 
 `reference.lock.json` ties the executable to the exported source revision and
-CPPGM backend lock. The installer verifies the archive and executable hashes.
+LowIR backend lock. The installer verifies the archive and executable hashes.
 
 ## How executable LowIR cases are graded
 
 Run `make setup-backend` before testing executable cases. For a successful
 `--emit-lowir` case with `native.kind` set to `execute` (the default for
 a native case), the grader validates and compiles your LowIR with the pinned
-CPPGM backend at `-O0`. It links your provider crates and any declared host
+LowIR backend at `-O0`. It links your provider crates and any declared host
 driver or C/C++ providers. Your program must produce the manifest's exact
 `native.stdout` (empty by default), empty stderr and the declared normal or
 panic termination. A backend failure, link failure or timeout fails the case.
@@ -144,7 +145,7 @@ step before interpreting the test count.
 1. Work through PA1–PA30 in order. PA29 establishes separate compilation,
    including the shared metadata for generic bodies used by fresh clients.
 2. Complete PA31's source bindings and runtime integration (`make -C pa31 test`).
-   Before running PA32–PA45, install the pinned Rust 1.98.0 library sources
+   Before running PA32–PA46, install the pinned Rust 1.98.0 library sources
    and locked PA35 crates once with `make setup-rust-src` (or set
    `RUSTGM_RUST_SRC` to an existing pinned checkout).
 3. In PA32 (`make -C pa32 test`), build standalone `core` and run all 18
@@ -166,13 +167,17 @@ step before interpreting the test count.
    entire PA1–PA45 course ladder (`make -C pa45 test` and
    `make -C pa45 test-self-hosting`). From PA38 on, your compiler builds the
    build scripts and procedural-macro crates as well as every target crate.
+7. Use your compiler as Cargo's Rust compiler in [PA46](pa46/README.md).
+   Run `make -C pa46 test` for command lines, diagnostics and offline
+   workspaces, then `make -C pa46 test-regressions` for the smaller cases
+   extracted from real builds.
 
-Every exported assignment folder (PA1–PA45) has a `README.md`, a grading suite
+Every exported assignment folder (PA1–PA46) has a `README.md`, a grading suite
 manifest, and a runnable `make -C paN test` target.
 
-## CPPGM backend
+## LowIR backend
 
-**Use CPPGM's in-process LowIR library for native code generation.** Lower
+**Use urustc's in-process LowIR library for native code generation.** Lower
 into a typed program, build the module through the library API and send its
 ELF object to the host linker. You do not need to write a temporary LowIR file
 or launch a parser for each native build. Keep `--emit-lowir` for the
@@ -187,7 +192,11 @@ make backend-example
 module through the public interface, validates it in memory, compiles it and
 writes an ELF object. The library takes LowIR, not Rust source. Your compiler
 still owns Rust parsing, semantics and lowering. The example needs Linux
-x86-64 and C/C++ build tools.
+x86-64 and a C compiler. Link the pinned `liburc_c_api.a` with
+`-pthread -ldl -lm`. The ABI 6 example uses `cppgm_lowir_compile_with_flags`
+to place each function and global in its own section. Pass
+`-Wl,--gc-sections` to the linker driver so a small client can discard
+unused code and data from the libraries it links.
 
 Use `python3 scripts/backend.py obj/program.lowir -o obj/program` to try a text
 example or use the compatibility path. [PA37](pa37/README.md) accepts that
@@ -196,4 +205,4 @@ build does not need to emit LowIR text at all.
 
 `scripts/setup_backend.py --bundle PATH` installs from a downloaded bundle.
 Either installation path verifies the bundle and the individual tool, library
-and header hashes. The lock records the CPPGM release and library ABI.
+and header hashes. The lock records the urustc release and library ABI.

@@ -19,7 +19,20 @@ methods. An async closure's body result is not its call's returned future.
 For a lending call, retain the receiver borrow until the returned future is
 finished or dropped. A consuming call owns its captured environment instead.
 
+An [async block](tests/spec/hosted-block-poll/main.rs) can borrow a local
+through several polls, mutate one field while the caller uses a sibling,
+or take ownership of a value that it consumes. Choose the capture for each
+place and carry every borrowed lifetime in the future. Reject conflicting
+access while the future can still use a borrow. Dropping a pending future
+releases the borrow and leaves the caller's value in its last written state.
+
 ## Cancellation and destruction
+
+Pair the [PA43 loop](../pa43/tests/spec/hosted-pending-drop/main.rs)
+with a future that owns a guard across `Pending`. Record the trace before
+dropping the future and again afterward. Only the second example has
+a live guard to destroy on cancellation. Compare with unwinding from a
+poll after resumption and check that each guard is dropped once.
 
 Use the actual source `AsyncDrop` declarations and checked Pin receiver.
 Implement the compiler-generated operation for `async_drop_in_place`.
@@ -44,6 +57,14 @@ poll calls, and cleanup paths. Reuse [PA11](../pa11/README.md)'s object output
 and [PA37](../pa37/README.md)'s whole-graph build path. Keep the existing
 LowIR text output for diagnostics and execution by the student grader. Do not use a
 LowIR text round trip as your compiler's normal object-generation path.
+
+Check `Send` and `Sync` against the initial captures and the values live
+at each suspension. A [scoped reference counter](tests/spec/hosted-future-send-scoped/main.rs)
+dies before the await. [Keeping it across the await](tests/spec/hosted-future-send-held/main.rs)
+prevents the future from implementing `Send`. In a
+[bound lending call](tests/spec/hosted-lending-capture-input/main.rs)
+the saved receiver precedes the written arguments. A first poll must
+recover both the captured total and the increment.
 
 ## Check your implementation
 

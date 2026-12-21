@@ -14,7 +14,7 @@ import native_links
 
 ROOT = Path(__file__).resolve().parents[1]
 # The one interface version of the in-process library that this bridge reviews.
-LIBRARY_ABI_VERSION = 5
+LIBRARY_ABI_VERSION = 6
 # What the library's text view of the handshake module must state: the
 # boundary forms of RustGM's writer. Interface version 2 carried only the
 # storage and the arity. The classes of rg_library_turn are the ones the
@@ -156,7 +156,7 @@ def library_profile(lock):
     hashes = profile.get("sha256", {})
     if (profile.get("target") != "x86_64-linux" or profile.get("commit") != lock.get("commit") or
             profile.get("abi_version") != LIBRARY_ABI_VERSION or
-            not {"libcppgm_lowir.a", "lowir_interface.h"} <= set(hashes) or
+            not {"liburc_c_api.a", "lowir_interface.h"} <= set(hashes) or
             any(Path(name).name != name or not name.endswith((".a", ".so", ".h")) for name in hashes)):
         raise ValueError("reviewed LowIR library capability is unavailable")
     return profile
@@ -178,7 +178,7 @@ def library_member(name):
 def pin_library(source, profile, *, root=None):
     """Keep the verified library and its headers in one immutable folder."""
     hashes = profile["sha256"]
-    pin = (ROOT if root is None else root) / "obj" / "backend" / "pins" / hashes["libcppgm_lowir.a"]
+    pin = (ROOT if root is None else root) / "obj" / "backend" / "pins" / hashes["liburc_c_api.a"]
     pin.mkdir(parents=True, exist_ok=True)
     for name, expected in hashes.items():
         target = pin / name
@@ -484,11 +484,10 @@ def test_library():
     strict = ["cc", "-std=c11", "-Wall", "-Wextra", "-Werror"]
     invoke([*strict, "-I", str(library), "-c", str(ROOT / "tests" / "backend" / "library.c"),
             "-o", str(client)])
-    # The library is C++ inside: its C client links with the C++ driver.
-    invoke(["c++", str(client), str(library / "libcppgm_lowir.a"), "-pthread", "-o", str(producer)])
+    invoke(["cc", str(client), str(library / "liburc_c_api.a"), "-pthread", "-ldl", "-lm", "-o", str(producer)])
     # Fixed code is what the object bridge's own command makes; the host C
     # driver links position-independent code by default.
-    for form, flags in (("fixed", []), ("pic", ["-fPIC"])):
+    for form, flags in (("fixed", []), ("pic", ["-fPIC"]), ("sections", None)):
         module, view, observer = (folder / (form + suffix) for suffix in (".o", ".lowir", "-observer"))
         from_text = folder / (form + "-text.o")
         for stale in (module, view, from_text):
@@ -503,11 +502,22 @@ def test_library():
         missing = [words for words in LIBRARY_TEXT if words not in stated]
         if missing:
             raise ValueError(f"LowIR library text view lacks {missing}")
-        # The pinned driver must make the same object from that text: the
-        # library is the reviewed backend, not a second implementation.
-        invoke([tools["cppgm"], "-O0", *flags, "-c", str(view), "-o", str(from_text)])
-        if module.read_bytes() != from_text.read_bytes():
-            raise ValueError(f"object compiled in process differs from the driver's object ({form})")
+        if flags is None:
+            # The section names can repeat. Compare the indices of the
+            # definitions so the linker can drop one without the other.
+            table = subprocess.check_output(["readelf", "--wide", "--symbols", str(module)],
+                                            text=True, timeout=30)
+            indices = {row[-1]: row[-2] for line in table.splitlines()
+                       if len(row := line.split()) == 8 and row[-2].isdigit()}
+            for first, second in (("answer", "swap"), ("seed", "unused")):
+                left, right = (indices.get("rg_library_" + name) for name in (first, second))
+                if left is None or right is None or left == right:
+                    raise ValueError(f"LowIR library did not separate {first} and {second}")
+        else:
+            # With no layout flags, the driver must reproduce the same bytes.
+            invoke([tools["cppgm"], "-O0", *flags, "-c", str(view), "-o", str(from_text)])
+            if module.read_bytes() != from_text.read_bytes():
+                raise ValueError(f"object compiled in process differs from the driver's object ({form})")
         require_instruction(module, "movntps", "0f 2b", ("rg_library_stream",))
         invoke([*strict, str(ROOT / "tests" / "backend" / "library-observer.c"), str(module),
                 "-o", str(observer)])
@@ -515,7 +525,7 @@ def test_library():
         if result.returncode or result.stdout or result.stderr:
             raise ValueError(f"object compiled in process did not link and compute its declared results ({form})")
     print("PASS: the LowIR library builds a module with boundary classes, call boundaries, noreturn, "
-          "assembly and record types in process; its objects equal the driver's and link")
+          "assembly and record types in process; default objects equal the driver's and sectioned objects link")
 
 
 def build_bridge():

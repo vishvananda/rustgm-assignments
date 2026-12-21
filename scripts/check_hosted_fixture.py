@@ -4,12 +4,13 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import time
 
-from assignment_checks import coverage
+from assignment_checks import CARGO_REGRESSIONS, cargo_regressions, coverage
 from course import ROOT, check_relative_path
 from crate_qualification import Check, sha
 import host_tools
@@ -22,7 +23,7 @@ SOURCE_GUEST_LIMIT = 64
 CPU_FLAGS = frozenset("""
     adx aes avx avx2 avx512_bf16 avx512_bitalg avx512_fp16 avx512_vbmi2
     avx512_vp2intersect avx512bw avx512cd avx512dq avx512f avx512ifma
-    avx512vbmi avx512vl bmi1 bmi2 clflush clflushopt f16c fxsr gfni pclmulqdq
+    avx512vbmi avx512vl bmi1 bmi2 clflush clflushopt f16c fma fxsr gfni pclmulqdq
     pni rdrand rdseed rdtscp sha_ni sse2 sse4_1 sse4_2 ssse3 vaes vpclmulqdq xsave
 """.split())
 
@@ -52,7 +53,8 @@ def fixture(manifest):
     name = f"{tests.parent.name}-{manifest.stem}"
     plan = json.loads(manifest.read_text())
     target, edition, panic = plan["target"], plan["edition"], plan["panic_strategy"]
-    if ((plan["schema"], target, edition) != (1, "x86_64-unknown-linux-gnu", "2024")
+    if ((plan["schema"], target) != (1, "x86_64-unknown-linux-gnu")
+            or edition not in ("2015", "2018", "2021", "2024")
             or panic not in ("abort", "unwind")):
         raise ValueError(f"unrecognized hosted profile in {manifest}")
     toolchain = plan.get("rustc_oracle_toolchain", "")
@@ -73,39 +75,58 @@ def fixture(manifest):
     return name, plan, source
 
 
+def compile_options(plan):
+    return [*(f"--cfg={flag}" for flag in plan.get("cfg", [])),
+            f"--edition={plan['edition']}", f"--target={plan['target']}",
+            f"-Cpanic={plan['panic_strategy']}", "-Coverflow-checks=yes", "-Cdebug-assertions=off"]
+
+
+def bootstrap_env(plan):
+    return {"RUSTC_BOOTSTRAP": "1"} if plan.get("rustc_bootstrap") else None
+
+
 def oracle(check, plan, source, *, execute=True):
     oracle = check.folder / "oracle"
-    bootstrap = {"RUSTC_BOOTSTRAP": "1"} if plan.get("rustc_bootstrap") else None
-    cfg = [f"--cfg={flag}" for flag in plan.get("cfg", [])]
+    cfg = compile_options(plan)
     if plan.get("rustc_oracle_cfg"):
         cfg.append("--cfg=rustc_oracle")
     rejection = plan.get("compile_error")
     status = rejection["rustc_status"] if rejection else 0
     toolchain = plan.get("rustc_oracle_toolchain")
     rustc = ["rustup", "run", toolchain, "rustc"] if toolchain else ["rustc"]
-    check.run("rustc", [*rustc, *cfg, f"--edition={plan['edition']}", f"--target={plan['target']}",
-                        f"-Cpanic={plan['panic_strategy']}",
-                        "-Coverflow-checks=yes", "-Cdebug-assertions=off", source, "-o", oracle],
+    check.run("rustc", [*rustc, *cfg, source, "-o", oracle],
               expected=status,
               codes=(rejection["rustc"],) if status else (),
-              timeout=30, environment=bootstrap)
+              timeout=30, environment=bootstrap_env(plan))
     if not rejection and execute:
         compare(check, "rustc-run", oracle, plan)
 
 
-def check_rejection(name, plan, source, check, guests):
-    cache = check.folder / "cache"
+def check_rejection(name, plan, source, check, guests, cache):
+    # One assembled standard library can serve all the rejected guests.
+    # Inspect only the receipt for the compilation that actually started.
+    target = None
+
+    def remember_target(sources, folder, key):
+        nonlocal target
+        target = folder / "target"
+        return {}
+
     try:
         host_tools.build(name, guests, {"main.rs": source}, check.app, cache=cache,
-                         timeout=300, optimization=0, panic_strategy=plan["panic_strategy"])
+                         timeout=300, optimization=0, prepare=remember_target,
+                         panic_strategy=plan["panic_strategy"])
     except ValueError:
-        receipts = list(cache.glob("*/target/receipt.json"))
-        if len(receipts) == 1:
-            receipt = json.loads(receipts[0].read_text())
+        if target is not None and (target / "receipt.json").is_file():
+            receipt = json.loads((target / "receipt.json").read_text())
             command = receipt.get("command", {})
             if command.get("status") == 1 and command.get("timed_out") is False:
-                stderr = receipts[0].with_name("compile.stderr").read_text()
+                stderr = (target / "compile.stderr").read_text()
                 if plan["compile_error"]["rustgm"] in stderr:
+                    # A rejection stops host_tools before its normal cleanup.
+                    # Retain the receipt and diagnostics, as for a successful build.
+                    shutil.rmtree(target.parent / "sources")
+                    (target / "program.lowir").unlink(missing_ok=True)
                     return
         raise
     raise ValueError(f"{name} unexpectedly compiled over original std")
@@ -119,13 +140,13 @@ def missing_features(plan, supported, policy):
     return sorted(missing)
 
 
-def qualify(app, manifest, out, *, cpu_policy="strict"):
+def qualify(app, manifest, out, *, cpu_policy="strict", rejection_cache=None):
     name, plan, source = fixture(manifest)
     check = Check(app, out)
     guests = [{"name": "app", "edition": plan["edition"], "path": "main.rs", "cfg": plan.get("cfg", [])}]
     if "compile_error" in plan:
         oracle(check, plan, source)
-        check_rejection(name, plan, source, check, guests)
+        check_rejection(name, plan, source, check, guests, rejection_cache or check.folder / "cache")
         coverage({"executed": [], "compile_only": {}, "rejected": [name]})
         print(f"PASS: {name} rejected by RustGM, pinned Rust compile status "
               f"{plan['compile_error']['rustc_status']}. Evidence {check.folder}")
@@ -246,8 +267,46 @@ def batch_sources(cases, folder):
     return inputs, guests, selectors
 
 
+def qualify_installed(app, manifests, out, *, cpu_policy):
+    """Exercise the PA46 command line and its compiled std for every crate."""
+    from grade_cargo import toolchain
+    from rustgm_toolchain import executable
+
+    compiler = toolchain(executable(app))
+    supported = cpu_features()
+    for manifest in manifests:
+        name, plan, source = fixture(manifest)
+        check = Check(compiler, out / name)
+        rejection = plan.get("compile_error")
+        missing = [] if rejection else missing_features(plan, supported, cpu_policy)
+        binary = check.folder / "program"
+        try:
+            oracle(check, plan, source, execute=not missing)
+            check.run("rustgm", [compiler, *compile_options(plan), source, "-o", binary],
+                      expected=1 if rejection else 0,
+                      codes=(rejection["rustgm"],) if rejection else (),
+                      environment=bootstrap_env(plan))
+            if rejection:
+                coverage({"executed": [], "compile_only": {}, "rejected": [name]})
+            elif missing:
+                coverage({"executed": [], "compile_only": {name: missing}})
+            else:
+                compare(check, "rustgm-run", binary, plan)
+                coverage({"executed": [name], "compile_only": {}})
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            coverage({"failed": [name], "executed": [], "compile_only": {}})
+            raise ValueError(f"{name}: {error}") from error
+        action = "rejected" if rejection else "compiled only" if missing else "executed"
+        print(f"PASS: {name} {action} with both compilers", flush=True)
+    print(f"Compared {len(manifests)} fixtures using the installed standard library. Evidence {out}")
+
+
 def qualify_assignment(app, stage, out, *, cpu_policy="strict"):
     """Keep negative contracts separate and share each positive hosted graph."""
+    if stage == "pa46":
+        suite = json.loads((ROOT / CARGO_REGRESSIONS).read_bytes())
+        manifests = [ROOT / path for path in cargo_regressions(suite)]
+        return qualify_installed(app, manifests, out, cpu_policy=cpu_policy)
     manifests = sorted((ROOT / stage / "tests").glob("hosted-*.json"))
     if not manifests:
         raise ValueError(f"{stage} has no hosted fixtures")
@@ -256,7 +315,7 @@ def qualify_assignment(app, stage, out, *, cpu_policy="strict"):
         name, plan, _ = fixture(manifest)
         if "compile_error" in plan:
             try:
-                qualify(app, manifest, out / name)
+                qualify(app, manifest, out / name, rejection_cache=out / "cache")
             except (OSError, ValueError, subprocess.SubprocessError):
                 coverage({"failed": [name], "executed": [], "compile_only": {}})
                 raise
@@ -272,8 +331,11 @@ def main():
     parser.add_argument("--app", required=True, type=Path)
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--manifest", type=Path)
+    selection.add_argument("--installed-manifest", type=Path,
+                           help="check one manifest with the PA46 driver and its installed libraries")
     selection.add_argument("--batch", type=Path, nargs="+")
-    selection.add_argument("--assignment", choices=("pa26", "pa27", "pa28", "pa30", "pa31", "pa42", "pa43", "pa44", "pa45"))
+    selection.add_argument("--assignment", choices=(
+        "pa26", "pa27", "pa28", "pa30", "pa31", "pa42", "pa43", "pa44", "pa45", "pa46"))
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument("--allow-missing-avx512", dest="cpu_policy", action="store_const",
                         const="avx512", help="allow compile-only results for missing AVX-512 flags")
@@ -288,7 +350,10 @@ def main():
         pa42 = args.assignment == "pa42" or (paths and all(p.resolve().parent == ROOT / "pa42/tests" for p in paths))
         args.cpu_policy = "supported" if pa42 else "strict"
     try:
-        if args.batch:
+        if args.installed_manifest:
+            qualify_installed(args.app, [args.installed_manifest.resolve(strict=True)], args.out,
+                              cpu_policy=args.cpu_policy)
+        elif args.batch:
             qualify_batch(args.app, args.batch, args.out, cpu_policy=args.cpu_policy)
         elif args.assignment:
             qualify_assignment(args.app, args.assignment, args.out, cpu_policy=args.cpu_policy)

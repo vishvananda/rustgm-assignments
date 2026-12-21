@@ -3,9 +3,6 @@
 The [graded suite](tests/manifest.json) contains 76 course cases. Run
 `make -C pa42 test` from the repository root.
 
-The [SIMD ABI, target-feature and core assembly components](MAINTAINER.md#released-components)
-have published course suites.
-
 Implement the typed target-feature, vector layout, and assembly rules
 for the course's Linux x86-64 target. Use the pinned CPPGM backend and
 its verified capabilities. Complete the core prerequisite below before
@@ -59,6 +56,18 @@ qualified for execution.
 
 ## Check your implementation
 
+In the [SIMD arithmetic tests](tests/spec/simd-arithmetic/arithmetic.rs),
+check unequal lanes for both `simd_minimum_number_nsz` and
+`simd_maximum_number_nsz`. If the operands are `-0.0` and `+0.0`, either
+sign is valid for these two intrinsics. Compare the numeric result on
+that tie. Keep bitwise checks for instructions that specify which operand
+wins, such as x86 `MINPS`.
+
+Check the [unavailable RTM intrinsic](tests/hosted-unavailable-rtm.json)
+at compile time. The pinned rustc accepts the source. The course compiler
+must diagnose the unsupported intrinsic before linking. This case does
+not require a CPU with transactional memory.
+
 Run `make -C pa42 test-text`, `test-targets` and `test-hosted` separately
 to isolate the text, target profile and hosted checks. The full `test`
 target requires all three.
@@ -71,6 +80,29 @@ can check AVX-512 code generation. A second machine with the required flags
 also checks its behavior. Each hosted batch records the cases it ran and
 the missing flags for every compile-only result in `coverage.json`. A failed
 build or a mismatch on a supported case fails the check.
+
+The [timestamp intrinsic](tests/spec/hosted-timestamp-pair/main.rs)
+produces a 64-bit counter and a separate 32-bit auxiliary value.
+Preserve both outputs when the wrapper is called through a function
+pointer. Each register writes its own field before the pair is passed
+back to the caller.
+
+The [AVX-512 intersection cases](tests/spec/hosted-avx512-intersection/main.rs)
+produce two masks. Check the pair of 8-bit masks and the pair of 16-bit
+masks. If the pair travels in a single return register, write the masks
+at their field offsets and pack the result. Only an indirect return adds
+an output pointer before the vector arguments. Compile all six forms even
+when the host CPU cannot execute them.
+
+A [packed multiply-add](tests/spec/hosted-avx-packed-fma/main.rs)
+uses three explicit YMM registers. Read the old destination before the
+write. Compute the product with the second operand and add the third
+operand in each of the eight lanes.
+
+In the [wide SIMD memory operations](tests/spec/simd-arithmetic/arithmetic.rs),
+temporaries of the same layout can share a stack slot when their live
+ranges are disjoint. Keep all vector lanes, masked memory effects and
+control flow unchanged. A reference into a slot keeps the slot live.
 
 Exercise side effects, aliased outputs, uninitialized inputs, divergence,
 feature restrictions, constants, symbols, and ordinary code without

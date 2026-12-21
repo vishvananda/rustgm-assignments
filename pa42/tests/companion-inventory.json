@@ -75,6 +75,7 @@
       "id": "hosted-original-std",
       "files": {
         "tests/spec/hosted-avx-floating-tests/main.rs": "f79823ff3f5ced11f865cb8c0f328a5d6f172c19aecb63310c654d68f0321e48",
+        "tests/spec/hosted-avx-packed-fma/main.rs": "c0a0259536735f7acd268ea8d2f209e2926107fe97edc89ddad30b2610cb984a",
         "tests/spec/hosted-avx-unaligned-load/main.rs": "aac130610993c3656efeaf6ad483c3dabe006d1e74e30fb789aeac0dff8ce574",
         "tests/spec/hosted-avx-zero/main.rs": "16b6335b7136ff08cf5f5bdefb7c94d061113d7e1c2c9d195d4c63e35d5b94c4",
         "tests/spec/hosted-avx2-integers/main.rs": "874d7e71175c7e7a2d5bf423235dfe50125322b8e72639ae151a02df2cd3c6c5",
@@ -130,11 +131,13 @@
         "tests/spec/hosted-sse41/main.rs": "a5ecf8551e0fbeb1e4f36ba207c3cd12fc5c834f66230b608cd8756919a21f88",
         "tests/spec/hosted-stdarch/main.rs": "46465cf3d3e9a75a2301941071e55c81f8ea7a40760a43f8ef7956ec9dc72aa9",
         "tests/spec/hosted-ternary-logic/main.rs": "1b145397361ad31ecf0540b9a77e309a0822643e7677869d86a67e573024d890",
+        "tests/spec/hosted-timestamp-pair/main.rs": "a04a1de4b5494ec92ba2d069371546efa91ef63cf6a52fda85c827bead23e1e7",
         "tests/spec/hosted-two-table-permute/main.rs": "dab6b9e8d23f9b5a6bae790e509eb7cebd81f655d25fb223bd8d2852870b60bd",
         "tests/spec/hosted-unavailable-rtm/main.rs": "d1e8731527949ef2c9c7539b2f02e770bdd06ce1ba9d2fe13e69814c2ea00ede",
         "tests/spec/hosted-vaes/main.rs": "90c293c78cf687b69d81f6d8ad1cde95b7dd6c42e6b48a3b8974e37e649a1d3d",
         "tests/spec/hosted-vnni/main.rs": "12643db4497ea1f71a04def4b34b2c1d7f3a0c192cb6b1154019aaf0b258fbd4",
         "tests/spec/hosted-vpclmul/main.rs": "f599c36b6eacf6a9a10f3b2f9f8a025a5a5a6b8be241ef286374c9abde5ee183",
+        "tests/spec/hosted-wide-division/main.rs": "63bb285101998ed1fa66b1c5f575ea8953b04fd212ef4c29c4ad94c8c413e525",
         "tests/spec/hosted-x86-control/main.rs": "297cbe6a23f0092a00aa29ce25f86a90a370ac3a472590fafcd34eba4eca73a3",
         "tests/spec/hosted-xcr/main.rs": "d375df2bfbb39c2fa12f52dbad16942a0c22acb732f4a2ccef7fdb066f9f2515",
         "tests/spec/hosted-xstate/main.rs": "2a033be4ad326a736ea54eb45820192f42309aceb0f22eb47837fb52cda7b55d"

@@ -29,10 +29,12 @@
         "Vec growth, editing, sorting and draining",
         "collect, partition and unzip",
         "nested and zero-sized element vectors",
-        "Vec::leak"
+        "Vec::leak",
+        "borrowed concat and join results passed where a slice or str reference is expected",
+        "a ref mut pattern binding over an indexed Vec element"
       ],
-      "source_sha256": "0445365f2344bf64a745aaa30334e218a382a02b3c98d177360b4af678711ceb",
-      "stdout_sha256": "65e3d11f65850682b3f487dcc99368d99555677ff59334e750a443d81a1b0d5d"
+      "source_sha256": "0ebbeeaf819d6b13ef413148d4d371f8fd6060218ef5165211506974aa8d8993",
+      "stdout_sha256": "b66dcb05a096ab0eb6fcb21240d2e979a04968e0e339a8e19e615a8593e8a960"
     },
     {
       "name": "string",
@@ -47,10 +49,11 @@
         "String editing",
         "case mapping and replace",
         "UTF-8 and UTF-16 conversion",
-        "Cow and ToString"
+        "Cow and ToString",
+        "an unstable inherent String method passed over for a stable trait method on its dereferenced str"
       ],
-      "source_sha256": "6919b6c87d1f07b1065fbc3cf5643156ee1c82b609d753c4b078c2f96a18c8f5",
-      "stdout_sha256": "8b623bd83b004d9d99d9ee3b2a7265cd86d538e5513d4dd163c66b747294b871"
+      "source_sha256": "fd7dcb1c8b8f49cbf2c2eed32b568f3ec1e026dd2ceec7e9b62a8c01d79a8b12",
+      "stdout_sha256": "85913b64a942adc718cc1d404513153957ebecd0bebeec533f0d2e1b4f5ccb4c"
     },
     {
       "name": "box-dyn",
@@ -66,10 +69,11 @@
         "recursive enums",
         "boxed closures",
         "Any downcasts",
-        "drop order"
+        "drop order",
+        "IntoIterator for Box<Local> beside core's blanket IntoIterator for I"
       ],
-      "source_sha256": "08e6e4c67698f56636f60131b45c461ea9812ba8675f5fd1ad28bffe728d2d72",
-      "stdout_sha256": "76a7167743944dfc2804134551dd29080aa4aa03d51f4a3f936216679c674c3a"
+      "source_sha256": "e1fe1bd43b86b4dddae0b3bd91fb542caaa243763dc821f6587b2f2fd7af881a",
+      "stdout_sha256": "0d873cf443cd9840903a72d4ca6f8a9b98761c1824a3124066563e449fe0d08e"
     },
     {
       "name": "btree",
@@ -228,6 +232,39 @@
       ],
       "source_sha256": "fcb005006c8bba64b7bd49cd2f8fc2f3ab43ac8f086ef63ebe765feee8ebafdb",
       "stdout_sha256": "678b062d8aa05edb29cda15f588e9a34021e452344825b2968c9ec704e1cc9d7"
+    },
+    {
+      "name": "trait-argument-lifetimes",
+      "path": "tests/spec/alloc-consumers/trait-argument-lifetimes.rs",
+      "args": [],
+      "env": {},
+      "stdin": "",
+      "status": 0,
+      "stderr": "",
+      "stdout": "tests/spec/alloc-consumers/trait-argument-lifetimes.stdout",
+      "features": [
+        "a 'static reference as a From trait input",
+        "Cow and Option conversions shortened to the caller lifetime"
+      ],
+      "source_sha256": "5e1c47600897577b78ea662b2cb135a4b681de03292ed84192d11b0ea77a9d74",
+      "stdout_sha256": "35b76650d63305fdc598445b08679ad07e4d2769f684cce574a583ea4e22ee62"
+    },
+    {
+      "name": "caller-lifetime-collect",
+      "path": "tests/spec/alloc-consumers/caller-lifetime-collect.rs",
+      "args": [],
+      "env": {},
+      "stdin": "",
+      "status": 0,
+      "stderr": "",
+      "stdout": "tests/spec/alloc-consumers/caller-lifetime-collect.stdout",
+      "features": [
+        "Into::into at a caller lifetime collected in place",
+        "the in-place collect's inline constant choosing reuse or a fresh buffer",
+        "map and collect infer the type of an open constructor that borrows the caller"
+      ],
+      "source_sha256": "b8c997ca1b709ce8b8eb71e38b1a62fc28ab10519bcb16a33139d0ac193df4c2",
+      "stdout_sha256": "3021313314b4fcab8b28069ab9a16fd9e094a255dfd9d8c972e98f309f5862b6"
     }
   ],
   "bringup_observations": {

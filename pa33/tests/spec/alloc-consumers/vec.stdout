@@ -23,6 +23,7 @@ unzip [0, 1, 2, 3, 4, 5] [2, 8, 18, 32, 50, 72]
 into_iter 77
 nested [[1, 2], [], [3], [4, 5, 6]] [1, 2, 3, 4, 5, 6] [1, 2, 3, 4, 5, 6] 3
 words ["charlie", "delta", "alpha", "bravo"] "delta-alpha-charlie-bravo" 22 [1, 2, 0, 3, 4]
+borrowed (3, 6) (4, 6) [1, 2, 3] 16 3 4
 stable [(1, 'b'), (1, 'd'), (1, 'f'), (2, 'a'), (2, 'c'), (2, 'e')]
 apple:7 apple:9 fig:8 pear:10 
 records 3 Some(10) Record { key: 7, name: "apple" } false
@@ -34,5 +35,6 @@ primes 25 [2, 3, 5, 7, 11] Some(97)
 matrix [[6, 12, 18, 24], [12, 24, 36, 48], [18, 36, 54, 72], [24, 48, 72, 96]]
 compare true true Greater
 windows [10, 16] [12, 20, 6] Some((2, [10, 4, 16, 6]))
+patched [Empty { next: 2 }, Other, Empty { next: 7 }]
 leak [8, 8]
 heap: 1 blocks, 4 bytes live

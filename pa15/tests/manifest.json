@@ -2472,6 +2472,863 @@
         "emit": "obj",
         "default_lints": true
       }
+    },
+    {
+      "path": "tests/spec/contracts/tuple-storage/local.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/tuple-storage/explicit.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/tuple-storage/return.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/tuple-storage/invariant.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/nested.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/field.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/escaping.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/invariant.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/alternative-bindings/read.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/alternative-bindings/shorten.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/alternative-bindings/escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/alternative-bindings/invariant.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-elements/binding.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-elements/shared.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-elements/explicit.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-elements/static.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-elements/escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-elements/invariant.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-array.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-array-refs.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-bound.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-match.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-ref.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-array-escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-array-escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-invariant.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-invariant-refs.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-mutable.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-match-escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/slice-branches/slice-pair-escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/single.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/pair.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/aggregate.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/static.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/local.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/return.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/record-update/bounded.rs",
+      "source_sha256": "1d999daaddda04038332ac2ac9f385a9fcaf13fe056a9c44d6d4738d9870a7bd",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/inherit-escape.rs",
+      "source_sha256": "1e3ab943f718a63c25d56ad783315d2139a6068c2721624a6e537cc49a928eea",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/invariant-escape.rs",
+      "source_sha256": "9cf4c0b0a5125a5068e1a93166328d5127959b4262a1cccd4955370863088f69",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/invariant.rs",
+      "source_sha256": "584a60f16703a730a4a0b04ac6f3a002da410509c81cf2924b4a1454db869e58",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/mutable.rs",
+      "source_sha256": "6f54998a253eb859cc63f51244c0c51f758a1fd4b0b6dc0dacf02fa4e3d58aab",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/shared.rs",
+      "source_sha256": "5bffc339ab16d5befbc56d7c7bcf6036d8a11ad8d4919a40df3b44473683e6c6",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/sibling-escape.rs",
+      "source_sha256": "04a55e162a000e62b3c649d580323b238acd9d80ca3bcd2c83c08936e21f6205",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/record-update/sibling.rs",
+      "source_sha256": "6690f3245cb22ff18e986f20ee8cf68693cb7a9014562542784eaac524683d47",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/copy-reuse.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/copy-shared.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/copy-borrow.rs",
+      "exit_status": 0,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/copy-wrong.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/copy-local.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/reference-arrays/copy-escape.rs",
+      "exit_status": 1,
+      "features": [
+        "pa15.contracts"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-constructor.rs",
+      "source_sha256": "5022473162f4c19ce290fade7a99a2b9c1a6325941e8620ab129dcbcc1c3b0a4",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-last.rs",
+      "source_sha256": "30d6e8fcbd2d95bce09e4c5f58fd0010cd40873024f454a1b36fcdc506f2170f",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-repeated.rs",
+      "source_sha256": "b32c35dfc9ec36722d711f53a8198dd44846a6d18865452407238aded0f60187",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-wrapped.rs",
+      "source_sha256": "042100d1594a21b2f0726c9e9fd211500ce0f3a9a63727c0779c9120393e86b4",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-separate.rs",
+      "source_sha256": "258064aab8d93b5ccacb5f885c8419c854dbaeb024aa0dab09ee80b87a442833",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-fixed.rs",
+      "source_sha256": "7219449b6de5c151f77684da53d4808251afb1c09de09fc7e45646828d0cbdc9",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-outlives.rs",
+      "source_sha256": "75ebb63149a5e2241b82729968247863cccf5a011361094425bf9c33d87f4989",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-returns.rs",
+      "source_sha256": "53c29c5519398d96c05a257c8de3cc5982429a0604621069685d2ddc709bd0d3",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/contracts/array-elements/join-mismatch.rs",
+      "source_sha256": "9023ecd5e6f1af0007302f4970421842fcf1a9e5dab2539425f075c76c3b33dd",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa15.contracts"
+      ]
+    },
+    {
+      "path": "tests/spec/binders/late-binder-valid.rs",
+      "source_sha256": "8df58558287ef0db5b5b5e64f3b35fe4590e77416fee1418d8eca1c7b0faf429",
+      "exit_status": 0,
+      "input": "file",
+      "features": [
+        "pa15.binders"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/binders/late-binder-reject.rs",
+      "source_sha256": "1489ed0b6427e2e5e661a425964c109fdb76d834355e041ae49b9167e9cab0c5",
+      "exit_status": 1,
+      "input": "file",
+      "features": [
+        "pa15.binders"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
     }
   ]
 }

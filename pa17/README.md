@@ -66,6 +66,13 @@ extend its argument temporaries beyond their usual temporary scope.
 Temporary lifetime extension and cleanup ordering must agree: extending backing
 storage while destroying its value early is incorrect.
 
+A [borrowed array](tests/spec/temporaries/borrowed-arrays/drop-after-call.rs)
+can contain values with destructors that read or change their referents.
+For a parameter of type `&'a [Member<'a>]`, a call can finish using the
+array before the end of the statement. Keep the references inside each
+member live until its destructor runs. Reject a returned reference that
+would still borrow the temporary array after that point.
+
 Assignment evaluates its incoming value, destroys the initialized old destination
 and then stores the replacement. Preserve projection evaluation and one-time
 side effects. Reinitialization, conditional initialization and partial moves
@@ -82,6 +89,16 @@ after a completed replacement only when no other live holder retains the old
 loan. Reject early referent access, references to expired storage, incompatible
 reborrows and invalid destructor field moves. An empty destructor body still
 imposes its declared lifetime requirements.
+
+A [conditional move](tests/spec/loans/conditional-owner/taken.rs) ends
+the original owner's cleanup obligation on the path that moves it.
+If a function consumes the owner and drops it before returning, that
+branch can use the referent again. The other branch still needs the loan
+until cleanup. Moving the owner into a second local keeps the loan live
+until that local is destroyed.
+A [mutable reference to a slot](tests/spec/loans/conditional-owner/cursor.rs)
+holding a copy of the borrow can expire before the write. Reject the
+write when the [copy is read afterward](tests/spec/loans/conditional-owner/alias.rs).
 
 ## LowIR contract
 
@@ -127,6 +144,24 @@ cleanup emission at 32,000,000 work units, and selected plan/recipe storage at
 64 MB under their respective accounting. The ordered timeline caps at 4,000,000
 points; PA16's storage/loan limits still apply. Release per-body proof scratch
 promptly. Bodies with no runtime cleanup retain no execution event tape.
+A block's join state covers the owned values it can hold, not every owned
+local of its body, so a match whose hundreds of arms each bind and move owned
+values plans within that cap.
+When several returns see the same initialized fields of a local, they can
+share a cleanup plan. Each return still runs its own cleanup. After another
+field moves, only the fields that remain initialized may drop there
+([shared cleanups](tests/spec/field-moves/shared-cleanups/)).
+A moved field can retain a nonzero offset in that plan. Count only the
+address calculation for such a step if it has no flag or destructor
+([moved offsets](tests/spec/field-moves/shared-cleanups/moved-offsets.rs)).
+The [same enum](tests/spec/field-moves/shared-cleanups/variant-plans.rs)
+can occur at several cleanup sites. Sites can share actions when their
+field offsets, recipes, flags and branch destinations agree. Each site
+uses its own value and tests its own discriminant before dropping fields.
+A body with many conditional drops and another with many distinct partial
+drops must also fit when checked in sequence. Reuse buffers where possible
+and reclaim unused capacity when those bodies peak in different tables
+([successive bodies](tests/spec/field-moves/shared-cleanups/successive-bodies.rs)).
 
 ## Run the tests
 

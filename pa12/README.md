@@ -17,7 +17,9 @@ array bounds, casts and layouts rather than repeating lookup or inference.
 
 Support tuples, fixed arrays, record/tuple/unit structs, enums, nested aggregates,
 construction, field access, indexing, assignment, returns, direct calls and function
-pointers with aggregate arguments/results. Struct update evaluates explicit fields
+pointers with aggregate arguments/results. With no expected element type, an array
+of different function items with one signature has function-pointer elements, as
+PA9's `if` join does. Struct update evaluates explicit fields
 before its base and reads only inherited fields. Preserve source visibility and
 field type checks. An assignment evaluates its RHS before forming its destination;
 an index expression executes once. Wildcard field discards need no value read,
@@ -28,6 +30,12 @@ function returning a private aggregate does not make that aggregate accessible;
 private types nested in a callable signature remain private too. A public
 function-pointer interface may hide the private function it stores. Consume
 completed semantic types and share traversal of repeated type nodes.
+
+An [array identity cast](tests/spec/arrays/array-identity-cast.rs)
+supplies the element type for an array literal, including an empty
+literal such as `[] as [bool; 0]`. Check each element against that type
+and require the same length. Reject a [different element type](tests/spec/reject/array-cast-element.rs)
+or [different length](tests/spec/reject/array-cast-length.rs).
 
 Array repetition evaluates its operand once, including lengths zero and one.
 Larger repeats require a Copy operand or an eligible constant operand. Keep one
@@ -57,6 +65,13 @@ field order. Align each field's offset, add its size, and pad the total
 to the maximum alignment. Preserve empty types and zero-sized fields as
 explicit semantic facts. Use the course's layout choices for the text output.
 
+In [representation arguments](tests/spec/layout/macro-alignment/),
+a macro may forward the integer in `align(N)` or `packed(N)` as a
+literal or expression fragment. Inspect its tokens and require a single
+unsuffixed integer. For example, `align(16)` remains valid through a
+second macro, while `align(4 * 4)` fails even though its value would
+be an allowed alignment.
+
 Honor `repr(C)`, `repr(Rust)`, `repr(transparent)`, `repr(packed)`/`packed(N)`,
 `repr(align(N))` and integer enum representations. Validate applicable owners,
 conflicts, power-of-two limits, transparent fields and packed types containing
@@ -82,6 +97,11 @@ short-circuit operators, conditional expressions and expression-only blocks.
 Named constants, immutable Copy statics and eligible field-less enum constructors
 can supply values. Integer arithmetic checks overflow/division/shift limits;
 numeric casts use Rust truncation, sign extension, rounding and saturation.
+
+Check both `f32` and `f64` at the signed `i128` limits with overflow checks
+enabled in your compiler. The minimum is representable even though its
+positive magnitude is one above the maximum. Include a finite value
+strictly inside the range and a value that must saturate.
 Const functions, statements, loops and allocations are PA25 responsibilities.
 Validate constant eligibility in both conditional branches, but evaluate only the
 selected branch. Reuse ordinary type inference and selected operation facts.

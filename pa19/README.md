@@ -43,6 +43,11 @@ arbitrary permissions on other argument types. Detect supertrait cycles by trait
 identity and share diamond expansion. Defaults referring to parameters keep the
 same capture-safe substitution rules as PA18.
 
+For a [generic function item cast with `as _`](tests/spec/trait-bounds/inferred-item-casts/),
+use the function pointer type required by the surrounding call to
+infer the item's arguments. Then check the item's bounds on those
+arguments before forming the pointer.
+
 For parameter defaults, any lifetime occurrence in the original requirement
 defers that bound to actual use. This includes explicit static trait arguments
 and lifetimes inside callable type arguments. Lifetimes introduced only by the
@@ -65,6 +70,13 @@ kinds, safety, return types or lifetime contracts are errors. Method-own type an
 const parameters remain rigid during conformance. An impl method cannot require
 stronger conditions than the trait promises, except requirements already proved
 from the impl environment or other applicable impls.
+
+Compare an impl method with the trait method instantiated for the impl. The
+trait signature's late-bound lifetimes are placeholders, and the
+well-formedness of its inputs and output is assumed: a receiver
+`&'r mut Cursor<'s>` implies `'s: 'r`, so the impl may return `&'s u8` where
+the trait returns `&'r u8`. A call still sees the trait's result
+(`tests/spec/signature-implied-bounds/`).
 
 A source trait function marked `final` must have its real provided body and
 cannot be overridden by an implementation. An ordinary provided trait method
@@ -92,9 +104,17 @@ const type/bits and lifetime identities. First use actual caller assumptions;
 otherwise select a validated implementation and prove its own conditions. Support
 blanket and conditional impls, closed bounds, nominal requirements and the
 existing generic Drop coverage rules. Unknown Self is not guessed from a registry
-of impls. Type/const arguments may be inferred when complete goal equations select
+of impls. A [destructor](tests/spec/destructor-field-traits/trait.rs)
+may combine a nominal trait bound with a lifetime implied by a field.
+Reject an [additional trait requirement](tests/spec/destructor-field-traits/stronger.rs). Type/const arguments may be inferred when complete goal equations select
 an unambiguous candidate. Defer uncertain alternatives; numeric defaults apply
-only after ordinary inference and trait progress stop.
+only after ordinary inference and trait progress stop. Once a method call's
+receiver fixes Self, its dispatch goal makes that progress before an argument
+is checked against an open trait input, so the unique
+`impl Convert<&Program> for Item` fixes the input of `item.convert(program)`
+and a `&mut Program` argument, alone or in a tuple, coerces to `&Program`
+under a fresh lifetime. A second implementation leaves the input to the
+argument's own type (`tests/spec/trait-argument-coercion/`).
 
 A unique compatible impl may expose a partial type constructor or array length
 before every parameter is resolved. Retain that candidate and its unfinished
@@ -103,6 +123,21 @@ progress is not evidence: all impl conditions and lifetime obligations must stil
 succeed. A pending or ambiguous alternative prevents publication. Preserve this
 behavior under bound reordering, nested impl conditions and const arguments;
 `tests/spec/partial-inference/` includes executable results and rejection controls.
+A header that would give an open trait argument a type naming one of the impl's
+own lifetimes, as `impl<'a, T: Copy> Ext<&'a T>` for `Ext<_>`, still competes:
+its conditions can rule it out, so another candidate settles the argument. A
+borrowed call argument whose referent can dereference coerces to an open input,
+or to a reference with an open referent, only after the pending goals have had
+the chance to settle it, so `&&u8` dereferences to a selected `&u8`. With the
+reflexive `impl<T> Lend<T> for T` as the only candidate, `A: Lend<K>` settles
+`K = A` before `&&A` coerces to `&K`.
+
+A candidate condition can repeat an enclosing goal with fresh variables. For
+example, `V: Get<A>` under `impl<A, B> Get<(A, B)> for V` repeats `V: Get<?T>`.
+As in rustc, such a condition is ambiguous: the goal waits for later inference to
+fix `?T` instead of reopening the same search at every level. Its cost then grows
+with the number of impls, not with the depth of the search
+(`tests/spec/partial-inference/recursive-feature-*.rs`).
 
 Keep candidate equations isolated. Failed candidates cannot publish types,
 lifetimes or permissions into the caller. Successful evidence retains directed
@@ -122,6 +157,18 @@ such as `<T as Trait<U>>::method`. Preserve the written Self and explicit trait
 arguments. Unwritten trait arguments are inferred without applying type-path
 defaults. Enum variants retain their preceding lookup and constant behavior.
 
+A value path such as `Oid::max()` likewise leaves its owner's omitted arguments
+open even where they have defaults. The one inherent impl with that function
+fixes them, even a non-default instance, and two such impls are ambiguous. A
+type path, such as `<Oid>::max()` or an alias `type A = Oid;`, applies the
+defaults (`tests/spec/qualified-methods/omitted-owner-*.rs`,
+`tests/spec/method-selection/alias-default-*.rs`).
+
+In `A::<X>::f::<Y>()` through an alias, `X` belongs to the alias, which takes
+exactly its own parameters, and `Y` to the function or method. An alias such
+as `type W = R<1, 2>;` fixes every argument and takes none, so `W::f::<0>()`
+passes 0 to `f` (`tests/spec/qualified-methods/alias-*-argument*.rs`).
+
 An applicable inherent method precedes trait fallback for a type-qualified path.
 Parameter-bound trait methods precede lexical candidates. Consume resolved trait
 bindings, including aliases, anonymous imports, globs and macro call-site scopes.
@@ -134,6 +181,13 @@ bound priority, fixed trait arguments or additional supertraits in scope.
 Method-own requirements, later call arguments and expected results cannot choose
 between distinct method names. After selecting a name, ordinary inference may
 resolve multiple applications of that same trait.
+
+The prefix of `<_>::make()` is an inference variable. It has no inherent
+methods or parameter bounds, and an unknown Self cannot rule out a trait, so
+every trait in scope declaring the name is a candidate: one such trait makes
+the path `<_ as Trait>::make()`, whose Self and trait arguments ordinary
+inference then decides; two are ambiguous and none is an error
+(`tests/spec/inferred-self-paths/`).
 
 For dot calls, consider each built-in dereference of the receiver, then value,
 shared-borrow and mutable-borrow candidates in that order. At each candidate,
@@ -166,7 +220,9 @@ reference profile. Retain the actual array place and borrow and publish its
 array-to-slice conversion for the region proof and lowering. Mutable reference
 receivers reborrow their source, including reference-valued Self. Built-in
 reference dereferencing is required here; general user Deref and unsized value
-relationships remain later work.
+relationships remain later work. The autoref of a temporary receiver is
+promoted exactly as the explicit borrow would be, so `[].f()` with
+`f(&mut self) -> &mut [T]` can produce a `&'static mut [T]`.
 
 Try a trait method taking `Self` and returning `u16`. Even with a placeholder
 in the path, `73u8` can select the `u8` implementation. Compare a missing
@@ -181,8 +237,30 @@ premises.
 
 Resolve written paths before requesting library declarations. Renaming a
 local trait from `Sub` to `Add` should leave its role unchanged. Use a slice
-pattern to inspect a returned slice here. Associated results arrive in PA20,
-callable bounds in PA24 and the library slice length method in PA26.
+pattern to inspect a returned slice here. A slice pattern reads its input's
+shape, so first make the trait progress that can still determine a call's
+result: a selected bound or a unique implementation fixes `value.pick()`'s
+open trait argument, while two candidate bounds leave it ambiguous. A literal
+pattern also constrains such a result, as in rustc. A string literal relates
+`&'static str` to its input without resolving it first, so `"true"` fixes the
+open referent of `flag.view()` to `str` before the pending goal selects
+`View<str>`. A byte-string literal first reads its input's shape like a slice
+pattern, and an input with no shape needs an annotation. Its referent is `[u8]`
+only when the input already names a slice; otherwise it is `[u8; N]`
+(`tests/spec/trait-inference/text-pattern-*.rs`).
+The [matched reference](tests/spec/trait-inference/string-inputs/pattern.rs)
+may borrow from a local receiver. When a string pattern determines the
+whole input type, infer that reference's lifetime from the call.
+Associated results arrive in
+PA20, callable bounds in PA24 and the library slice length method in PA26.
+
+Check what an implementation header determines before choosing a
+lifetime for the result. Compare the shared and mutable inputs in
+[the mapper](tests/spec/partial-inference/borrowed-mapper-valid.rs)
+and [its negative control](tests/spec/partial-inference/borrowed-mapper-reject.rs).
+Ordinary recursive implementation search must reach a finite proof.
+Test [an unsuffixed argument](tests/spec/impl-selection/recursive-literal.rs)
+as well as an explicitly typed one.
 
 ## Static dispatch and execution
 
@@ -263,8 +341,12 @@ graphs; every surviving candidate still needs complete proof.
 
 Retain bounded iterative worklists and memoized substitutions. Use the
 1,000,000-work limits for trait visibility and method candidates. The
-existing inference, predicate, instance, layout, and cleanup limits still
-apply. Diagnose exhausted resources.
+candidate limit guards one item, not the crate: each function body with its
+closures, enum discriminant, implementation header with its members, owner's
+declared requirements and nominal's field requirements starts a fresh budget,
+and a result an earlier item cached costs nothing. The existing inference,
+predicate, instance, layout, and cleanup limits still apply. Diagnose
+exhausted resources.
 
 Associated types/constants, projections, normalization and extended coherence
 belong to PA20. Higher-ranked trait bounds, GATs, opaque captures and advanced

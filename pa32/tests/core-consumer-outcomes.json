@@ -29,10 +29,11 @@
         "Option and Result combinators",
         "the ? operator",
         "derived Debug",
-        "qualified core prelude test attribute removal"
+        "qualified core prelude test attribute removal",
+        "closures whose input lifetime the caller infers, collecting a borrowed result or returning an invariant guard"
       ],
-      "source_sha256": "aaa69565313c8760a0f41b8e8abe843881b9d3c4bce375a5d853f463e5e2515a",
-      "stdout_sha256": "157ad6a64ae95be6fadc3c555ecd95e83df0af3f4eeb84422866b0c9969bd234"
+      "source_sha256": "5762c3af8ef7f7ca1596a6afeac9fbfe4894862206de2f34b1cb490566b59d3f",
+      "stdout_sha256": "662fac7812545962db503e596245bca8e6d3451a7e8df1f74302b4ad5d293365"
     },
     {
       "name": "slices",
@@ -46,10 +47,11 @@
       "features": [
         "slice methods and iterators",
         "slice patterns",
-        "binary search"
+        "binary search",
+        "call arguments that deref-coerce to an expected result's element type"
       ],
-      "source_sha256": "16bf03fc668333f8e7ecf3c34a1f6cc5de2709c785c10bf8c5460e41551dd64f",
-      "stdout_sha256": "827fe6e3de4e3d33f0bfef2eb3ff38c79261d383f143462b272a93bb5c523767"
+      "source_sha256": "183a7fd71162276b6f68e8ad094ce540bc4c222c873ec51b69f9455cec94955b",
+      "stdout_sha256": "6302895755168d573aab0aea7f3a21eb78649190cca2ef71c1ce35adc66b6a14"
     },
     {
       "name": "iterators",
@@ -63,10 +65,14 @@
       "features": [
         "iterator adapters and consumers",
         "ranges",
-        "custom and dyn iterators"
+        "custom and dyn iterators",
+        "IntoIterator for Pin<&mut Local> beside core's blanket IntoIterator for I",
+        "map and filter over items borrowed for the caller's lifetime",
+        "a stable trait method beside core's unstable Iterator::intersperse, at the same or a later step",
+        "a crate-local generic Iterator adapter beside for loops over an opaque iterator and over flatten and filter of iter_mut"
       ],
-      "source_sha256": "d4afeda69af55d739c698368aa4cc186eed7a7dbc23ce9d6cfd641bbc3a5927b",
-      "stdout_sha256": "3206bcb61a26c66c88f245105bb5743da6eb7d67ce5da5943577d4f55f3dd4f3"
+      "source_sha256": "fc18c66057d278029e49c34b61735feb60992a011762a3da5613d279d424f5b5",
+      "stdout_sha256": "083b5f2482e72992516481f8327212dbab6a4101f46bb97e63c04422352b0b85"
     },
     {
       "name": "fmt-integers",
@@ -118,10 +124,11 @@
         "From, Into, TryFrom and FromStr",
         "integer parsing errors",
         "UTF-8 and UTF-16 conversion",
-        "NonZero, Wrapping and Saturating"
+        "NonZero, Wrapping and Saturating",
+        "TryFrom through a caller premise beside core's blanket implementation"
       ],
-      "source_sha256": "0ed0c78ec655b8c03ffe3661b03378810dc167b4d4933cbc3c6dd747cd2ba9e1",
-      "stdout_sha256": "5f712a89771014033448252a8931aca658ef980f69fe8d3b19d11630ed00d1f4"
+      "source_sha256": "9562d32af717a7755103cc4209029a49bad36d8227f8fa7aca832a652bf38746",
+      "stdout_sha256": "641c82f5e3efa9c4386fb1dec461fcdbc88b328a81fef3ca212c28748a5fc6d8"
     },
     {
       "name": "consts-statics",
@@ -211,10 +218,20 @@
         "Hash and Hasher",
         "closures, fn pointers and impl Trait",
         "drop order",
-        "test attribute removal through a core prelude import alias"
+        "test attribute removal through a core prelude import alias",
+        "generic arrays and tuples of a derived Copy struct copied by value",
+        "method lookup on tuple, Option and literal receivers whose types still hold integer literals",
+        "borrowed function items and stored closures that give a callable bound's result",
+        "forwarded callable bounds whose inputs name the callee's own lifetime",
+        "premises on a projection used at its normal form under the same environment's associated equality",
+        "a borrowed argument that dereferences to an open referent only after its one candidate settles it",
+        "callee parameters fixed by a chain of associated equalities",
+        "a closure operand whose inputs name a type argument that an earlier operand's callable output fixes",
+        "a method item whose higher-ranked callback signature projects from an earlier argument",
+        "a forwarded callback whose nested output determines a type argument of the next callback"
       ],
-      "source_sha256": "3a5e0d8b60936cca2d398945380974a9a2b5bc56d6726d9d86602792b5bda77d",
-      "stdout_sha256": "de73b16626f521fb0347be7b5f1b63cbbad12abe07cb7643229de78600cb69a9"
+      "source_sha256": "2c393f161d67d2fc1831847faa684ebe1cb4cfddb26b435fe436f9bc584627b7",
+      "stdout_sha256": "c6d95bec6916f3d536ee58ecc7af3fd409afb35fdf8677572d27be195362e90e"
     },
     {
       "name": "cells-mem",
@@ -229,10 +246,13 @@
         "Cell, RefCell, OnceCell and LazyCell",
         "mem and ptr functions",
         "MaybeUninit, unions and transmute",
-        "type sizes, alignments and field offsets"
+        "type sizes, alignments and field offsets",
+        "NonNull unsizing to an object or slice through a call result type",
+        "an unstable inherent Layout method passed over for stable trait methods at the by-value and autoref steps and in a type-relative path",
+        "size and alignment of generic tuple elements first used behind raw pointers"
       ],
-      "source_sha256": "a2832410bd3289110de757b1cfc16d1b8afbccab136a261b2931a79f0cd82d05",
-      "stdout_sha256": "40d8f0142471da4cee33381c743ce3049d0f440987f981f5957676904bc4d16a"
+      "source_sha256": "0b2c08ddd941d70cfaf15f4096d5c3033719f09af0a7819710c45f6e5c375e72",
+      "stdout_sha256": "b0f7e3a7f1aab90e20a7b6cb00576c910fb5fa900e20271aa4da271ce0f0ad88"
     },
     {
       "name": "integers",
@@ -246,10 +266,11 @@
       "features": [
         "checked, wrapping, saturating and overflowing arithmetic",
         "bit operations",
-        "u128 and i128 arithmetic including division"
+        "u128 and i128 arithmetic including division",
+        "trait methods on integer and float literals that share an inherent method's name"
       ],
-      "source_sha256": "abb254cb2cc75161fd85faa7a72278cf71793f7a25b1b5513fe2847ce6059e3f",
-      "stdout_sha256": "0ab4d4e0278e366b81e2cc34e1acdb8f1a384a63282d5c4d9b3f58661b1789a6"
+      "source_sha256": "37e8f916c47d5f89247ebab3aabe1996a88d82d38d5b37d14bd2ede6a97ae93b",
+      "stdout_sha256": "685c62ba62cbe0930d324142eea53eb28586780f37c7b10decb7cb2dae0950a4"
     },
     {
       "name": "patterns-ranges",

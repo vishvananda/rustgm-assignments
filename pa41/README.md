@@ -13,6 +13,21 @@ Apply edition-dependent rules to parsing, paths and preludes, fragment
 matching, captures, and temporary destruction scopes. Check mixed-edition
 macro and crate boundaries using the edition at the deciding location.
 
+Preserve the library attribute `#[rustc_deprecated_safe_2024(...)]` in
+the declaration metadata. Before 2024 a direct call to a marked item such
+as `std::env::set_var` is allowed in safe code. From 2024 on, require an
+unsafe context. An unsafe function pointer requires an unsafe context in
+every edition. Use the call site's edition even if the library came from
+a prebuilt sysroot or the item was renamed on import.
+Before 2018 a leading `::` names the crate root, as `crate::` does, and a
+visibility restriction path that does not start with `crate`, `self` or
+`super` is crate-relative too. That root holds the crate's `extern crate`
+items and the injected standard library. Later editions read `::name` as
+a crate name.
+Before 2021 a non-move closure borrows each binding it names whole. That
+changes which places it borrows, not the lifetime of a result it
+reborrows through a captured shared reference.
+
 ## Attributes and diagnostics
 
 Validate the placement, form, owner, and required permissions of retained
@@ -29,6 +44,23 @@ Report unmet expectations after their scope has completed.
 A lint cap can suppress optional diagnostics.
 Hard errors and semantic checks still apply.
 
+For an explicit `dead_code` request, start from the entry point, public
+items and native exports. Follow references to free functions, constants
+and statics. A cycle of private helpers can remain unused even if they
+call each other. Distinguish the variants of an enum and keep each lint
+expectation attached to the item that declared it. In the
+[cycle example](tests/spec/hosted-dead-code/cycle.rs), enabling
+`--cfg reachable` makes both functions live and leaves the crate's
+expectation unfulfilled.
+
+For an explicit `unreachable_code` request, check the first active
+statement or tail expression after control has left a block. Keep its
+attributes in scope, including those introduced by a macro. A
+[labelled break](tests/spec/hosted-unreachable/tail.rs) skips the tail
+of its block, while the caller can still use the value of the block.
+When configuration removes the break, the tail is reachable and the
+expectation goes unfulfilled.
+
 ## Tool surface
 
 Use the compiler's edition option and the crate graph's per-crate
@@ -37,6 +69,22 @@ compare edition-dependent results. The pinned Rust Reference describes
 [attributes](../doc/rust-reference/src/attributes.md).
 
 ## Check your implementation
+
+Compare a warning with the corresponding `#[expect]`. Check which source
+location triggered the lint and whether the expectation was fulfilled.
+If the typed listings differ, compare the receiver type, selected method,
+dereferences and borrow at the first differing expression. Recheck a
+method on a captured receiver as a control.
+
+Repeat the lint check on a declaration imported from metadata. Its
+definition may have no span in the local file. Rebuild a small PA38 host
+and check that each reported span names the right input file.
+
+Compare the [2018 token pair](tests/spec/edition-tokens/reserved-string-2018-joint.rs)
+with [2021](tests/spec/edition-tokens/reserved-string-2021-joint.rs). The
+source edition determines when an unknown prefix is reserved. Diagnose
+it before choosing a macro rule, even when the matcher accepts either
+token. Inserting a space keeps the two tokens separate in both editions.
 
 Use paired programs that differ only in edition or attribute placement.
 Cover capture, drop scope, macro fragments, inherited lint levels,

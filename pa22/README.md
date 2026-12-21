@@ -22,6 +22,13 @@ Support the following storage tails and conversions.
   remain unconditionally `Sized` merely because its identity was reserved
   before its fields were completed. Keep declaration requirements, caller
   assumptions, normalized field types and physical storage facts distinct.
+  A type argument such as `[T::Out; N]`, where `Out: ?Sized`, is well-formed
+  only where the signature, field or body that writes it bounds
+  `T::Out: Sized`; prove it there, not at the generic nominal's own field.
+- Apply PA20's projection lifetime rule to borrowed unsized results as well.
+  A constructor storing `&'a T::Source` can take a slice through that
+  projection when the borrow lasts for `'a`
+  (`tests/spec/projections/constructor-lifetimes/`).
 - Carry slice element counts and `str` byte counts through wide references
   and raw pointers, including nested tail projections and reborrows. An empty
   or zero-sized-element slice still has its original element count.
@@ -37,10 +44,23 @@ Support the following storage tails and conversions.
   its element count, including empty and zero-sized tails. Independently prove
   prefix/element compatibility, mutability and lifetimes. Nested reference casts
   and the reverse slice-to-array conversion remain invalid.
+- A [cast between references to the same struct](tests/spec/casts/borrowed-structs/short.rs)
+  can shorten a lifetime inside the struct when the corresponding
+  reborrow is valid. A [mutable reference](tests/spec/casts/borrowed-structs/mutable-reject.rs)
+  still requires the same lifetime in its referent.
+- In an inferred [array of slices](tests/spec/integration/slice-array/),
+  each element may reborrow its input for the common storage lifetime.
+  Preserve both the pointer and the element count, including for the
+  first element or a singleton. A later `&local as &[u8]` can replace
+  an element when its borrow covers all uses of that element. Reject an
+  escaping replacement or one that violates a written `'static` bound.
 - Cover shared/mutable references and const/mutable raw pointers. Creating or
   coercing a raw pointer is safe; dereferencing it still needs the unsafe
   semantics owned by PA27. Do not infer nested coercions through arbitrary
-  reference or pointer layers.
+  reference or pointer layers. A method that adds `T: Sized` to its
+  trait's `T: ?Sized` can cast to a thin `*const T` or a pointer to a
+  struct ending in `T`. The bound applies only within that method
+  (`tests/spec/casts/scoped-sizedness/`).
 - Validate representation constraints and prefix/tail alignment, including
   `repr(C)`, transparent wrappers and packed storage. Packed tails require
   separate drop-related validation; `T: ?Sized` alone does not establish that
@@ -79,7 +99,15 @@ array/struct-tail unsizing and the explicit casts covered by the manifest.
 Raw casts may reinterpret pointees when their metadata kinds agree; wide-to-thin
 casts discard metadata. Integer addresses require a thin pointer. Comparisons
 include slice/string lengths; ordering compares the address before metadata.
+In a built-in comparison with a raw pointer on the left, coerce the
+right operand to that pointer type. A [reference to a static](tests/spec/pointers/comparisons/cast-left.rs)
+can supply its address. A reference to an incompatible pointee still fails.
 These tests never dereference a fabricated or dangling pointer.
+
+A cast to `*const _` can take its pointee from the reference being
+[cast](tests/spec/casts/inferred-pointee/inferred.rs) after surrounding
+uses have had a chance to determine it. A shared reference cannot supply
+[a mutable pointer](tests/spec/casts/inferred-pointee/mutability.rs).
 
 `&raw const` and `&raw mut` require an initialized permitted place. They check
 conflicts at address creation and create no lasting reference loan or alignment
@@ -91,13 +119,30 @@ pointer does not keep its outer reference loan alive.
 Constant pointer values preserve allocation identity or absolute address bits
 and the selected length. Constant pointer comparisons and pointer-to-integer
 casts reject, including in dead branches. Immutable static addresses are covered.
-Mutable statics and raw-pointer constant patterns are outside the PA22 profile. PA13 defines the structural constant-pattern subset.
+Mutable statics are outside the PA22 profile. PA13 defines the structural
+constant-pattern subset, and PA22 adds raw-pointer constants to it. A thin
+raw-pointer constant whose value is an integer address, such as
+`const UNINIT: *mut u8 = 1 as *mut u8`, is a pattern that matches by address.
+Exhaustiveness treats each such pattern as opaque: only a wildcard covers it, so
+a later equal constant is still reachable and address constants never make a
+match exhaustive. A pointer into an allocation, a wide pointer and a function
+pointer cannot be patterns. Const evaluation cannot test an address pattern,
+even inside an aggregate constant, because it cannot compare pointers
+(`tests/spec/constants/pointer-patterns/`).
 
 Packed declaration containment is distinct from physical alignment. The pinned
 compiler permits aligned elements behind array/slice fields while rejecting a
 direct aligned struct field. Completed declaration checks authorize the same
 rule for sized and unsized layouts; a reference to an unaligned field still
 rejects, while its raw address can be formed.
+
+Carry type information into a partially specified raw pointer cast.
+[Matching structures](tests/spec/casts/nominal-placeholder.rs) and
+[an array widened to a slice](tests/spec/casts/slice-placeholder.rs)
+can determine the element type. Respect a result type supplied by
+[the surrounding expression](tests/spec/casts/context-pointer.rs).
+[An integer address alone](tests/spec/casts/unknown-pointer.rs)
+leaves the pointee unknown.
 
 ## Command-line interface
 

@@ -14,7 +14,10 @@ the source bodies that use those declarations.
 - Establish explicit source sysroot and crate identities. Bind language items,
   diagnostic items, builtin macros and derives, and intrinsic declarations by
   validated source identity. Check the actual owner, signature, parameter
-  kinds, feature permission, and duplicate or missing bindings. Transport
+  kinds, feature permission, and duplicate or missing bindings. A builtin
+  derive copies the item's field types, bounds and where clauses into its
+  impls. A `$crate` in that text still names the crate of the macro that
+  wrote it, not the crate that defines the derive. Transport
   the diagnostic-owned unwind-safety traits by their actual declarations so
   fresh clients retain the auto-trait roles.
 - Expand each active `rustc_diagnostic_item` value in the declaring module.
@@ -75,13 +78,88 @@ actual source signatures and selected bodies.
   (`Sized`/`MetaSized`/`PointeeSized`), and compiler-synthesized shims
   (tuple/closure/function `Clone`, `FnPtr`, and drop glue) through the same
   role and intrinsic lookup whether the declaration is local or imported.
+- [Converting a box to a shared pointer](tests/spec/hosted-shared-pointer-metadata/main.rs)
+  can require `Pointee::Metadata` for a generic record used only behind
+  a raw pointer. Substitute the last field's type before selecting the
+  metadata. A slice needs its length, including zero, and a trait object
+  needs its vtable.
+
+- When [dropping a record with an unsized last field](tests/spec/hosted-record-tail-drop/main.rs),
+  pass the slice length or vtable to the record's own destructor. Preserve
+  that metadata even for a slice of trivial elements. Use the tail's
+  actual alignment to locate the field before running its destructor.
+
+- A [function pointer parameter](tests/spec/hosted-object-input-choice/main.rs)
+  such as `&dyn Data` can select which `AsRef` implementation a boxed
+  argument uses. Check the selected object's lifetime independently of
+  the shorter borrow used for the call. The two functions in this
+  example must read different values.
+
+- An [implementation for a boxed trait object](tests/spec/hosted-forward-object-header/main.rs)
+  can appear before its principal trait. Resolve the trait and its bounds
+  before checking the implementation. If a box has two `AsRef` implementations,
+  a cast to `&dyn Read` can select the one returning that exact reference.
+  An unconstrained call remains ambiguous.
+
+- For [a borrowed collection passed to an `AsRef<[T]>` parameter](tests/spec/hosted-forwarded-slices/main.rs),
+  the implementation for a reference requires its referent to implement
+  the same trait. Use that requirement to infer `T`. Check the sizing
+  bounds on the completed slice type. A slice satisfies `PointeeSized`
+  and `MetaSized` while remaining unsized.
+
+- For a [boxed array assigned to a boxed slice](tests/spec/hosted-wide-drop/main.rs),
+  infer the array from the constructor argument before converting the
+  result. When the slice drops, run each destructor once in index order.
+  [Dropping a subslice in a constant](tests/spec/hosted-explicit-slice-drop/main.rs)
+  must start at the selected element, use the length from the pointer
+  and leave the other elements alone.
+
+- A [slice at the end of a record](tests/spec/source-offset-of/hosted/selected-slice-field.rs)
+  has the alignment of its elements. With `offset_of_slice`, use that
+  alignment to compute its offset without a length. Reject a trait
+  object field whose alignment depends on its vtable.
+
+- Pass a [pair of machine words](tests/spec/hosted-compact-receivers/main.rs)
+  through a trait object, a capturing closure and a function pointer.
+  The caller and callee must agree on the receiver and result at each step.
+  Check that the adapter for a function with `#[track_caller]` also preserves
+  both words when the caller uses a plain function pointer.
+
 - Bind the actual callable traits, tuple elements, and associated result
   before implementing dependent callable intrinsics. Preserve tuple
   spreading and the selected normal or const invocation path. Pass
   ownership, region, and cleanup facts through the ordinary pipeline.
+- With a source sysroot, start with 512 MiB for retained generic bodies
+  and contracts and 1,000,000 callable dependency steps. Allow 96 KiB per
+  distinct template whose dependency list the program needs and 8 KiB
+  per distinct ordinary body with a nonempty dependency list. Cap the
+  total at 1 GiB. Each 512 bytes above the initial allowance adds one
+  dependency step. Each added step can also refund one unit of trait
+  work already spent discovering concrete calls. Discovery starts with
+  1,000,000 units of trait work and the total refund cannot exceed
+  1,048,576 units. A single proof still has at most 1,000,000 units.
+  Count an ordinary body once even if several callers need it.
+  [Reusing a template](../pa18/tests/spec/demand/shared-leaf.rs) with
+  different arguments earns no extra space or work. A lookup that
+  reuses a selected function without lifetime arguments or borrowed
+  types consumes no further dependency step. Keep checking intrinsic
+  dependencies and [calls with lifetimes](../pa18/tests/hosted-shared-borrows.json)
+  in their requesting scope. The [incorrect return](../pa18/tests/hosted-wrong-borrow.json)
+  must still fail.
+  Keep PA18's limit of 128 simultaneously active instances per declaration.
 - Use real source definitions for operators, iteration, conversions,
   primitive and aggregate helpers, and builtin-backed derives and
   formatting. Reuse selected trait and associated item proofs.
+- Dispatch object methods whose receiver is a library pointer to `Self`:
+  `Box<Self>`, `Rc<Self>`, `Arc<Self>`, or `Pin<P>` of such a pointer or a
+  reference. Such a receiver is dispatchable when its pointer has a
+  `DispatchFromDyn` implementation. A valid receiver without one, such as
+  `&Box<Self>`, makes the trait dyn incompatible, as does a function without
+  a receiver unless it requires `Self: Sized`. The vtable slot receives the
+  thin pointer with the object's data address. The concrete method owns a
+  moved box and drops it. A borrowed object holds no `Rc`, so it cannot call
+  an `Rc<Self>` method. Method lookup steps through `Pin<Box<T>>` as it
+  does through `Pin<&mut T>`.
 - Establish the panic-abort entry and handler path using real library
   declarations and executed bodies. PA40 adds unwinding.
 - Preserve the relevant declaration, feature, and body facts when importing
@@ -116,6 +194,15 @@ with the [left](tests/grading/transport/instance-linkage/left.rs) and
 [right](tests/grading/transport/instance-linkage/right.rs) clients. The three
 exports must return 11, 22 and 33 respectively. Inspect the global symbol
 table when a client exports a provider specialization.
+
+Distinguish a bound from a qualified path. With `fn_traits`, a client can
+take [the method item](tests/spec/hosted-call-trait-valid/main.rs)
+`<F as Fn<(u32,)>>::call` and call it with a receiver and tuple. Spelling
+the bound itself as `F: Fn<(u32,)>` needs `unboxed_closures`. Check the
+client's own feature permissions in each case. Also preserve
+`#[track_caller]` inherited from a trait declaration. An
+[imported implementation](tests/grading/transport/caller-site-transport/inherited.rs)
+must see the line of its caller.
 
 ## Check your implementation
 

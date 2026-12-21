@@ -19,6 +19,13 @@ cannot instantiate late-bound parameters. Lifetime-only aliases, structs and
 enums retain their declared identities. Type/const generics and general traits
 remain later assignments.
 
+A [struct update](tests/spec/contracts/record-update/) takes the
+unwritten fields from the base value. Check their lifetimes against
+the result. A replaced field supplies no borrow from the base. For
+example, replacing the only reference in a record can change its
+lifetime. An inherited reference still has to live long enough, and an
+invariant field still requires the same lifetime.
+
 Collect declared outlives bounds and well-formedness assumptions from signatures.
 Function bounds may constrain a lifetime-only type, such as `&'a u8: 'b` or
 `[&'a u8; 0]: 'b`. Decompose explicit type bounds through every referent and
@@ -27,12 +34,65 @@ also be well-formed; merely mentioning a type in a where-clause does not supply
 its well-formedness assumptions. These predicates participate in early/late
 lifetime classification and are checked when naming a function item, even when
 the item is never called. Symbolic type parameters such as `T: 'a` remain PA18.
-A local annotation creates requirements, not new assumptions. Enforce nominal
+A function pointer may bind two independent lifetimes. A bound on
+a lifetime introduced by `for<...>`, as in [this example](tests/spec/binders/late-binder-reject.rs),
+is invalid even in a function that nobody calls.
+
+A local annotation creates requirements. It adds no assumptions. In
+[`let _: &mut T = x;`](tests/spec/binders/invariant-shared.rs), a reborrow
+of `x` still requires the source lifetime to outlive the fresh borrow.
+Discarding the result leaves that constraint in the listing.
+
+Enforce nominal
 bounds at uses; a type alias's own declared bounds are not enforced by the pinned
 language profile. Infer nominal lifetime variance from typed fields. Shared
 reference lifetimes can shorten; mutable referents are invariant. Function
 parameters are contravariant and results covariant. Unsizing an array reference
 to a slice preserves the element type's required relationships.
+
+An inferred [slice cursor](tests/spec/contracts/slice-elements/binding.rs)
+can take a shorter view of shared references in its elements. A call
+with type `&mut &'a [&'a u8]` can use that local even when its initializer
+has different outer and element lifetimes. The original slice must live
+long enough, and a mutable reference supplied by the caller still has
+an invariant referent.
+
+An `if` or `match` can [select a shared slice](tests/spec/contracts/slice-branches/)
+whose elements borrow data with different lifetimes. Find a common
+lifetime for those elements as well as for the slice, including when
+one branch borrows an array. A returned element must fit the lifetime
+of both sources. Keep mutable referents invariant.
+
+In an [or-pattern](tests/spec/contracts/alternative-bindings/read.rs),
+a single binding may receive a reference from a different input in each
+alternative. Its lifetime must fit every input. Returning the reference
+can require an explicit outlives bound. Mutable referents remain invariant.
+
+A record bound by value in a tuple pattern can take a shorter lifetime in
+its new local. For example, after `let (_, mut field) = pair;`, assigning
+a local borrow to `field.value` is valid if the record is covariant and
+the borrow lasts through each use. An explicit lifetime annotation, an
+invariant field, or returning that record can rule out the assignment
+(`tests/spec/contracts/tuple-storage/`).
+
+An inferred array can hold records or enum values whose references have
+different lifetimes. Choose a common element type that each input can
+coerce to. Respect invariant fields and reject any return that would extend
+a borrow ([array elements](tests/spec/contracts/array-elements/)).
+When an array begins with an [enum constructor](tests/spec/contracts/array-elements/join-constructor.rs),
+infer the common lifetime from all its elements. Returning this
+[array](tests/spec/contracts/array-elements/join-outlives.rs) with the first
+argument's lifetime requires the other borrow to outlive it.
+
+The same rule applies to [arrays of references](tests/spec/contracts/reference-arrays/).
+Even when every initial reference is static, an inferred element can
+hold a shorter borrow later. Check the lifetime each write needs through
+the uses of the array. A returned static reference must remain valid.
+
+In `let first = [input]; let mut current = first;`, give the element
+its own lifetime even when `input` is the only element. A subsequent
+assignment to `current[0]` can need a shorter borrow. A new shared
+borrow in `[&value]` already has an inferred lifetime.
 
 A coercion is a directed requirement. Never repair an invalid return by merging
 independent universal parameters or by adding the required relationship to the

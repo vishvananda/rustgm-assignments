@@ -29,13 +29,25 @@ enum, fixed-array and reference patterns for exhaustiveness and whole-arm
 usefulness. Dynamic slices support exact lengths, prefixes, suffixes and borrowed
 rest bindings for typed selection and coverage. Owned matches, including
 boolean and conditional guards, and irrefutable constructor bindings can execute.
-Owned let-else, if-let, while-let and condition chains also execute. Named
-boolean, integer, character and floating-point constants work as patterns and
-range endpoints. Floating literals and ranges compose with owned products,
-arrays, constructors, guards and conditional bindings. Unit, tuple and array
-constants translate into ordinary product/scalar patterns and execute on owned
-inputs. Struct and enum constants with derived `PartialEq` also translate and
-execute, including nested values, struct updates and field projections.
+Owned let-else, if-let, while-let and condition chains also execute. A
+constructor path may name its enum through a type alias, as `F::V(x)` after
+`type F = E;` does. A record pattern can name a struct through its alias,
+as in `let Receipt { code, count: n } = entry;`. Check the original struct's
+identity, fields and visibility (`tests/spec/constructors/record-alias/`).
+Resolve a [unit variant](tests/spec/constructors/qualified/owned.rs)
+written as `<Enum>::Variant` from its named type. A
+[macro](tests/spec/constructors/qualified/macro.rs) may supply the type
+and the variant separately. Check the variant's form and use its identity
+in coverage, including when the match
+[borrows the enum](tests/spec/constructors/qualified/borrowed.rs).
+Stable Rust rejects tuple and record suffixes on this kind of path.
+Named boolean, integer, character and floating-point
+constants work as patterns and range endpoints. Floating literals and ranges
+compose with owned products, arrays, constructors, guards and conditional
+bindings. Unit, tuple and array constants translate into ordinary
+product/scalar patterns and execute on owned inputs. Struct and enum constants
+with derived `PartialEq` also translate and execute, including nested values,
+struct updates and field projections.
 String and byte-string literals and named constants support typed pattern
 selection and coverage. Shared reference constants support promoted values,
 immutable statics, nested references and typed field/index projections. Reference
@@ -101,7 +113,10 @@ pending for PA15/PA16.
 String coverage uses the current query's distinct observed strings and one
 remaining class for every other string. Byte strings use ordinary byte ranges,
 array products and exact slice lengths, so they compose with written slice
-prefixes/suffixes. Finite string cases require an unconstrained case for
+prefixes/suffixes. When every slice pattern of one integer slice type in a query
+is an exact literal, as in a visitor with hundreds of byte-string arms, coverage
+ranks those literals as classes like strings; a missing witness still names
+elements. Finite string cases require an unconstrained case for
 exhaustiveness. Coverage includes strings in supported tuples, arrays and borrowed
 slices. Nominal fields containing `&str` or `&[T]` still encounter PA22's unsized
 pointer layout boundary; nominal fields containing sized byte-array references

@@ -75,6 +75,15 @@
       "dependencies": [
         "serde_core"
       ]
+    },
+    "relay": {
+      "package": "tests/libraries/relay",
+      "edition": "2021",
+      "root": "src/lib.rs",
+      "features": [],
+      "macros": [
+        "probe"
+      ]
     }
   },
   "scripts": [
@@ -122,6 +131,14 @@
       "name": "probe",
       "package": "tests/macros/probe",
       "edition": "2021"
+    },
+    {
+      "name": "herald",
+      "package": "tests/macros/herald",
+      "edition": "2021",
+      "dependencies": [
+        "relay"
+      ]
     },
     {
       "name": "serde_derive",
@@ -184,6 +201,18 @@
       ]
     },
     {
+      "name": "nested-host",
+      "macros": [
+        "herald"
+      ],
+      "status": 0,
+      "constants": [
+        "HERALD_DERIVED",
+        "HERALD_STAMPED",
+        "HERALD_CALLED"
+      ]
+    },
+    {
       "name": "helper-without-derive",
       "macros": [
         "probe"
@@ -238,6 +267,61 @@
       "stderr_contains": [
         "a course crate derives only Copy, Clone, PartialEq and Eq"
       ]
+    },
+    {
+      "name": "replaced-extern",
+      "macros": [
+        "probe"
+      ],
+      "status": 0,
+      "constants": [
+        "REPLACED_UNNAMED"
+      ]
+    },
+    {
+      "name": "retained-extern",
+      "macros": [
+        "probe"
+      ],
+      "status": 1,
+      "rustc_status": 1,
+      "stderr_contains": [
+        "`type`s inside `extern` blocks cannot have generic parameters"
+      ]
+    },
+    {
+      "name": "macro-use",
+      "macros": [
+        "probe"
+      ],
+      "status": 0,
+      "constants": [
+        "DESCRIBE_RECORD",
+        "STAMP_INNER"
+      ]
+    },
+    {
+      "name": "macro-use-filter",
+      "macros": [
+        "probe"
+      ],
+      "status": 1,
+      "rustc_status": 1,
+      "stderr_contains": [
+        "unresolved attribute macro is not in path scope"
+      ]
+    },
+    {
+      "name": "returned-unresolved",
+      "macros": [
+        "probe"
+      ],
+      "status": 1,
+      "rustc_status": 1,
+      "mode": "--emit-lowir",
+      "stderr_contains": [
+        "unresolved value name"
+      ]
     }
   ],
   "programs": [
@@ -265,6 +349,20 @@
       ],
       "rustc_status": 1,
       "compile_stderr": "unresolved attribute macro is not in path scope"
+    },
+    {
+      "name": "reexported-macros",
+      "crates": [
+        "relay"
+      ],
+      "status": 0
+    },
+    {
+      "name": "returned-module",
+      "macros": [
+        "probe"
+      ],
+      "status": 0
     }
   ]
 }

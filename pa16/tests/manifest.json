@@ -9,6 +9,65 @@
   "debug_assertions": false,
   "cases": [
     {
+      "path": "tests/spec/loans/static-borrows/accumulate.rs",
+      "source_sha256": "8c41d37de80773a57b2fc9fc88228a492edf88b661eea60a6f0feb1dc6ca97b9",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/static-borrows/inspect.rs",
+      "source_sha256": "2ad2bca9782307f6067313e651199f7ecd4a8add8c72944dd5797c5a01d44ff9",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/static-borrows/reject-live-local.rs",
+      "source_sha256": "e5bd2a5d2186bd9e0e799a11c8510b4489367139b534e8df3dac23da7ac3e455",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/static-borrows/reject-static-write.rs",
+      "source_sha256": "67f59ab105dd10ff7497614aaaf542170e4ea9de9411888622ea2c645c58f225",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
       "path": "tests/spec/super-let/ungated.rs",
       "source_sha256": "186b2fd462c74415bb49b1f793ac1e16abd5d64831fcd5c2ebc2a4cbe29b8ab7",
       "input": "file",
@@ -3304,6 +3363,30 @@
       "maintainer_origin": "dev/tests/thin_references.rs"
     },
     {
+      "path": "tests/spec/thin-native/mutable-zero-field.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.thin-native"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/thin-native/mutable-zero-index.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.thin-native"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
       "path": "tests/spec/thin-native/mutual-static.rs",
       "exit_status": 0,
       "features": [
@@ -4888,6 +4971,1466 @@
       "rustc": {
         "kind": "program",
         "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-own-reborrow.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-while-seen.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-through-named-reborrow-pass.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-through-named-reborrow-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/reference-reassigned-from-named-reborrow.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-either-variant.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-through-variant-fields.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-through-named-binding.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-either-variant-while-seen.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-either-variant-named-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-from-either-variant-head-reused-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-through-variant-fields-head-reused-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/guard-reborrow/generic-argument.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa16.shared-call-reborrow"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/guard-reborrow/moved-binding.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa16.shared-call-reborrow"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/guard-reborrow/mutable-argument.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa16.shared-call-reborrow"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/guard-reborrow/native.rs",
+      "exit_status": 0,
+      "features": [
+        "pa13.guards",
+        "pa16.shared-call-reborrow"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/guard-reborrow/shared-argument.rs",
+      "exit_status": 0,
+      "features": [
+        "pa13.guards",
+        "pa16.shared-call-reborrow"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-returned-variant.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-through-conversion.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-advanced-by-own-field.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-slice-rest.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-from-temporary-scrutinee.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-advanced-while-seen-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-advanced-done-arm-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-advanced-by-own-field-write-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-advanced-while-previous-kept-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-original-read-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-old-reborrow-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-slice-rest-whole-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-slice-rest-kept-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-reassigned-through-stored-reference.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-stored-reference-kept-field.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-stored-reference-reborrowed-twice-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-stored-reference-previous-used-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-stored-reference-slot-kept-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-stored-reference-field-kept-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-stored-reference-unadvanced-kept-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/branch-joined-pointer.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/branch-joined-original-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/branch-joined-shared-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/reassigned-reference-read-whole.rs",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/reassigned-reference-read-live-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/reassigned-reference-read-branch-reject.rs",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      }
+    },
+    {
+      "path": "tests/spec/loans/reaching-writes/projected.rs",
+      "source_sha256": "2f680d2dd7cce8aa7cc8f315407e0a33764f5bc78bc01f7364355737c909fe3d",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/reaching-writes/projected-live.rs",
+      "source_sha256": "96adf30b8133ad0fd2e5a3b78f311d3db064595c02c8c28328be7e36aafed2dd",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/loans/reaching-writes/advancing-slice.rs",
+      "source_sha256": "de1ec179fae8dc4d83eb9e2834d5a051a0a7da2268f5062bfbaf399d41b79883",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-method/alternate.rs",
+      "source_sha256": "33f509171f0cb37ebd772d4dd2d775c4dfe9f00544d16d130b9ab1a8b3259d90",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-method/explicit-borrow.rs",
+      "source_sha256": "50555db0beb12291db8dd68ab29474d9ef4c48e9b0f5071eb35879505ebf9d63",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-method/overwrite-child.rs",
+      "source_sha256": "008bae4b9722b9d08093b876e8b3bc489f62375ca09e4632007e9e3d3e3da6e3",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/cursor-method/overwrite-root.rs",
+      "source_sha256": "dd42a5eaa7dd9b8e3666d3b48151b11652d24894c83a63b463ab145f079544c3",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/cursor.rs",
+      "source_sha256": "3a9c22f685c128b2fb850043db39cfd575e19b3f40973d8e0fabcefb6994f539",
+      "exit_status": 0,
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/cursor-branches.rs",
+      "source_sha256": "373254b9627f1f150e78048aead9890de18218124a1680557cdcbb6b39a6a141",
+      "exit_status": 0,
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/borrow-field.rs",
+      "source_sha256": "0d8da682197bf89708e07ae1a0678d739ca277e885b017b0dbc7616b6985d745",
+      "exit_status": 0,
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/cursor-write.rs",
+      "source_sha256": "fe3ef4cad790ba81e87b477ec2c5a0269b5ea4f78e4798861491a1823e9a597e",
+      "exit_status": 1,
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/cursor-reborrow.rs",
+      "source_sha256": "14bed06913ff2bfed668d2cb7b7b61ae1977a9b65c57cd49f9235ffc780d7f66",
+      "exit_status": 1,
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/cursor-reuse.rs",
+      "source_sha256": "11b7402aebe59fed315e91ff5a6209e44d27cfb24ffd41b3f9f14ae2c87b33e3",
+      "exit_status": 1,
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/borrow-field-write.rs",
+      "source_sha256": "b3f06795a14fc0e9d90feeb20578c511f7cf3ac73c2872336843afbb30ca8ed2",
+      "exit_status": 1,
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/cursor-result-fields/borrow-field-twice.rs",
+      "source_sha256": "01740f032396d7c49f11a9389cb18479eaa3f933bbe0aec04171aefdb5c7967f",
+      "exit_status": 1,
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa16.loans"
+      ],
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/alias-reject.rs",
+      "source_sha256": "ffbc5f077d872437bdb24448b51335ec5db8dc4c5d522dcd2746bb1e812c7d95",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/array.rs",
+      "source_sha256": "23e1c946ccfa1d4b772ab8784828835f81d1a7cce205e7555a0fed8ac442388a",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/basic.rs",
+      "source_sha256": "96b83f9ca08c3e58d1f313ff77dab668b364aa0065b46b5aeaf80cd565b08282",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/call.rs",
+      "source_sha256": "fb45dde0bdafc4a6149473fc17fa4dc533e218383cd5a09dca1e631239b9ed96",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/conditional-root-reject.rs",
+      "source_sha256": "6754fc9d336f29d1cced7fa10c13c6817ba50195230c440054b6f77f77e04b65",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/conditional-write-reject.rs",
+      "source_sha256": "967322ecbbb5a2bbd651aa71f464e4fc2418f01d87ea7c0a02b0941d768f4e32",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/loop-root-reject.rs",
+      "source_sha256": "1c5a508c90a413e4075ee5d3d7535b7cfc2976c23d7fba3aca8f109de00a99da",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/loop-write-reject.rs",
+      "source_sha256": "d0d5de5c6d26bcecf4ac2d2027281f33dd539b9d9d811e4fb06d305ec0067f5f",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/loop.rs",
+      "source_sha256": "aa2618dd9a929beab13ad5a7a8db2c483eb2197557a3c4630900871cee4f4738",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/match.rs",
+      "source_sha256": "a38eb189a939abc30664cbd8fd7d5df82527256a83f15540eae1e9beb3a9fa02",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/mutate-reject.rs",
+      "source_sha256": "2b38d9cad19953a8f88fba86dbecb9eea877447754b0883b3e4290a9c0a278a6",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/nested.rs",
+      "source_sha256": "9aca0d2325e47a5b462d0aabe20bb1c0904926d50c16cdb7488ac3e979e8346a",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/pair.rs",
+      "source_sha256": "576569889641de8f18351bdde5576f6355d6b50a1515157812e6e2a4707b3ad6",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/rejoin.rs",
+      "source_sha256": "52eeef102525395d571f4bd85c55cbfa32e1ae1d8bebc95fa6175f7100b4aa30",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/released.rs",
+      "source_sha256": "808823b7df350d1c61bb12eb856d673e928e88e10e2682fb7499a64a5a287c76",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/reverse.rs",
+      "source_sha256": "c869e15670c5f5228c6dca6f2d220473169884e3f1b32fb9eb4b301abcb565f3",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/sibling.rs",
+      "source_sha256": "c3003a1663a5ff3d2850e91e7f31f15cf0af839b4943dc40addb683bc5e749ae",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/temp.rs",
+      "source_sha256": "84f40912e96bb701f9c10cbaf98e1b9b539bc01519bac43679ecfb53076e913b",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/selected-borrows/write-reject.rs",
+      "source_sha256": "7625e3b7d938cbc51c82e3e4621f2958c674fb0eb152e23273e2ca0f3f39f264",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/row-loans/activation.rs",
+      "source_sha256": "700863905e62343463f29477a2fee187e8ac534b8dc3c2a86c28145c1e11760c",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/again-branch-reject.rs",
+      "source_sha256": "0ff3f5c91918cdec5a8a6518a4dd3f22e31184634a47f6ff420e7f539b8ea909",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/row-loans/again-reject.rs",
+      "source_sha256": "92a76d040b9f10dfec04f2029722f40d7e44ebe132cc8428d54bd791c761daa2",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/row-loans/alias.rs",
+      "source_sha256": "263a5933573bb06e6b1aeb242c71dd7cdae80e42674d044aa5088db0271efd02",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/before-reject.rs",
+      "source_sha256": "f5d18e06a81e5dd90c10045f71fc793eb081705f18d6de8f09890152eaa1019e",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/loans/row-loans/borrow.rs",
+      "source_sha256": "4aa0ab2593ae26b7e08fd2a747027963d31e65fae36106e5c0655c1954878993",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/break.rs",
+      "source_sha256": "c3fc2401f0940b10a25f900e8fced093e2b1d485424d58ddce0ca133db00783e",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/explicit.rs",
+      "source_sha256": "52bccd3e6478f7093ed0abd48aaef8415e5a7314448d4bf289ebb004233c90f2",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/slice.rs",
+      "source_sha256": "d6f6c058d6362ca6bfce2e84ab67f21a19632cc2e4a8f505c7b741a38b9f8aec",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/temp.rs",
+      "source_sha256": "5377044bf8473a124328375369abab5fd3b121d359f3634c32e7248aafa39764",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/view.rs",
+      "source_sha256": "9e64bf626f50276f3d5280d256f94b5743f32be0474d62c7fbd5412720522df2",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/while.rs",
+      "source_sha256": "f5c4ac6e6dac6f86350df63af1ce550ae683b21be5455c0e32f58c2504e87199",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/loans/row-loans/write-reject.rs",
+      "source_sha256": "dbc7d2c086bde1cec7f4c701d4d3734691c53efadc1b1c434622b03254dde432",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/mentions/discard-plain.rs",
+      "source_sha256": "d2cff79d2d25032c0ab9e26a2829bb147f4f9d3e2e6f54b4fd1a7723e4c14607",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-same-shared.rs",
+      "source_sha256": "63b0a044d7eeaeb0e7ca3f7b4d4b09241cff678f16acd9c588e628952b60a2d1",
+      "input": "file",
+      "exit_status": 0,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-uninitialized.rs",
+      "source_sha256": "5ed8ad00769f3d27b552a1f6f91005592946357e7b2f58e4a9e4dc1064941db9",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-moved.rs",
+      "source_sha256": "3d05fce7cd2b95973321cd3833ba93ae3210e46167496ddb2d7128579213260a",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-shared.rs",
+      "source_sha256": "aa389f256dcb65819b2ed749e21e653f6f82328049bebed6627ae7a4217ad509",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-caller.rs",
+      "source_sha256": "c4894d13b9552439338de8a96aff02f2232609a4aa4591cf7ddba646bf0decf5",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-group.rs",
+      "source_sha256": "6e95230c099ca954a9a3cba493b5a70591e53af3514fdd5d376360ed355181e8",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/mentions/discard-unsized.rs",
+      "source_sha256": "b8ec6918bbab61dd16516038130829718cf3a2ec839c2913b2fa4f4961042c8d",
+      "input": "file",
+      "exit_status": 1,
+      "features": [
+        "pa16.borrows"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-loans"
+    },
+    {
+      "path": "tests/spec/loop-results/break-unsize.rs",
+      "source_sha256": "cf912d52f2a41cefce622ea29d95aacdced58e7538bb33e42f79b046fdcfef5c",
+      "exit_status": 0,
+      "input": "file",
+      "features": [
+        "pa16.loop-results"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/loans/move-reborrow-exclusive.rs",
+      "source_sha256": "6ed388035c27b137c0ed85945b5d28ac02847fc09c726ef251331a9552c21779",
+      "exit_status": 1,
+      "input": "file",
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/loans/move-reborrow-shared.rs",
+      "source_sha256": "ad121bf265e563498dfa603d2425e8d59f7dd843a1eb00a03530f1e5b5005488",
+      "exit_status": 0,
+      "input": "file",
+      "features": [
+        "pa16.loans"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
         "emit": "obj",
         "default_lints": true
       }

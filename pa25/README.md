@@ -16,11 +16,22 @@ evaluating checked constant bodies, and inspecting the resulting values.
   direct const calls, selected inherent calls, eligible constructors and
   recursion with determined arguments. Support ordinary runtime calls to
   const functions through the existing lowering pipeline.
+  In a const or static initializer, a call can borrow an array constructed
+  by const functions for `'static`. Validate and evaluate the promoted
+  array, preserving the entries and backing storage. An ordinary const
+  function call in a runtime expression has no such permission
+  ([table](tests/spec/initializer-call-borrows/table.rs),
+  [runtime control](tests/spec/initializer-call-borrows/runtime.rs)).
 - Execute typed statements, loops, scalar operations, assignments, array
   construction, and the supported local borrows. Evaluate only the selected
   branches and short-circuit operands. A reached overflow, divide-by-zero
   operation, invalid access, or forbidden escape is an error. Check the
   declaration and referent permissions before using a borrow.
+- A named constant in a pattern that constant evaluation tests compares
+  with the constant's value field by field through structs, enums, tuples,
+  arrays and references, as the runtime match does. Evaluate the constant
+  before testing it. Comparing `str` text needs a const `PartialEq`, so such
+  a pattern cannot contain a `str` value.
 - Evaluate closed required initializers and repeat counts. Preserve typed
   identity across selected calls and initializer dependencies. Diagnose
   dependency cycles. Defer undemanded generic and associated initializers
@@ -29,6 +40,10 @@ evaluating checked constant bodies, and inspecting the resulting values.
   an owned result to its caller. A value that needs runtime destruction
   cannot be discarded during constant evaluation. Check the source rule
   even for a zero-length repeat that evaluates an operand.
+  A const call may borrow a [temporary enum variant](tests/spec/initializer-call-borrows/borrowed-drop.rs)
+  whose fields need no destruction, including one nested in a tuple.
+  Check the constructed fields and the enum's own destructor. A function
+  call returning the enum still has to account for all variants.
   Constant evaluation stops at a panic. Native unwind edges in const
   functions retain their runtime ownership and loan proofs.
 - Preserve exact scalar bits and the active fields of aggregate values,
@@ -37,7 +52,10 @@ evaluating checked constant bodies, and inspecting the resulting values.
   identity and access provenance.
 - Bound evaluation frames, executed steps, and retained storage. Run
   recursion and loops with iterative frame/step bookkeeping. Reject an
-  evaluation that exceeds a limit with a diagnostic.
+  evaluation that exceeds a limit with a diagnostic. Apply the limit on
+  expanding repeated elements to each individual array. Count the bytes
+  of all retained values toward the storage limit
+  ([independent writes](tests/spec/constant-array-writes/independent.rs)).
 
 The [PA25 manifest](tests/manifest.json) also covers constant memory, symbolic
 allocation graphs, slice and unsized constant values, and const callables
@@ -57,6 +75,14 @@ In the [selected scalar pattern](tests/spec/projected-initializer-patterns/selec
 resolve `Tag`'s associated type to `u8` and evaluate the initializer through
 `T::V`. The program matches `*x` against the resulting constant and checks
 both a match and a mismatch at runtime.
+
+Remove configured-out fields and their initializers before checking
+[static](tests/spec/inline/static-cfg-valid.rs) and
+[constant](tests/spec/inline/const-cfg-valid.rs) expressions. The
+[same expression when enabled](tests/spec/inline/static-cfg-reject.rs)
+must satisfy constant-call rules. For destruction in an inline constant,
+check the value actually initialized. An [empty variant](tests/spec/inline/empty-inline.rs)
+holds no payload to drop.
 
 ## Command-line interface
 
@@ -103,6 +129,12 @@ roots and a single backing allocation. The complete value and allocation
 spellings for other forms appear in the corresponding fixture outputs.
 
 ## Run the tests
+
+Compare a nonzero inline constant used directly with the same value
+read through a promoted reference. Check the bytes in a running program.
+If only the second read produces zero, trace the initializer into the
+promoted allocation and through emission. Repeat across a provider and
+a fresh client in [PA29](../pa29/README.md).
 
 Run the PA25 test target from the repository root.
 

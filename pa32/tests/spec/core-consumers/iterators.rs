@@ -2,6 +2,7 @@
 #![no_main]
 
 use core::fmt::{self, Write};
+use core::pin::Pin;
 
 #[link(name = "c")]
 unsafe extern "C" {
@@ -85,6 +86,175 @@ fn total(values: impl Iterator<Item = u32>) -> u32 {
 
 fn dynamic(values: &mut dyn Iterator<Item = u32>) -> u32 {
     values.fold(0, |acc, v| acc * 10 + v)
+}
+
+/// The `map` and `filter` premises name an item that borrows for the
+/// caller's `'a`, also under the predicate's own binder.
+fn nonzero<'a>(words: impl Iterator<Item = &'a u8>) -> usize {
+    words.map(|w| *w).filter(|w| *w != 0).count()
+}
+
+fn first_large<'a>(words: impl Iterator<Item = &'a u8>) -> Option<u8> {
+    let mut large = words.map(|w| *w).filter(|w| *w > 1);
+    large.next()
+}
+
+/// Core's `impl<I: Iterator> IntoIterator for I` cannot cover
+/// `Pin<&mut Values<T>>`. `Pin` and `&mut` are fundamental, so only this
+/// crate could make that type an iterator, and it does not.
+struct Values<T> {
+    items: [T; 3],
+}
+
+impl<'a, T: Copy> IntoIterator for Pin<&'a mut Values<T>> {
+    type Item = T;
+    type IntoIter = core::array::IntoIter<T, 3>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.items.into_iter()
+    }
+}
+
+fn into_total<I: IntoIterator<Item = u8>>(items: I) -> u32 {
+    items.into_iter().map(u32::from).sum()
+}
+
+/// A stable extension method named like core's unstable
+/// `Iterator::intersperse`. Method lookup passes over the unstable method
+/// wherever this one applies, by value, through a bound or by path.
+trait Separated: Iterator<Item = u32> + Sized {
+    fn intersperse(self, separator: u32) -> u32 {
+        let mut joined = 0;
+        for (index, item) in self.enumerate() {
+            if index != 0 {
+                joined = joined * 10 + separator;
+            }
+            joined = joined * 10 + item;
+        }
+        joined
+    }
+}
+
+impl<I: Iterator<Item = u32>> Separated for I {}
+
+#[allow(unstable_name_collisions)]
+fn bound_separated<I: Iterator<Item = u32> + Separated>(items: I) -> u32 {
+    items.intersperse(8)
+}
+
+#[allow(unstable_name_collisions)]
+fn path_separated<I: Iterator<Item = u32> + Separated>(items: I) -> u32 {
+    I::intersperse(items, 7)
+}
+
+mod spliced {
+    use super::Countdown;
+
+    /// Applies only at the `&mut` autoref step. Core's unstable method
+    /// applies at the earlier by-value step and still yields to it.
+    trait Spliced {
+        fn intersperse(self, separator: u32) -> u32;
+    }
+
+    impl Spliced for &mut Countdown {
+        fn intersperse(self, separator: u32) -> u32 {
+            let mut joined = 0;
+            for item in self {
+                if joined != 0 {
+                    joined = joined * 10 + separator;
+                }
+                joined = joined * 10 + item;
+            }
+            joined
+        }
+    }
+
+    #[allow(unstable_name_collisions)]
+    pub(super) fn later_step() -> u32 {
+        let mut countdown = Countdown(3);
+        countdown.intersperse(0)
+    }
+}
+
+#[allow(unstable_name_collisions)]
+fn separated_line(out: &mut Out) -> fmt::Result {
+    writeln!(
+        out,
+        "unstable name collisions {} {} {} {} {}",
+        bound_separated([1, 2, 3].into_iter()),
+        path_separated([4, 5].into_iter()),
+        <core::array::IntoIter<u32, 2>>::intersperse([6, 9].into_iter(), 1),
+        [1, 2].into_iter().intersperse(5),
+        spliced::later_step()
+    )
+}
+
+/// A local adapter generic over two iterators, written beside core's
+/// adapters. Loops over an opaque iterator and over core's adapters of
+/// `&mut Option<Part>` select among every `Iterator` implementation.
+enum Texts<A, B> {
+    Own(A),
+    Excepted(B),
+}
+
+impl<T, A: Iterator<Item = T>, B: Iterator<Item = T>> Iterator for Texts<A, B> {
+    type Item = T;
+
+    fn next(&mut self) -> Option<T> {
+        match self {
+            Texts::Own(a) => a.next(),
+            Texts::Excepted(b) => b.next(),
+        }
+    }
+}
+
+fn texts(own: bool) -> impl Iterator<Item = u32> {
+    if own { Texts::Own(1..3) } else { Texts::Excepted(0..4) }
+}
+
+fn text_total(own: bool) -> u32 {
+    let mut total = 0;
+    for text in texts(own) {
+        total = total * 10 + text;
+    }
+    total
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct Part {
+    n: u32,
+    x: bool,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct Parts {
+    parts: [Option<Part>; Parts::MOST],
+}
+
+impl Parts {
+    const MOST: usize = 4;
+
+    fn at_x(mut self, x: u32) -> Parts {
+        for part in self.parts.iter_mut().flatten().filter(|p| p.x) {
+            (part.n, part.x) = (x, false);
+        }
+        self
+    }
+}
+
+fn local_adapters(out: &mut Out) -> fmt::Result {
+    let parts = Parts {
+        parts: [Some(Part { n: 1, x: true }), None, Some(Part { n: 2, x: false }), Some(Part { n: 0, x: true })],
+    };
+    let set = parts.at_x(7);
+    let numbers: u32 = set.parts.iter().flatten().map(|p| p.n * 10 + u32::from(p.x)).sum();
+    writeln!(
+        out,
+        "local adapters {} changed {} texts {} {}",
+        numbers,
+        set != parts,
+        text_total(true),
+        text_total(false)
+    )
 }
 
 fn run(out: &mut Out) -> fmt::Result {
@@ -220,5 +390,14 @@ fn run(out: &mut Out) -> fmt::Result {
     writeln!(out, "unzip-free max_by_key {:?}", values.iter().enumerate().max_by_key(|(_, v)| **v))?;
     writeln!(out, "double ended {:?} {:?}", values.iter().next_back(), values.iter().rfind(|v| **v < 0))?;
     writeln!(out, "is_sorted {} {}", values.is_sorted(), [1, 2, 2, 9].is_sorted())?;
-    Ok(())
+    let bytes = [1u8, 0, 3, 0, 5];
+    writeln!(out, "borrowed items {} first {:?}", nonzero(bytes.iter()), first_large(bytes.iter()))?;
+    let mut pinned = Values { items: [4u8, 5, 6] };
+    let mut looped = 0u32;
+    for item in Pin::new(&mut pinned) {
+        looped = looped * 10 + u32::from(item);
+    }
+    writeln!(out, "pinned into_iter {} {}", looped, into_total(Pin::new(&mut pinned)))?;
+    separated_line(out)?;
+    local_adapters(out)
 }

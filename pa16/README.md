@@ -14,14 +14,62 @@ pattern successors remain proof edges.
 
 Infer reference-use regions over CFG points. Last use can end a loan before its
 lexical scope ends; a reference that survives a branch or loop must remain
-valid on every relevant path. Reborrow relationships retain their directed
-ancestry. Accessing a mutable borrow's referent differs from overwriting the
-pointer variable that contains it. Check temporary, local and promoted storage
-ends, including edge-specific ends and diverging control flow.
+valid on every relevant path. A loan reaches an access through a joined
+pointer only on its own branch: after
+`let (n, s) = if f { (1, &mut *s) } else { (0, s) }` the new `*s` is either
+the reborrow or the original referent, so it does not conflict with the
+reborrow's loan, including through a tuple or struct field
+(`tests/spec/loans/branch-joined-pointer.rs`). Reborrow relationships retain
+their directed ancestry. Accessing a mutable borrow's referent differs from
+overwriting the pointer variable that contains it. The overwrite releases loans
+taken through the old pointer, but not a loan taken through another named
+reference, even when the new pointer was reborrowed from it. Check temporary,
+local and promoted storage ends, including edge-specific ends and diverging
+control flow.
 
-A repeated call defines a fresh result value on each loop visit. Retire loans
-through the replaced temporary while preserving loans on real input places;
-check a shallow write before replacing borrowed temporary storage.
+The [selected reference](tests/spec/loans/selected-borrows/basic.rs)
+can be borrowed again and used after another test. Retain the choice
+through that test, even when the paths [rejoin](tests/spec/loans/selected-borrows/rejoin.rs)
+before the use. Check whether a conflicting loan could have been issued
+in the meantime, including on a [loop path](tests/spec/loans/selected-borrows/loop-write-reject.rs).
+
+A repeated call or borrow defines a fresh result value on each loop visit.
+Retire loans through the replaced temporary while preserving loans on real
+input places; check a shallow write before replacing borrowed temporary
+storage. A reference in a call result reborrows each argument reference whose
+lifetime the callee's signature gives it, including references held in fields
+of the result and of by-value arguments. Overwriting a local ends the loans
+reached through a reference it held. In the loop
+`cur = match &mut cur.next { Link::More(next) => &mut **next, .. }`, each visit
+binds `next` again, so its `**next` does not conflict with the previous visit's
+reborrow of the old `**next`.
+
+A [loop pattern](tests/spec/loans/row-loans/view.rs) can bind a new
+mutable reference on each visit and pass it through another call.
+Track the value used by the reborrow, including through a temporary
+or a two-phase borrow. A [second call](tests/spec/loans/row-loans/again-reject.rs)
+using the same value conflicts if the first result is still live.
+
+A cursor can also advance through a mutable reference returned inside
+an enum by a method. Follow the reaching writes from each match arm to
+the call that supplied its reference. A new result can replace the old
+one while a borrow of the current child still prevents a write through
+its parent ([cursor methods](tests/spec/loans/cursor-method/)).
+If the method returns a mutable reference to an enum, the cursor can
+also advance to a [field of its variant](tests/spec/loans/cursor-result-fields/).
+Track that field on each result. Access to the parent still conflicts
+with a live exclusive borrow of the child.
+
+In a loop that advances a shared slice by several different offsets,
+retain the origins of the slice across branches and calls. Share searches
+for the same reaching writes across these paths. A field write replaces
+only that field, and a live borrow of a sibling still prevents an
+overlapping write (`tests/spec/loans/reaching-writes/`).
+A mutable borrow is promoted only when it borrows a whole empty-array
+temporary, as `&mut []` does; `&mut ([], 1).0` borrows a field of a temporary
+and is not promoted. Borrowing promoted storage writes no local storage, so a
+loop may pass a fresh `&mut []` where a longer-lived reference is required on
+every visit; the new reference retires loans through the previous one.
 
 Shared loans permit shared reads and exclude conflicting writes. Mutable loans
 exclude conflicting reads/writes while permitting access through their own
@@ -30,6 +78,12 @@ from deep referent access. Moves, writes, storage ends and guarded captures
 participate in the same proof. Disjoint fields and selected pattern slices may
 be borrowed separately; arbitrary runtime indices remain conservative. Empty
 and zero-sized selections still require valid storage and permissions.
+
+A wildcard discards the result after any coercion. For a local
+`x: &mut u8`, [`let _ = x;`](tests/spec/mentions/discard-plain.rs)
+only mentions the place. [`let _: &mut u8 = x;`](tests/spec/mentions/discard-uninitialized.rs)
+reborrows through the pointer, so it must be initialized and available.
+Check the new loan against existing loans even if the result is unused.
 
 A shared-reference expectation can request a reborrow of the source place,
 for example when a call introduces a fresh expected lifetime or a local
@@ -63,6 +117,11 @@ reference and reading through it. Identify the storage that each operation
 needs to keep live. In a loop, trace a loan across the back edge and check
 which iteration produced the reference used on the next pass.
 
+In [a loop passed to a slice parameter](tests/spec/loop-results/break-unsize.rs),
+each reachable `break` contributes a value to the same coercion site.
+The arrays may have different lengths. Both references must remain
+valid for the call.
+
 ## Reference execution
 
 Only the combined checked program can cross into LowIR. Sized references use
@@ -79,8 +138,13 @@ retain typed data identity and relocations. A NaN that constant arithmetic or a
 constant width-changing float cast computes is rustc's canonical positive quiet
 NaN (`0x7FC00000`, `0x7FF8000000000000`), whatever its operands carry; a copied,
 reinterpreted or negated NaN keeps its bits, negation flipping only the sign.
-Static addresses do not read static initializer values. Packed fields retain
-their declared offsets; taking an
+Static addresses do not read static initializer values. Preserve direct shared
+borrows of immutable statics in the loan report. Passing many such addresses
+to a function that updates a local should take work proportional to the calls.
+The local's own loans still exclude conflicting writes, and the static stays
+read-only ([tests](tests/spec/loans/static-borrows/)).
+
+Packed fields retain their declared offsets; taking an
 unaligned reference is rejected even in an unused function or an unevaluated
 constant branch. A packed constant borrow demands complete enum discriminants
 before caching its referent layout, including nested and zero-length array fields;

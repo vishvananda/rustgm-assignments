@@ -26,11 +26,50 @@ crate identity. Honor macro exports, aliases, `macro_use`, local-inner rewriting
 shadowing and scope restoration. Diagnose unresolved calls, ambiguity, invalid
 output syntax and recursion limits without repeatedly scanning the whole crate.
 
+A module can expose a local `macro_rules!` definition within the crate
+using `pub(crate) use`. A private alias stays private. A public re-export
+across the crate boundary requires `#[macro_export]`. A captured `path`
+can supply the [attribute name](tests/spec/expansion/forwarded-attribute-path.rs)
+or the [macro path](tests/spec/resolution/crate-macro-paths.rs) of an
+item or statement invocation.
+For a [macro invoked through `self::super`](tests/spec/resolution/self-parents.rs),
+start in the module selected by hygiene and climb one level per `super`
+before resolving the macro name.
+
+A macro can generate an [attribute path](tests/spec/expansion/cfg-crate-root/nested.rs)
+beginning with `$crate`. Preserve that token while checking the syntax
+of a disabled `cfg_attr` branch. A trailing `::` still needs a segment.
+At the start of a statement, a captured path can supply the constructor
+of a [record or enum value](tests/spec/expansion/record-paths/). For
+example, a generated function body can end in `$ctor { value: 42 }`.
+A captured expression is complete even when it contains a path. A path
+in an initializer, argument or match arm also ends the fragment there.
+A path that includes trait arguments can supply a
+[qualified call](tests/spec/expansion/trait-path-qualified.rs) such as
+`<Source as $bound>::read(item, 42)` or a
+[trait bound](tests/spec/expansion/trait-path-where.rs). Accept a
+forwarded type in this position when it is a path. Reject a
+[tuple](tests/spec/expansion/trait-path-tuple.rs) or an expression.
+
 Use PA7's typed captures and the ordinary parser for newly generated syntax.
-Forwarded opaque fragments are installed from their typed facts. Eager builtins
-wait for expanded argument facts; source includes cache parsed fragments. Keep
-source provenance, expansion ancestry and syntax hygiene distinct. Every library
-I/O or environment dependency is an explicit provider input at the driver boundary.
+Forwarded opaque fragments are installed from their typed facts. A capture can
+begin at a forwarded fragment wherever Rust's grammar lets that fragment begin
+it: an `item`, `stmt` or `vis` capture at any forwarded fragment, a `block` at
+a forwarded block, statement, expression or literal. The fragment parser then
+reads the forwarded fragment inside the capture, as a forwarded visibility
+before `fn`, or fails without trying later rules. An `item` fragment is parsed
+without an owner, so a function without a body and a `static`, `const` or
+`type` without a value all match. The owner it lands in decides which kinds of
+item it may be. After configuration, an item in a module, block or impl needs
+its definition, an item in an `extern` block cannot have one, and a trait item
+may omit it. A `path`
+fragment, or a `ty` fragment that is a plain path, is a whole module-style path:
+a use path (whose separator can only introduce a group or glob), a `pub(in ...)`
+restriction or an item macro path. Such a path cannot carry generic arguments.
+Eager builtins wait for expanded argument facts; source includes cache parsed
+fragments. Keep source provenance, expansion ancestry and syntax hygiene
+distinct. Every library I/O or environment dependency is an explicit provider
+input at the driver boundary.
 See [Macros by example](../doc/rust-reference/src/macros-by-example.md) in the pinned Rust Reference.
 
 Source diagnostic attribute values also use this worklist. PA31 owns their

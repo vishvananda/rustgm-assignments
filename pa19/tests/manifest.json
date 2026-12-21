@@ -11422,6 +11422,130 @@
       "maintainer_origin": "dev/tests/trait_bounds/receiver_adjustments.rs"
     },
     {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-binding.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-copy-binding.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-owned-binding.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-payload.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-scrutinee.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-tested-base.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-mutable-receiver-two-phase.rs",
+      "exit_status": 1,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/guard-receiver-controls.rs",
+      "exit_status": 0,
+      "features": [
+        "pa13.guards",
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
       "path": "tests/spec/receiver-adjustments/hidden-bound-autoref.rs",
       "exit_status": 0,
       "features": [
@@ -11715,6 +11839,70 @@
       },
       "maintainer_origin": "dev/tests/trait_bounds/receiver_bounds.rs",
       "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-bounds/bound-argument-slice-pattern-annotated.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.receiver-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/receiver-bounds/bound-argument-slice-pattern-two-bounds.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.receiver-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-bounds/bound-argument-slice-pattern-unbounded.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.receiver-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-bounds/bound-argument-slice-pattern.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.receiver-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
     },
     {
       "path": "tests/spec/receiver-bounds/bound-argument-supertrait-dot-accept.rs",
@@ -13478,6 +13666,23 @@
       }
     },
     {
+      "path": "tests/spec/receiver-native/receiver-run-promoted-temporaries.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.receiver-native"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
       "path": "tests/spec/semantic-errors/ambiguous-method.rs",
       "exit_status": 1,
       "features": [
@@ -14373,6 +14578,45 @@
         "default_lints": true
       },
       "maintainer_origin": "dev/tests/trait_bounds.rs"
+    },
+    {
+      "path": "tests/spec/trait-bounds/trait-super-outlives-field.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/trait-bounds/trait-super-outlives-field-missing.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/trait-bounds/trait-super-outlives-field-short.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
     },
     {
       "path": "tests/spec/trait-bounds/trait-super-placeholder-argument.rs",
@@ -15454,6 +15698,38 @@
       "maintainer_origin": "dev/tests/trait_bounds/inference.rs"
     },
     {
+      "path": "tests/spec/trait-inference/slice-pattern-result-ambiguous.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/slice-pattern-result.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
       "path": "tests/spec/trait-inference/subject-only-inference.rs",
       "exit_status": 1,
       "features": [
@@ -15834,6 +16110,96 @@
       "maintainer_origin": "dev/tests/trait_bounds/retained.rs"
     },
     {
+      "path": "tests/spec/partial-inference/failed-header-condition.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/partial-inference/borrowed-input-after-selection.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/partial-inference/ambiguous-header-condition.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/partial-inference/borrowed-referent.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/partial-inference/borrowed-referent-ambiguous.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/partial-inference/borrowed-referent-mismatch.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
       "path": "tests/spec/default-requirements/static-argument.rs",
       "exit_status": 0,
       "features": [
@@ -16124,6 +16490,58 @@
       },
       "mode": "--emit-lowir",
       "maintainer_origin": "dev/tests/borrowed_receivers.rs"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/promoted-receiver-nonempty-mutable.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/promoted-receiver-constant-mutable.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/promoted-receiver-field-mutable.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/receiver-adjustments/promoted-receiver-call-shared.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.receiver-adjustments"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
     },
     {
       "path": "tests/spec/impl-lifetimes/explicit-lookalike.rs",
@@ -18845,6 +19263,62 @@
       }
     },
     {
+      "path": "tests/spec/signature-implied-bounds/receiver-implied-result.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.impl-lifetimes"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj"
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/signature-implied-bounds/unrelated-result.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.impl-lifetimes"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/signature-implied-bounds/static-result.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.impl-lifetimes"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj"
+      }
+    },
+    {
+      "path": "tests/spec/signature-implied-bounds/trait-result-caller.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.impl-lifetimes"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj"
+      }
+    },
+    {
       "path": "tests/spec/trait-bounds/written-self/local-add.rs",
       "exit_status": 0,
       "features": [
@@ -18856,6 +19330,50 @@
         "emit": "obj",
         "default_lints": true
       }
+    },
+    {
+      "path": "tests/spec/trait-bounds/accept-many-elaborated-items.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-bounds"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-bounds/reject-recursive-impl-chain.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-bounds",
+        "pa19.dot-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-bounds/reject-recursive-blanket-premise.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-bounds",
+        "pa19.dot-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
     },
     {
       "path": "tests/spec/call-argument-context/ordinary-input-no-impl.rs",
@@ -18870,6 +19388,895 @@
         "default_lints": true
       },
       "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/one-trait.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/two-impls.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/inherent-ignored.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/receiver-argument.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/trait-arguments.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/parameter-result.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/function-value.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/unimported-homonym.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.implicit-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/ambiguous-traits.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.implicit-paths"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/trait-out-of-scope.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.implicit-paths"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/inherent-only.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.implicit-paths"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/bound-out-of-scope.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.implicit-paths"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/unknown-self.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.implicit-paths"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/inferred-self-paths/unimplemented.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.implicit-paths"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/dispatch-extra/dispatch-trait-lifetime-omitted.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.dispatch-extra"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/dispatch-extra/dispatch-trait-lifetime-omitted-escapes.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.dispatch-extra"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/dispatch-extra/dispatch-trait-lifetime-partial.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.dispatch-extra"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/dispatch-native/dispatch-run-trait-lifetime-omitted.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.dispatch-native"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/qualified-methods/omitted-owner-instance.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.qualified-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/qualified-methods/omitted-owner-type-path.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.qualified-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-argument-coercion/unique-impl.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-argument-coercion/two-impls.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/trait-argument-coercion/wrong-referent.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/trait-argument-coercion/live-borrow.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "mode": "--emit-lowir",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/text-pattern-result.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/text-pattern-result-conflict.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/text-pattern-result-array.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/text-pattern-result-length.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/text-pattern-open-input.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/qualified-methods/alias-member-arguments.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.qualified-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/qualified-methods/alias-member-extra-argument.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.qualified-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/qualified-methods/alias-method-extra-argument.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.qualified-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/qualified-methods/alias-unexpected-argument.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.qualified-methods"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/partial-inference/recursive-feature-tuples-16.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/partial-inference/recursive-feature-tuples-128.rs",
+      "exit_status": 0,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/partial-inference/recursive-feature-unconstrained.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/partial-inference/recursive-feature-partial.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/partial-inference/recursive-feature-missing.rs",
+      "exit_status": 1,
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-bounds/inferred-item-casts/as-item.rs",
+      "source_sha256": "ab3fc08986ed3857e61567e8a5ed3d7aa6ac12f71e1ab230cb9a8a1549174ccb",
+      "exit_status": 0,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa19.trait-bounds"
+      ],
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-bounds/inferred-item-casts/as-item-bound.rs",
+      "source_sha256": "0e258fe4686a4f290bdcfb2cbc73efe965694c57ed95f00eb2d3b0cbdb855c0a",
+      "exit_status": 1,
+      "input": "file",
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "features": [
+        "pa19.trait-bounds"
+      ],
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/destructor-field-traits/trait.rs",
+      "source_sha256": "5001bbe8f41473cde6b0d2cc310915df6bd7a1a31e767933b0fb34fcad8e6aa6",
+      "exit_status": 0,
+      "features": [
+        "pa19.destructors"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/destructor-field-traits/stronger.rs",
+      "source_sha256": "bf67f5737cf0c433ec29f9026c68cc97b864c00d488e9342940b64a104a12a0b",
+      "exit_status": 1,
+      "features": [
+        "pa19.destructors"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/pattern.rs",
+      "source_sha256": "3c29d3d4d0e501e81527936cd3cc1c665d0134bbc9679959197712d26b5a0308",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/ref.rs",
+      "source_sha256": "f0e9804c08c97da3640054871adb0ece359cf987a79aa3067c3b502c32bb5eab",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/local.rs",
+      "source_sha256": "2fc94798c87128a7cad566a9662b43384609db52c3458a865728b88405883d9e",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/option.rs",
+      "source_sha256": "6a5d399d3db10d6c38c0e1767d381883255fbf6ee068c0ff09a6a957afcd41ff",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/typed.rs",
+      "source_sha256": "3bf31b98c73033eef0573f78306d10c67dce602bc7b6177b018b9fc2ab879f39",
+      "exit_status": 0,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/static.rs",
+      "source_sha256": "16a4c911a90903393b937de230c50ed1f3e37ada46ded0012aadfdff78add8c3",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/escape.rs",
+      "source_sha256": "03a1ad92dee0c0e4aec0c94e83de9a79fc173a6f4dc3a6b87c80b4a0595225bb",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/trait-inference/string-inputs/wrong.rs",
+      "source_sha256": "b228be20d200d7cb7c1af212e6759ff8ef72b89226c33d8d1854833a90cb1c9a",
+      "exit_status": 1,
+      "features": [
+        "pa19.trait-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true,
+        "emit": "obj"
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/partial-inference/borrowed-mapper-valid.rs",
+      "source_sha256": "66771a3d04fdf09d8ee969003f260d2fcf3ffae21c5edbde916308b3a336aead",
+      "exit_status": 0,
+      "input": "file",
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/partial-inference/borrowed-mapper-reject.rs",
+      "source_sha256": "36e7236ec6120575bf7f6fe3a4bbc646b67a68aa17044f846504e5b1196d2765",
+      "exit_status": 1,
+      "input": "file",
+      "features": [
+        "pa19.partial-inference"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/impl-selection/recursive-literal.rs",
+      "source_sha256": "b44ab142459303de26208c3f43d68a4fbcb5cb18c09a8156a1775e3b60cbd247",
+      "exit_status": 1,
+      "input": "file",
+      "features": [
+        "pa19.impl-selection"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/impl-selection/recursive-typed.rs",
+      "source_sha256": "a42f0838bc962c97502edd5a332dfb58da5b9c5891c6747f9fe20d7fc4dcc18a",
+      "exit_status": 1,
+      "input": "file",
+      "features": [
+        "pa19.impl-selection"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-lowir"
+    },
+    {
+      "path": "tests/spec/impl-selection/recursive-concrete.rs",
+      "source_sha256": "7c7f011799ef0f560c1344fc92d305a9c0877c91f4f6f3b0d10c30e4332dedbb",
+      "exit_status": 0,
+      "input": "file",
+      "features": [
+        "pa19.impl-selection"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
+      "mode": "--emit-lowir",
+      "native": {
+        "kind": "execute",
+        "outcome": "pass"
+      }
     }
   ]
 }

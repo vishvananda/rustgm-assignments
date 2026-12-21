@@ -58,6 +58,7 @@ pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
     status
 }
 
+use core::alloc::Layout;
 use core::cell::{Cell, LazyCell, OnceCell, RefCell, UnsafeCell};
 use core::mem::{self, ManuallyDrop, MaybeUninit};
 use core::ptr::{self, NonNull};
@@ -112,7 +113,124 @@ impl Counter {
     }
 }
 
+trait Shape {
+    fn sides(&self) -> u32;
+}
+
+struct Square;
+struct Polygon(u32);
+
+impl Shape for Square {
+    fn sides(&self) -> u32 {
+        4
+    }
+}
+
+impl Shape for Polygon {
+    fn sides(&self) -> u32 {
+        self.0
+    }
+}
+
+struct Erased<T: ?Sized> {
+    ptr: NonNull<T>,
+}
+
+impl<T: ?Sized> Erased<T> {
+    fn from_raw(ptr: NonNull<T>) -> Self {
+        Erased { ptr }
+    }
+}
+
+fn erase(square: &Square) -> Erased<dyn Shape> {
+    Erased::from_raw(unsafe { NonNull::new_unchecked(ptr::addr_of!(*square).cast_mut()) })
+}
+
+fn erase_ref(polygon: &Polygon) -> Erased<dyn Shape> {
+    Erased::from_raw(NonNull::from(polygon))
+}
+
+fn erase_bytes(bytes: &[u8; 3]) -> Erased<[u8]> {
+    Erased::from_raw(NonNull::from(bytes))
+}
+
+/// Core's inherent `Layout::padding_needed_for` is unstable
+/// (`ptr_alignment_type`). Method lookup passes over it and selects this
+/// stable extension method instead.
+trait Padding {
+    fn padding_needed_for(&self, align: usize) -> usize;
+}
+
+impl Padding for Layout {
+    fn padding_needed_for(&self, align: usize) -> usize {
+        self.size().next_multiple_of(align) - self.size()
+    }
+}
+
+#[allow(unstable_name_collisions)]
+fn paddings(layout: Layout) -> [usize; 3] {
+    let borrowed = &layout;
+    [
+        // A `&Layout` receiver matches both methods without adjustment.
+        borrowed.padding_needed_for(8),
+        // A `Layout` receiver matches both after an autoref.
+        layout.padding_needed_for(16),
+        // A type-relative path chooses between them the same way.
+        Layout::padding_needed_for(borrowed, 32),
+    ]
+}
+
+/// Only this trait is in scope here. Its method takes `&&Layout`, so it
+/// applies at the autoref step after the inherent method is passed over.
+mod borrowed_padding {
+    use core::alloc::Layout;
+
+    pub trait PaddingFor {
+        fn padding_needed_for(&self, align: usize) -> usize;
+    }
+
+    impl PaddingFor for &Layout {
+        fn padding_needed_for(&self, align: usize) -> usize {
+            self.size().next_multiple_of(align) - self.size()
+        }
+    }
+
+    #[allow(unstable_name_collisions)]
+    pub fn padding(layout: &Layout) -> usize {
+        layout.padding_needed_for(8)
+    }
+}
+
+struct Entry<T>(T);
+
+struct Buffer<T> {
+    _ptr: *const (Entry<T>, ()),
+}
+
+struct Measure<T>(core::marker::PhantomData<T>);
+
+impl<T> Measure<T> {
+    const SIZE: usize = size_of::<T>();
+    const ALIGN: usize = align_of::<T>();
+
+    fn layout() -> (usize, usize) {
+        (Self::SIZE, Self::ALIGN)
+    }
+}
+
+fn empty<T>() -> Buffer<T> {
+    Buffer { _ptr: ptr::null() }
+}
+
+fn check_layout<T>() -> (usize, usize) {
+    Measure::<(Entry<T>, ())>::layout()
+}
+
 fn run(out: &mut Out) -> fmt::Result {
+    let _ = empty::<u64>();
+    let _ = empty::<u16>();
+    assert_eq!(check_layout::<u64>(), (8, 8));
+    assert_eq!(check_layout::<u16>(), (2, 2));
     let cell = Cell::new(5);
     cell.set(cell.get() * 2);
     let old = cell.replace(99);
@@ -248,5 +366,17 @@ fn run(out: &mut Out) -> fmt::Result {
     writeln!(out, "manual {:?} {}", *manual, mem::align_of::<u128>() >= 8)?;
     let erased: *const () = (&raw const target).cast();
     writeln!(out, "erased {}", unsafe { *erased.cast::<i64>() })?;
+    let (square, polygon, bytes) = (Square, Polygon(6), [7u8, 8, 9]);
+    let shapes = [erase(&square), erase_ref(&polygon)];
+    let tail = erase_bytes(&bytes);
+    let sides = unsafe { (shapes[0].ptr.as_ref().sides(), shapes[1].ptr.as_ref().sides()) };
+    writeln!(out, "unsized {:?} {:?}", sides, unsafe { tail.ptr.as_ref() })?;
+    writeln!(
+        out,
+        "padding {:?} {:?} {}",
+        paddings(Layout::new::<Header>()),
+        paddings(Layout::new::<[u8; 3]>()),
+        borrowed_padding::padding(&Layout::new::<[u16; 3]>())
+    )?;
     Ok(())
 }

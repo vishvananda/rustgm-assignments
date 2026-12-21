@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "backend_lock_sha256": "ce7942441f9ffa8731c950a1dee809e8cc2f58abee66b70a8c4a86726321c94c",
-  "url": "https://github.com/vishvananda/cppgm/releases/download/v0.13.5/cppgm-v0.13.5-linux-x86_64.tar.gz",
-  "sha256": "a9822d49ef665335367e7fd63dcbcb5f8c741106678192d5b20c931a3f2c11ea",
-  "prefix": "cppgm-v0.13.5-linux-x86_64"
+  "backend_lock_sha256": "cb3a9ded5436c3c14d40fc88cb09c74d1bb397bbe76afbbdb7344086ce7dc45c",
+  "url": "https://github.com/urustc/urustc/releases/download/v0.15.3/urustc-v0.15.3-linux-x86_64.tar.gz",
+  "sha256": "bd7d1a57f4f912a4cda45db2d0b21e56abc36ffe65c0d3268dc02398968cdd6c",
+  "prefix": "urustc-v0.15.3-linux-x86_64"
 }

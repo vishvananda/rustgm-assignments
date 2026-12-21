@@ -26,11 +26,145 @@ the promised result under its actual parameter environment. A caller can use tha
 promise only after proving the parent trait application. A requirement on an
 associated result does not imply the same requirement on its inputs.
 
+A callee type parameter that only an associated equality determines, as `U` in
+`fn record<M, U>(m: &M) where M: Measure<Unit = U>`, is inferred at each call
+from the normal form of `<M as Measure>::Unit`, through the caller's premise or
+the selected implementation, even when the call's result is already known. A
+parameter inside a structured result, as `E` in `Item = &'a Pair<E>`, `[E; 2]`
+or `(E, u8)`, is fixed by unifying that structure with the normal form.
+Equalities chain: the subject of one may be a parameter that another fixes, as
+`G` in `P: Elem<Item = G>, G: Elem<Item = Opt<N>>`, in either clause order. The
+projection's inputs may name the call's own lifetime arguments, as `'b` in
+`F: Call<&'b u8, Out = X>`, or another projection, as in
+`F: Call<Self::Output, Out = X>`. A caller premise normalizes every application
+whose parent trait it proves: matching it equates the call's lifetimes with the
+premise's, and those equalities remain region obligations of the call. The
+inferred argument must still meet the callee's other bounds, and one parameter
+cannot take two distinct caller results
+(`tests/spec/projections/equality-arguments/`).
+
+An [inferred collection](tests/spec/projections/collection-inputs/empty.rs)
+can have a bound `C: Store<Self::Item>`. If the source already supplies
+a tuple containing a slice, a later insertion can coerce an array borrow
+to that slice while the element type is still open. Check the lifetime
+of [each inserted borrow](tests/spec/projections/collection-inputs/short.rs).
+
+A [constant array](tests/spec/projections/collection-inputs/constant.rs)
+of static references may supply a shorter borrow through an associated
+equality. That equality cannot extend the lifetime of a
+[local input](tests/spec/projections/collection-inputs/escape.rs).
+
+A method bound can contain a projection in a trait argument.
+In the [drain example](tests/spec/projections/method-inputs/drain.rs),
+the implementation sets `Self::Item = T`. The bound
+`C: Consumer<Self::Item>` therefore supplies `C: Consumer<T>` when
+the method calls `bridge`. Use the same implementation to determine
+`C::Result`. A consumer for a different input type cannot satisfy
+the call, even if it has the same result type.
+
+A call can [infer a type argument](tests/spec/projections/linked-input/pair.rs)
+from an operand and immediately use it in another bound. Once the operand
+identifies `O` in `O: Split<I::Item>`, use the selected implementation to
+interpret both `O::Left` and `O::Right`. Each result still needs the
+required `Store` implementation.
+
+When [a projected type in an impl header](tests/spec/projections/header-results/associated.rs)
+depends on another equality, use all the information from the match.
+For example, `F: Transform<T, Output = U>` determines `U`. That lets
+you interpret `C::Value` through `C: Sink<U::Element>`. Check the
+selected implementation's bounds and its promised result equality.
+A fixed replacement such as `u16` still needs evidence that it equals
+the required `C::Value`.
+
+An [implementation header](tests/spec/projections/array-header-arguments/)
+can name the associated type of its parameter. In
+`impl<A: Array> Make<A::Item> for Rows<A>`, a known item can fix the
+element of `Rows<[_; 1]>` when `[T; 1]` implements `Array<Item = T>`.
+Check the resulting implementation and all its bounds. A different
+array length still needs its own implementation.
+
+When the first argument fixes `S` in a [call](tests/spec/projections/borrow-arguments/)
+to `fn accept<S: Values>(&S, &S::Item)`, use that choice to check the
+second argument. A value of type `&&S::Item` can then coerce to
+`&S::Item` whether the caller infers `S` or writes it explicitly. The
+caller still needs evidence that an unrelated element type matches.
+
+When a [method](tests/spec/projections/method-equalities/) requires
+`F: Feed<Item = Self::Part>`, an implementation can repeat that equality.
+If it defines `type Part = Self`, both spellings supply the same result
+for `F::Item`. Use that result when comparing signatures. An implementation
+that requires a different item type adds an invalid restriction.
+
+An associated constructor can name a projection with a freshly inferred
+trait lifetime. Once that lifetime and the caller's lifetime must outlive
+each other, both uses of the same projection share its outlives bounds.
+The source borrow must still last as long as the value stores it
+(`tests/spec/projections/constructor-lifetimes/`).
+
 Definition-time bound classification also examines the associated equality's
 result. A nested nonempty function-pointer lifetime binder defers satisfaction
 of that equality until use, even if no lifetime escapes the callable. Such a
 declaration grants no proof to callers; incompatible equalities still reject
 when demanded. PA19 owns the corresponding subject and trait-argument rule.
+
+When two inherent impls define a method with the same name, compare
+their [receiver types](tests/spec/projections/overlap-projections/).
+For example, a view holding `&T` cannot be the same type as a view
+holding `&mut U`. An associated type in a default argument can
+remain unknown when the rest of the header proves the two disjoint.
+Reject duplicate methods if the headers can still overlap.
+
+A method receiver may be an [aliased view](tests/spec/projections/aliased-views/)
+with a projected default argument. When an associated result identifies
+the view, use its storage type to determine the element and select the
+method. A change in dimension must preserve the original borrow.
+
+An [input view](tests/spec/projections/view-inputs/) can have a
+default argument such as `<ViewRepr<&'a i64> as Storage>::Elem`. Resolve
+the associated type under the input lifetime when forwarding the view
+to a generic call. The element type can be concrete even while the
+reference has a lifetime bound by the signature. When a method takes
+the view [by value](tests/spec/projections/view-inputs/by-value.rs),
+use that element type for both the parameter's storage and the call,
+even if the method has no type parameters.
+
+An [associated type bound](tests/spec/projections/member-inputs/)
+can use another associated type as an input. With
+`S::Pending: Replace<S::Elem, Output = S>` and `S::Elem = R`, a call
+through `Replace<R>` must still return `S`. Without the output equality,
+the call alone cannot justify returning `S`.
+
+Resolve the [type before `::`](tests/spec/projections/constructor-prefix/)
+using the caller's associated type equalities. If the last argument of
+`Row<S, D>` defaults to `S::Item` and the impl requires
+`S: Store<Item = A>`, `Self::create` sees `Row<S, D, A>`.
+The constructor still needs its own bounds on `S` and `D`.
+
+The expected type of a [method call](tests/spec/projections/method-outputs/)
+can determine a trait argument. For example, suppose `View<A>` has a
+single implementation of `Change<B>` and it defines `Output = View<B>`.
+If the caller expects `View<u8>` from `change()`, infer `B = u8`.
+The call still needs to satisfy the impl's bounds. When different
+impls are possible, the associated output alone cannot choose one.
+
+Use a [method’s bounds](tests/spec/projections/method-premises/)
+in its body after resolving projections. Suppose `Holder<T>` implements
+`Storage` with `Item = T`. A method that requires `Self::Item: Duplicate`
+can call `Duplicate` methods on the stored `T`. A bound on a different
+associated type applies only to the type that member selects.
+
+Keep the lifetime bounds implied by [borrowed types in impl headers](tests/spec/projections/borrowed-header/)
+when normalizing projections. Suppose the default argument for
+`Row<S>` is `S::Item`. If `S: Storage<Item = A>`, an input
+`&'a Row<S>` implies `A: 'a`. This holds for both the receiver type
+and a trait argument. A different lifetime still needs its own proof.
+
+A default argument can be a projection in the impl's
+[receiver type](tests/spec/projections/default-receivers/). For
+`struct Bucket<S, A = <S as Storage>::Item>`, the bound
+`S: Storage<Item = A>` in an impl of `Bucket<S>` establishes that
+`Self` is `Bucket<S, A>`. Apply the same equations to the receiver
+and its target when checking the signature.
 
 Parameter-default eligibility uses the original bound before projection
 normalization. An erased lifetime still defers that bound, while a lifetime
@@ -55,7 +189,117 @@ that names a header variable only a projection premise determines, as `T` in
 `impl<'a, T: 'a + Copy, I: Iter<Item = &'a T>> Iter for Copied<I>`, takes that
 premise's own normal form, so `next` on a `Copied` chain over open integers
 yields the slice's own integer before `+=` or an `Iter<Item = u8>` bound fixes
-it (`tests/spec/projections/member-inference/`).
+it. That normal form may itself still be open: through a blanket
+`impl<I: Source> IntoSource for I`, `B` in `impl<B, P: Out<Value = B>> Source
+for Wrap<P>` is the caller's open `T` of `P = (T,)`, which an
+`IntoSource<Item = Big>` bound then fixes, and a bound the premise's own
+type cannot meet rejects (`tests/spec/projections/member-inference/`).
+
+In [nested pairs](tests/spec/projections/nested-pairs/), the rule
+`A: Sequence, B: Sequence<Item = A::Item>` uses the left input twice.
+After proving the two trait bounds, reuse the left proof when checking
+the equality in the same context. Both a borrowed item and a copied
+value can pass through many pairs. Keep the lifetime requirements
+of the copying implementation and reject a mismatched final item.
+
+A [forwarded item](tests/spec/projections/forwarded-items/) can also pass
+through a receiver that an equality determines. For example, if
+`I::Item: IntoValues<Iter = U>` fixes `U`, use that receiver to resolve
+`U::Item` before defaulting a literal. A call requiring `Item = u16`
+can then infer a nested integer's type. Reject an explicit `u32` there.
+This works in either direction. When the first source forwards
+`U::Item`, the second one can determine a type argument missing
+from a fieldless enum variant in the first source.
+
+Use the same rule when the caller supplies a tuple with an open element.
+For example, `impl<O, A: Alignment, S> Invariants for (O, A, S)` may define
+`type Align = A`. If a method requires `I: Invariants<Align = Aligned>`
+and the receiver supplies `I = (u8, ?A, bool)`, that member fixes `?A` to
+`Aligned`. Check the impl's bounds after inference. Two applicable impls
+with the same member leave the choice ambiguous
+(`tests/spec/projections/tuple-inference/`).
+
+In [a method on a nested field](tests/spec/projections/nested-receivers/),
+`T: Table` can imply `T::Row: Row` and then
+`<T::Row as Row>::Cell: Field`. Use this last bound to check the
+method's projected input even if the caller did not spell out the
+intermediate bounds. The field's `Item` remains abstract unless a
+separate equality fixes it.
+
+A function can forward an operand with a known associated result such as
+`F: Call<&'a u8, Output = (&'a u8, E)>`. Instantiate the callee's lifetimes
+before matching the tuple or nominal result with that member. This fixes
+`E` even when the call returns only `E::Mapped`. Check the resulting bounds
+on `E` as usual (`tests/spec/projections/structured-results/`).
+
+A projection on a caller parameter whose parent no premise names, as
+`<T as KeySizeUser>::KeySize` under `T: Wrap` with `trait Wrap: InnerUser` and
+only `impl<T: InnerUser> KeySizeUser for T`, takes the one applicable impl's
+member once that impl's conditions follow from the premises. A function body
+normalizes its parameter and result types this way in its own environment, also
+below a reference, field or aggregate. The member may itself be a projection,
+even of the same trait, as crypto-common's
+`type KeySize = <T::Inner as KeySizeUser>::KeySize`. A premise naming the
+parent, written or inherited from a supertrait, precedes the impl and keeps
+the projection rigid. A condition the premises cannot prove rejects
+(`tests/spec/projections/blanket-normalization/`).
+
+The same body normalization applies to a projection on a nominal type that
+still names parameters, such as `<Wrapper<T> as BlockSizeUser>::BlockSize`
+below a slice. A closed subject normalizes where the type is written, but this
+one waits for the body, whose premises prove the impl's conditions. digest's
+`CtOutWrapper` forwards `&[Block<Self>]` to its inner core's
+`&[Block<T>]` this way. The impl may name the wrapper or apply to it as a
+blanket impl. A different member, an unprovable condition, or a premise
+naming the wrapper's parent, which keeps the projection rigid, rejects
+(`tests/spec/projections/nominal-normalization/`).
+
+The receiver can also be an array, tuple or reference. For example,
+if `impl<T: Element> Element for [T; 2]` defines `Word = T::Word`, a
+function taking `&[Cell<<[T; 2] as Element>::Word>]` can return that
+slice as `&[Cell<T::Word>]`. Prove the implementation's conditions
+and respect an explicit bound on the receiver itself
+([`structural-normalization`](tests/spec/projections/structural-normalization/)).
+
+When [a function input](tests/spec/projections/forwarded-inputs/)
+projects a member of another associated type, follow forwarding
+definitions through the selected implementations. For example,
+`<&str as Encode>::Output` may forward to `<&[u8] as Encode>::Output`.
+Check the lifetime of each shared input and the resulting argument
+type at the call.
+
+In [a forwarding implementation](tests/spec/projections/shared-self/),
+`Trait::method(self, &local)` may infer a shorter shared reference as
+`Self` when both arguments must have the same type. An associated
+output spelled with static arguments can normalize to an owned value.
+Reject a return that would let the reference to `local` escape.
+For [two shared inputs](tests/spec/selection/shared-referents/compare.rs)
+of type `&Self`, the caller can also supply two `&&u8` values whose
+inner lifetimes differ. Infer a common borrow for the call. A returned
+reference still needs both inputs to live for its declared lifetime.
+An exclusive `&mut Self` keeps its referent invariant.
+
+A [record literal](tests/spec/projections/record-literals/) can name
+its struct through a supertrait's `Self::Record` or a parameter's
+`T::Record`. Normalize that path with the same bounds as a type
+annotation. Check field values against the resulting type arguments
+and lifetimes. If the associated type stays abstract, the field names
+alone cannot determine the struct.
+
+Inside a trait implementation, `Self::Member` names the implementation's own
+member, its selected type. A trait method's clause instantiated at the
+implementation names the same member as `<Self as Trait>::Member`. Without a
+Self bound that projection normalizes to the selected type, so the
+implementation method may write either spelling. A Self bound on the trait
+method that implies the implementation's own trait, as generic-array 0.14's
+`inverted_zip` has in `Self: MappedGenericSequence<T, U>`, keeps the projection
+rigid. rustc then compares the clauses as written: the implementation's clause
+meets the promise only where it writes `Self::Member` in the places where the
+trait's clause names the member. The trait method supplies this bound even
+when the implementation omits it or uses the member in a parameter type.
+Writing the selected type in its place rejects (E0276), as does a clause
+the trait method's clauses do not imply
+(`tests/spec/contracts/member-requirements/`).
 
 Support inherent associated type aliases on concrete closed owners when the
 source enables `inherent_associated_types`. A type and function of the same
@@ -72,6 +316,44 @@ inherent associated constants using the existing constant-expression language.
 Resolve qualified and unambiguous shorthand uses through typed declaration and
 selection facts. Default values and overrides retain distinct selected identities.
 Do not implement constant lookup by rendering an associated path and reparsing it.
+Associated constants share the member inventory with methods and never hide a
+method from receiver lookup. Beside two impls of a trait with a constant,
+`(map.0).conv().0` still selects the one impl of `Conv<T>` for the receiver and
+settles `T` before the field read; with two such impls the type stays unknown
+(`tests/spec/constants/member-lookup/`).
+
+A [value path inside a trait impl](tests/spec/constants/impl-value-paths/)
+can name an inherent constant that has the same spelling as a trait
+method. For example, `Self::answer` denotes the constant even in the
+body of `fn answer()`. To name the method as a function item use
+`<Self as Properties>::answer`.
+
+As in a free constant, an elided reference lifetime in an associated constant's
+type is `'static` when its trait or impl has no lifetime in scope
+(`tests/spec/constants/constant/lowir/elided-static.rs`).
+
+A [static slice constant](tests/spec/constants/projected-slices/) of
+type `&'static [<Self::Input as Source>::Item]` needs a static item type.
+A bound on `Item`, including one inherited through a supertrait, can
+prove this. When each projection has just one input, a static
+`Self::Input` or a static `Self` also suffices. Check the override's
+element type against the selected input's item type.
+
+When a generic implementation [forwards a slice](tests/spec/constants/forwarded-slices/)
+from `T::ITEMS`, use `T::Item: 'static` to check its initializer too.
+The slice must still have the promised lifetime and element type.
+
+As for PA19's inherent functions, a value path to an inherent constant leaves
+its owner's omitted arguments open even where they have defaults, also in a
+const argument such as `Encoder<{ Oid::MAX }>`. The one inherent impl with that
+constant fixes them: for `struct Oid<const N: usize = 3>` and only
+`impl Oid<4> { const MAX: usize = 4; }`, `Oid::MAX` is 4. Two applicable impls
+are ambiguous. For a generic impl, the expected result can still supply
+arguments. For instance, assigning `Fill::ARRAY` of type `[Slot<T>; N]` to
+a field of type `[Slot<U>; K]` determines both `T` and `N`. An argument
+absent from the result still needs another constraint. A type path, such
+as `<Oid>::MAX` or an alias `type A = Oid;`, applies the defaults
+(`tests/spec/constants/omitted-owner-arguments/`).
 
 Try using an associated constant as an array length before calling any
 function in its crate. Compare a type that inherits the default with an
@@ -107,6 +389,31 @@ a lookup error: later call arguments or expected return types cannot choose betw
 different applicable methods. Selected lifetime equations remain obligations of
 the caller's ordinary region proof.
 
+When a generic receiver has nested wrappers, use the known wrapper types
+to rule out incompatible implementations. A recursive implementation must
+still prove its innermost bound, as in the
+[recursive method calls](tests/spec/selection/recursive-walk/lowir/).
+
+A trait method comparing two tuples can use a common, shorter lifetime
+for independent reference fields. Preserve any unsolved integer types in
+the other fields. If the method returns a tuple, a reference in its result
+must still satisfy the caller's lifetime requirements
+([tuple receivers](tests/spec/selection/tuple-receiver/)).
+
+When a call takes `&mut C` and `C::Input`, the selected impl can give
+`Input` a lifetime from `C`. A shared reference passed for that input can
+borrow for the shorter lifetime. If the impl requires `'static`, the
+argument must meet that requirement
+([projected inputs](tests/spec/selection/projected-input/)).
+
+An environment's premises hold at their normal form under its own associated
+equalities. With `I: Iter<Item = A>`, the premise `I::Item: Dup` proves `A: Dup`
+for calls, methods, nominal bounds and an associated type's declared bounds.
+Under `R: Source<Item = u32>`, a member bound `View<Cell<Self::Item>>` on
+`R::Results` and a premise `R::Results: View<Cell<u32>>` are one view, not two.
+Associated type shorthand such as `A::Out` still names only bounds written on
+the parameter (`tests/spec/projections/normalized-premises/`).
+
 Qualified local projections may contain inference holes in Self and the trait's
 type or const arguments. A unique header can refine those inputs while its own
 premises remain pending, and its associated result shape can supply later type
@@ -135,15 +442,35 @@ method's lifetimes, is a new application and needs its own normal form even
 when no other projection is pending (`tests/spec/pending-projections/`).
 A caller premise can supply the
 projection that fixes an inferred trait argument. Preserve that projection
-when checking the argument's type and coercion. Do not publish an unfinished
-declaration environment to break a dependency cycle. Structural type caches must
-not become caches of permission learned from a particular caller.
+when checking the argument's type and coercion. The premise outranks a
+blanket implementation that also matches while the argument is open:
+under `Serde<A>: TryConvert<&'a Attribute, Error = Problem>`,
+`Serde::<A>::try_convert(attribute)` normalizes its error to `Problem` beside
+`impl<T, U: IntoValue<T>> TryConvert<U> for T`, and the operand must meet the
+premise's argument (`tests/spec/selection/premise-precedence/`). Do not
+publish an unfinished declaration environment to break a dependency cycle.
+Structural type caches must not become caches of permission learned from a
+particular caller.
 
 Projection selection during header elaboration must wait for the exact compatible
 impl header and then the selected associated definition. Resume the retained
 query, including opened lifetimes and input proofs, rather than restarting the
 normalizer. Interleaved body allocations remain outside its proof. Generic and
 lifetime-bearing results must retain unused declaration debts after normalization.
+
+When checking an impl method, normalize projections that use a lifetime
+bound by the method itself. For example, an impl of
+`Offset<<Cursor<'a, T> as Stream>::Checkpoint>` can accept
+`&<Cursor<'_, T> as Stream>::Checkpoint` in its method. The local lifetime
+may be more general than `'a`. Use the impl's trait premises in the new
+scope while keeping its lifetime slots distinct from the method's. Reject a
+fixed `'static` input or a projection that needs a stronger premise
+(`tests/spec/projections/signature-binders/`).
+
+A method on `&Row` may use `Self::Slice` from another impl for `&Row`.
+Use the selected member when checking the method's parameters and passing
+them to generic functions. The [constructor examples](tests/spec/selection/reference-members/lowir/)
+cover both named and elided receiver lifetimes.
 
 ### Coherence and recursive obligations
 
@@ -156,6 +483,26 @@ Coherence asks whether headers can coexist, separately from whether a particular
 caller proves their predicates. Missing implementations in the current registry
 are not general negative evidence about other compatible implementations. Preserve
 the existing special rules for builtin traits, derives and Drop conformance.
+
+Relate both headers before resolving a [projected argument](tests/spec/coherence/projected-arguments/closed.rs)
+such as `Emit<T::Part> for Bag<T>`. A second header for `Bag<Row>` fixes
+`T` to `Row`. If `Row::Part` is `u8`, an implementation for `u16` can
+coexist. An [open input](tests/spec/coherence/projected-arguments/open.rs)
+can still produce a conflict.
+
+A condition can rule out a shared input when its projection has a known
+value. If `<u8 as Erase>::Repr` is `u8`, then
+`impl<T: Erase<Repr = Handle>> Write for T` can coexist with
+`impl Write for u8`. A matching member causes a conflict. When both
+subjects remain open, two different required values alone cannot establish
+disjointness (`tests/spec/coherence/member-conditions/`).
+
+Consider [two blanket implementations](../pa19/tests/spec/impl-selection/recursive-literal.rs)
+that require one another. Replacing the argument with an unsuffixed
+integer can introduce fresh inference variables on each turn. The
+obligation still needs a finite answer even if the variables make every
+query look different. Check the fully typed input and a concrete proof
+as controls. Preserve PA23's separate rules for auto traits.
 
 Traverse recursive obligations iteratively, with explicit pending, active and
 completed states and bounded work. An inductive cycle is not a proof. A cycle
@@ -171,6 +518,20 @@ call site. Compare [incompatible inherited equalities](tests/spec/contracts/equa
 with a diamond that repeats the same result. An inherited requirement can
 need a proof even without a call. Keep the assumptions and substitutions
 that justify a normalization with any result you reuse.
+
+### Where an associated bound applies
+
+A method's extra clause is local to that method. Check
+[its sibling](tests/spec/associated-types/sibling-copy-reject.rs) in the
+sibling's own environment. A bound on an associated type
+is a promise to every user of that projection.
+
+In [the projected implementation](tests/spec/assoc-bounds/projected-supertrait-valid.rs),
+the trait argument determines the owner of the projection. Check that
+the selected field satisfies the declared supertraits when validating
+the owner's definition. Assuming the promise at that point would let
+[the missing Copy bound](tests/spec/assoc-bounds/projected-supertrait-reject.rs)
+prove itself.
 
 ## Command-line interface
 

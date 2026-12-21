@@ -1233,6 +1233,18 @@
       }
     },
     {
+      "path": "tests/spec/reject/array-mismatched-function-items.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.reject"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      }
+    },
+    {
       "path": "tests/spec/layout/c-record.rs",
       "exit_status": 0,
       "features": [
@@ -1688,6 +1700,21 @@
       }
     },
     {
+      "path": "tests/spec/arrays/array-function-items.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.arrays"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "native": {
+        "outcome": "pass"
+      }
+    },
+    {
       "path": "tests/spec/enums/reject-qualified-record-variant.rs",
       "exit_status": 1,
       "features": [
@@ -2007,6 +2034,342 @@
       "warnings": [
         "unused_must_use"
       ],
+      "native": {
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/direct.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts",
+      "layout_checks": [
+        {
+          "name": "Scratch",
+          "rust_type": "Scratch",
+          "size": 64,
+          "align": 64,
+          "offsets": [
+            0,
+            2
+          ],
+          "field_names": [
+            "first",
+            "next"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/forward.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts",
+      "layout_checks": [
+        {
+          "name": "Field",
+          "rust_type": "Field",
+          "size": 10,
+          "align": 2,
+          "offsets": [
+            0,
+            2
+          ],
+          "field_names": [
+            "first",
+            "next"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/attr-meta.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts",
+      "layout_checks": [
+        {
+          "name": "Block",
+          "rust_type": "Block",
+          "size": 16,
+          "align": 16,
+          "offsets": [
+            0
+          ],
+          "field_names": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/attr-cfg.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts",
+      "layout_checks": [
+        {
+          "name": "Marker",
+          "rust_type": "Marker",
+          "size": 0,
+          "align": 128,
+          "offsets": [],
+          "field_names": []
+        }
+      ]
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/attr-expr.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts",
+      "layout_checks": [
+        {
+          "name": "Scratch",
+          "rust_type": "Scratch",
+          "size": 64,
+          "align": 64,
+          "offsets": [
+            0
+          ],
+          "field_names": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/attr-legacy.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts",
+      "layout_checks": [
+        {
+          "name": "Scratch",
+          "rust_type": "Scratch",
+          "size": 64,
+          "align": 64,
+          "offsets": [
+            0
+          ],
+          "field_names": [
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-large.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-negative.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-odd.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-packed.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-string.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-suffix.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-zero.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-expr.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/layout/macro-alignment/invalid-group.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.layout"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      },
+      "mode": "--emit-layouts"
+    },
+    {
+      "path": "tests/spec/arrays/array-identity-cast.rs",
+      "exit_status": 0,
+      "features": [
+        "pa12.arrays"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "default_lints": true
+      },
+      "native": {
+        "outcome": "pass"
+      }
+    },
+    {
+      "path": "tests/spec/reject/array-cast-element.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.reject"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/reject/array-cast-length.rs",
+      "exit_status": 1,
+      "features": [
+        "pa12.reject"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 1,
+        "default_lints": true
+      }
+    },
+    {
+      "path": "tests/spec/representation/float-saturate.rs",
+      "source_sha256": "4a65bb8e909fa43e592b8e3d49a3534ccf193c0943276371dbb2ea52e4427aea",
+      "exit_status": 0,
+      "input": "file",
+      "features": [
+        "pa12.representation"
+      ],
+      "rustc": {
+        "kind": "program",
+        "status": 0,
+        "emit": "obj",
+        "default_lints": true
+      },
       "native": {
         "outcome": "pass"
       }

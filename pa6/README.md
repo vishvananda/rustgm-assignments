@@ -42,6 +42,11 @@ Child directories follow the requested path, including aliases and symlinks;
 canonicalization must not relocate them to a physical target directory.
 Disabled declarations must never request files or resolve their contents.
 
+A path can start with [`self::super`](tests/spec/self-aliases/parents.rs).
+Start in the current module and go up one level for each leading `super`.
+Apply the same rule to named imports, globs and expressions. Reject a
+path that [climbs above the crate root](tests/spec/self-aliases/above.rs).
+
 Collect forward-visible items before resolving bodies. Keep primitive-type
 fallback, block items, generics, parameter/local shadowing, closure capture,
 item capture barriers, lifetime binders, labels and their scope boundaries
@@ -60,6 +65,11 @@ name. The ordinary type and constant-evaluation phases still check every
 retained initializer, including within unused functions. Public visibility does
 not give an unnamed constant an export name; its semantic lint is
 `unused_visibilities`.
+
+In a [foreign declaration](tests/spec/names/parameter-names/foreign.rs)
+or a trait method with no body, separate parameters may use the same
+name. Resolve each declared type. A function or closure with a body
+still needs distinct bindings throughout its parameter list.
 
 An opaque external type contributes an ordinary type-namespace declaration,
 with its actual extern-block owner, visibility and source identity. Reexports

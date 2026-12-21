@@ -12,7 +12,7 @@ rustgm --emit-expanded [--cfg OPTION]... [--edition=2024] [-o OUTPUT] [SOURCE|-]
 
 The input is a configured crate source file. Use PA1's input and output
 options and PA3's configuration options. Pass `--cfg test` to enable
-`cfg(test)` filtering. PA31 covers test harness generation.
+`cfg(test)` filtering. PA46 covers test harness generation.
 
 ## Responsibility and boundary
 
@@ -46,6 +46,11 @@ tokens, including resuming inside `>>`/`>>=` after generic arguments. Preserve
 opaque parsed fragments by identity; only `ident`, `lifetime` and `tt` remain
 transparent. An empty visibility capture requires a following eligible token;
 `($v:vis)` alone does not match an empty invocation.
+
+Reject reserved prefixes before trying rules. A `tt` fragment or repetition
+can consume arbitrary valid tokens. It cannot make `word"text"` legal in
+Rust 2024. Compare [the repetition case](tests/spec/rules/reserved-hash-joint.rs)
+with [its spaced counterpart](tests/spec/rules/reserved-hash-spaced.rs).
 
 Try rules in order. After an eligible fragment parser reports an error, do not
 try later rules. Diagnose local ambiguity before speculative parsing. Memoize a

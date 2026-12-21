@@ -10,6 +10,11 @@ Build the complete upstream `core` crate for Rust 1.98.0 on Linux x86-64
 with aborting panics. Use the original sources at
 `88d9e12ae178fab0fb5cc050a94da85685d449ea`.
 
+Check [the client attributes](tests/spec/client-attributes/cases.json)
+against the same standalone core. A reference to `str` can be a parameter.
+A bare `str` parameter is unsized. Expand the same recursive macro with the
+client limit set to 32 and 8. Only the larger limit permits this invocation.
+
 ## Before starting core
 
 Complete the following parts of the bootstrap path.
@@ -42,6 +47,11 @@ discriminants differ from declaration order. Derived ordering follows the
 discriminants. For variants that have fields, equality also compares their
 contents. Smaller source providers may lack the discriminant intrinsic.
 
+The [memory consumer](tests/spec/core-consumers/cells-mem.rs)
+first uses a generic tuple behind a raw pointer. A later associated
+constant requests the tuple's size and alignment. Resolve the fields
+for each element type before answering the layout query.
+
 The constants consumer reinterprets a single-element array as its element
 in a constant expression. For `Option<Entry>` the pointer used to select the
 variant occupies only the first word. Check both variants and preserve the
@@ -52,11 +62,37 @@ consumer uses a qualified path and the traits consumer imports an alias.
 In an ordinary build, both remove the annotated function before its body
 is checked. Resolve the identity through the provider's exported macros.
 
+The traits consumer looks up methods on tuples, `Option` values and literals
+whose integer types are not yet inferred. Prove core's `Clone`, `Copy` and
+`Destruct` requirements from the elements, and treat each requirement on a
+numeric literal as holding for every numeric type.
+
+The iterators consumer implements `IntoIterator` for `Pin<&mut Values<T>>`
+beside core's `impl<I: Iterator> IntoIterator for I`. `Pin` and `&mut` are
+fundamental, so the type is local, and only this crate could make it an
+`Iterator`. The coherence check may therefore conclude that the blanket
+implementation does not apply.
+
 When a consumer exposes a layout problem, compare a default PA12 enum with
 a representation-qualified control. Check the tag and payload offsets in
 the layout view, emitted loads and imported metadata before applying a more
 compact layout. A special representation for one enum can break ordinary
 enums if applied globally.
+
+A [nested optional pair](tests/spec/hosted-nested-niches/main.rs)
+can reuse invalid tag values in the first stored tuple element. A
+nonempty array can carry the same information through its first element.
+For a larger enum, check whether the other variants fit beside the tag
+when fields are grouped by alignment. Preserve each field's identity
+when moving it and check all variants at runtime. Match the pinned
+target's sizes in this example. Only the `repr(C)` control requires a
+particular field order.
+
+Check [nested optional values](tests/spec/hosted-record-niches/main.rs)
+through a constant, a function call and a match. If a payload field
+supplies the tag, use its actual position and width. An impossible
+variant needs no separate tag value. An empty slice is distinct from
+a missing slice. The example leaves ordinary Rust field order open.
 
 Start with a client that imports core and calls one method. Grow the number
 of unused methods in a small provider, then vary the number of calls on a
@@ -146,6 +182,76 @@ types. In `const N: usize = WORDS.len()` over a `&[&str]`, the instances of
 call's record holds that lifetime in the caller, one binder above the callee's
 item signature, so compare the record with the opened item signature
 (`tests/spec/core-consumers/consts-statics.rs`).
+
+A generic body can copy an array or tuple whose element is a derived `Copy`
+struct of its own parameter, such as `*masks` for `masks: &[Mask<V>; 2]`
+under `V: Copy`. The element's `Copy` holds only under the body's bounds, so
+prove each element of the compound there as well
+(`tests/spec/core-consumers/traits-generics.rs`).
+
+A call's expected result type can decide its arguments' types. In
+`Erased::from_raw(NonNull::from(polygon))` with an expected
+`Erased<dyn Shape>`, `Erased` has no `CoerceUnsized` impl and cannot widen
+after the call. Apply the expected result first, so the argument unsizes
+from `NonNull<Polygon>` to `NonNull<dyn Shape>`. A `Box::new` result can
+widen and keeps its argument sized (`tests/spec/core-consumers/cells-mem.rs`).
+
+The expected type also guides a call whose result already has a shape. In
+`from_ref(child)` with an expected `&[Node]`, relate the formal result
+`&[T]` to the expectation on trial, without committing it, to find
+`T = Node`. Check the argument against the input `&Node`, so a
+`&Holder<Node>` derefs before the call. The trial relates only the two
+types: an unsized `T = [u32]` still gives the sized input `&[u32]`, and the
+callee's own bounds, an implicit `Sized` included, are checked at the call
+as usual. When the trial fails, as for `&Holder<T>` expected as `&Node`, keep
+the formal inputs and coerce the result afterwards
+(`tests/spec/core-consumers/slices.rs`).
+
+Method lookup passes over an applicable library method whose feature the
+client has not enabled. Core's inherent `Layout::padding_needed_for` is
+unstable, so `layout.padding_needed_for(16)` continues with the remaining
+candidates and receiver steps and selects the stable trait method in scope. A
+type-relative path such as `Layout::padding_needed_for(&layout, 32)` chooses
+the same way. Report the unstable method only when no other method applies
+(`tests/spec/core-consumers/cells-mem.rs`). Trait methods follow the same
+rule: a stable extension method named like core's unstable
+`Iterator::intersperse` wins wherever it applies, through a bound, by path or
+at a later autoref step (`tests/spec/core-consumers/iterators.rs`).
+
+A literal's integer or float type can still be an inference variable when
+its method is looked up. The variable has no inherent methods, so only
+in-scope trait methods apply, even where every integer type has an inherent
+method of that name. With a trait implemented for `i8` and `i32`,
+`(1 << shift).abs()` calls the trait's `abs` and its impls decide the type.
+Without an applicable trait the call is an error: `let x = 2; x.pow(2)`, or
+`48.is_ascii_digit()` although only `u8` has that method
+(`tests/spec/core-consumers/integers.rs`).
+
+A borrowed argument can supply a callable type parameter. In
+`largest_by(&points, &weight)` with `key: &impl Fn(&T) -> K`, the referent
+of `&weight` is the parameter itself: the item type of `weight`. Under the
+bound's binder over `&T`, only that item's signature gives `K = (i32, i32)`,
+so take it at the call, as for an unborrowed `weight`. Later uses need that
+type: formatting the result, or iterating `keys_of(&points, &weight)` with
+`.into_iter().max()`. A stored closure borrowed the same way works alike, as
+does a generic item such as `&first`, whose own type argument comes from the
+bound. The call still proves the complete bound
+(`tests/spec/core-consumers/traits-generics.rs`).
+
+An earlier operand can fix a closure operand's input types. In itertools'
+`min_set_impl(self, key, |_, _, kx, ky| kx.cmp(ky))`, the caller passes its
+own `key: F` for the callee's `F: FnMut(&I::Item) -> K`. Normalizing that
+output through the caller's premise gives the callee's `K` before the closure
+is checked, as rustc selects pending obligations before closure arguments, so
+`kx: &K` finds `Ord::cmp` through the caller's `K: Ord`
+(`tests/spec/core-consumers/traits-generics.rs`).
+
+A callback can also be a method item. In `decide_with(rules, R::choose)`,
+the first operand fixes `R`. Check the method's projected parameter and
+return types against the higher-ranked bound with that substitution.
+When forwarding a callback that returns `Result<Batch<A, Q>, E>`, use
+its output to infer `A` before checking a later callback that consumes it
+(`tests/spec/core-consumers/traits-generics.rs`).
 
 Build `alloc` in [PA33](../pa33/README.md) once `core` and its consumers
 pass. With the [PA34](../pa34/README.md) driver, you can also run the

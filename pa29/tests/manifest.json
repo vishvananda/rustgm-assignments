@@ -17,6 +17,7 @@
   "tests/spec/scalar",
   "tests/spec/transitive-metadata",
   "tests/spec/values",
+  "tests/spec/extern-globs",
   "tests/spec/storage-metadata",
   "tests/spec/array-storage",
   "tests/spec/closed-records",
@@ -30,6 +31,12 @@
   "tests/spec/borrowed-interfaces/unsafe-call.rs",
   "tests/spec/borrowed-interfaces/wrong-output-slot.rs",
   "tests/spec/foreign-value-metadata",
+  "tests/spec/object-references",
+  "tests/spec/erased-function-constant",
+  "tests/spec/constructor-callbacks",
+  "tests/spec/imported-products",
+  "tests/spec/borrowed-slice-fields",
+  "tests/spec/nested-slices",
   "tests/spec/provided-profile",
   "tests/spec/language-roles/provider.rs",
   "tests/spec/language-roles/bump-in-range.rs",
@@ -261,7 +268,57 @@
   "tests/spec/scoped-collection-sizedness/client.rs",
   "tests/spec/written-associated-result/provider.rs",
   "tests/spec/written-associated-result/client.rs",
-  "tests/spec/written-associated-result/reject-bound.rs"
+  "tests/spec/written-associated-result/reject-bound.rs",
+  "tests/spec/projected-inherent-parameters/provider.rs",
+  "tests/spec/projected-inherent-parameters/word.rs",
+  "tests/spec/projected-inherent-parameters/array.rs",
+  "tests/spec/projected-inherent-parameters/wrong-word.rs",
+  "tests/spec/projected-inherent-parameters/scalar-blocks.rs",
+  "tests/spec/imported-projection-aliases/provider.rs",
+  "tests/spec/imported-projection-aliases/client.rs",
+  "tests/spec/imported-projection-aliases/mismatched-member.rs",
+  "tests/spec/imported-projection-aliases/missing-impl.rs",
+  "tests/spec/anonymous-reexports/provider.rs",
+  "tests/spec/anonymous-reexports/relay.rs",
+  "tests/spec/anonymous-reexports/glob-client.rs",
+  "tests/spec/anonymous-reexports/shared-client.rs",
+  "tests/spec/anonymous-reexports/nested-client.rs",
+  "tests/spec/anonymous-reexports/relay-client.rs",
+  "tests/spec/anonymous-reexports/crate-limited.rs",
+  "tests/spec/anonymous-reexports/private-limited.rs",
+  "tests/spec/anonymous-reexports/module-path.rs",
+  "tests/spec/fundamental-absence/provider.rs",
+  "tests/spec/fundamental-absence/foreign-self.rs",
+  "tests/spec/fundamental-absence/foreign-reference.rs",
+  "tests/spec/fundamental-absence/plain-foreign-self.rs",
+  "tests/spec/fundamental-absence/implemented-self.rs",
+  "tests/spec/imported-field-outlives/provider.rs",
+  "tests/spec/imported-field-outlives/imported-field.rs",
+  "tests/spec/imported-field-outlives/local-field.rs",
+  "tests/spec/imported-field-outlives/unbounded-field.rs",
+  "tests/spec/imported-field-outlives/unflagged-use.rs",
+  "tests/spec/template-storage/provider.rs",
+  "tests/spec/template-storage/client.rs",
+  "tests/spec/dyn-inherent/provider.rs",
+  "tests/spec/dyn-inherent/associated.rs",
+  "tests/spec/dyn-inherent/receiver.rs",
+  "tests/spec/dyn-inherent/dispatch.rs",
+  "tests/spec/dyn-inherent/missing.rs",
+  "tests/spec/dyn-inherent/wrong.rs",
+  "tests/spec/dyn-inherent/foreign.rs",
+  "tests/spec/opaque-call-arguments/provider.rs",
+  "tests/spec/opaque-call-arguments/client.rs",
+  "tests/spec/promoted-array/provider.rs",
+  "tests/spec/promoted-array/client.rs",
+  "tests/spec/eager-arguments/provider.rs",
+  "tests/spec/eager-arguments/accepted.rs",
+  "tests/spec/eager-arguments/reject.rs",
+  "tests/spec/qualified-pattern/provider.rs",
+  "tests/spec/qualified-pattern/client.rs",
+  "tests/spec/qualified-pattern/generic.rs",
+  "tests/spec/qualified-pattern/wrong.rs",
+  "tests/spec/qualified-pattern/argument.rs",
+  "tests/spec/imported-requirements"
  ],
  "cases": [
   {
@@ -881,6 +938,80 @@
    }
   },
   {
+   "path": "tests/spec/public-names/shared-globs.rs",
+   "source_sha256": "a9560136f56b40c75c7dc460bdf0cf92ff642fb377d802f89d450b5cda728349",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.public-names"
+   ],
+   "work_units": [
+    "declarations"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "crates": [
+    {
+     "name": "first",
+     "path": "tests/spec/public-names/first.rs",
+     "crate_name": "origin",
+     "disambiguator": "first",
+     "externs": {}
+    },
+    {
+     "name": "second",
+     "path": "tests/spec/public-names/second.rs",
+     "crate_name": "origin",
+     "disambiguator": "second",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "one": "first",
+    "two": "second"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/public-names/catalog-client.rs",
+   "source_sha256": "ca658c29c5c6fee468654170900c49cb53e4ad032e3cc5e209039e3474f0ac38",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.public-names"
+   ],
+   "work_units": [
+    "declarations"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "crates": [
+    {
+     "name": "catalog",
+     "path": "tests/spec/public-names/catalog.rs",
+     "crate_name": "catalog",
+     "disambiguator": "catalog",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "catalog": "catalog"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
    "path": "tests/spec/public-names/hidden-path.rs",
    "source_sha256": "5e708da4a80e5cc9ec8dd80e864d520bed3aa00d72b9d6d8f8cf23546a002c79",
    "exit_status": 1,
@@ -1096,6 +1227,35 @@
    "externs": {
     "one": "first",
     "two": "second"
+   }
+  },
+  {
+   "path": "tests/spec/public-names/shared-private.rs",
+   "source_sha256": "f2afd82fb6b053083ef58f02ee94838e5bb9605f706584fa55fbbc922c07139d",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.public-names"
+   ],
+   "work_units": [
+    "declarations"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   },
+   "crates": [
+    {
+     "name": "first",
+     "path": "tests/spec/public-names/first.rs",
+     "crate_name": "origin",
+     "disambiguator": "first",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "one": "first"
    }
   },
   {
@@ -1345,6 +1505,95 @@
    ],
    "externs": {
     "arrays": "library"
+   }
+  },
+  {
+   "path": "tests/spec/extern-globs/same.rs",
+   "source_sha256": "e37dd2e6a007611061d739a7d3f280f0d19beebe50f0fca3552cf31a434f3de7",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.transitive-metadata"
+   ],
+   "work_units": [
+    "declarations"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "crates": [
+    {
+     "name": "first",
+     "path": "tests/spec/scalar/first.rs",
+     "crate_name": "shared",
+     "disambiguator": "first",
+     "externs": {}
+    },
+    {
+     "name": "bridge",
+     "path": "tests/spec/extern-globs/bridge.rs",
+     "crate_name": "bridge",
+     "disambiguator": "bridge",
+     "externs": {
+      "upstream": "first"
+     }
+    }
+   ],
+   "externs": {
+    "upstream": "first",
+    "bridge": "bridge"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/extern-globs/distinct.rs",
+   "source_sha256": "e37dd2e6a007611061d739a7d3f280f0d19beebe50f0fca3552cf31a434f3de7",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.transitive-metadata"
+   ],
+   "work_units": [
+    "declarations"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   },
+   "crates": [
+    {
+     "name": "first",
+     "path": "tests/spec/scalar/first.rs",
+     "crate_name": "shared",
+     "disambiguator": "first",
+     "externs": {}
+    },
+    {
+     "name": "bridge",
+     "path": "tests/spec/extern-globs/bridge.rs",
+     "crate_name": "bridge",
+     "disambiguator": "bridge",
+     "externs": {
+      "upstream": "first"
+     }
+    },
+    {
+     "name": "other",
+     "path": "tests/spec/scalar/first.rs",
+     "crate_name": "shared",
+     "disambiguator": "other",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "upstream": "other",
+    "bridge": "bridge"
    }
   },
   {
@@ -2763,6 +3012,716 @@
     "kind": "program",
     "status": 0,
     "reason": "corrupted candidate metadata version header control; rustc compiles against the valid provider rlib"
+   }
+  },
+  {
+   "path": "tests/spec/object-references/client.rs",
+   "exit_status": 0,
+   "work_units": [
+    "value-metadata"
+   ],
+   "features": [
+    "pa29.storage-metadata",
+    "pa23.objects"
+   ],
+   "crates": [
+    {
+     "name": "objects",
+     "path": "tests/spec/object-references/objects.rs",
+     "crate_name": "objects",
+     "disambiguator": "vm_objects",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "objects": "objects"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0
+   },
+   "native": {
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/object-references/reject-const-call.rs",
+   "exit_status": 1,
+   "work_units": [
+    "value-metadata"
+   ],
+   "features": [
+    "pa29.storage-metadata",
+    "pa23.objects"
+   ],
+   "crates": [
+    {
+     "name": "objects",
+     "path": "tests/spec/object-references/objects.rs",
+     "crate_name": "objects",
+     "disambiguator": "vm_objects",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "objects": "objects"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1
+   }
+  },
+  {
+   "path": "tests/spec/erased-function-constant/client.rs",
+   "source_sha256": "bcc01b96dc270106276cc23b75ad22a3cb92cc32c6f043ea6b557da94dd83350",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.storage-metadata",
+    "pa23.objects"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "registry",
+     "path": "tests/spec/erased-function-constant/registry.rs",
+     "crate_name": "registry",
+     "disambiguator": "vm_registry",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "registry": "registry"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/constructor-callbacks/client.rs",
+   "source_sha256": "1048b9c2abc7e9e60084cc013c0e936ebe2952fd5c66aca46f7f43362d4605f0",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.storage-metadata"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "packet",
+     "path": "tests/spec/constructor-callbacks/packet.rs",
+     "crate_name": "packet",
+     "disambiguator": "vm_packet",
+     "externs": {}
+    },
+    {
+     "name": "directory",
+     "path": "tests/spec/constructor-callbacks/directory.rs",
+     "crate_name": "directory",
+     "disambiguator": "vm_directory",
+     "externs": {
+      "packet": "packet"
+     }
+    }
+   ],
+   "externs": {
+    "packet": "packet",
+    "directory": "directory"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/constructor-callbacks/construct.rs",
+   "source_sha256": "de9add4d954556c800ab36f31db8d7ab8f02b51e1c2b2d59aacafd0cb8ca662c",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.storage-metadata"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "wrappers",
+     "path": "tests/spec/constructor-callbacks/wrappers.rs",
+     "crate_name": "wrappers",
+     "disambiguator": "vm_wrappers",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "wrappers": "wrappers"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/constructor-callbacks/reject-const-call.rs",
+   "source_sha256": "25e9950dfe6fed9bd76901b6b024eec89f78daebb1de87b9233307e40dad4856",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.storage-metadata"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "wrappers",
+     "path": "tests/spec/constructor-callbacks/wrappers.rs",
+     "crate_name": "wrappers",
+     "disambiguator": "vm_wrappers",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "wrappers": "wrappers"
+   }
+  },
+  {
+   "path": "tests/spec/imported-products/copy.rs",
+   "source_sha256": "f8dc1a9ca012ceaf0379d8094158c12283af23400e06fc6f78c71632f6759341",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "pages",
+     "path": "tests/spec/imported-products/pages.rs",
+     "crate_name": "pages",
+     "disambiguator": "vm_pages",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "pages": "pages"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/borrowed-slice-fields/client.rs",
+   "source_sha256": "ec00ee3c21c8d794b4a13ecbf1fa4838e1734e494fc160a2b57ed16d89edd1cf",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "markers",
+     "path": "tests/spec/borrowed-slice-fields/markers.rs",
+     "crate_name": "markers",
+     "disambiguator": "vm_markers",
+     "externs": {}
+    },
+    {
+     "name": "rows",
+     "path": "tests/spec/borrowed-slice-fields/rows.rs",
+     "crate_name": "rows",
+     "disambiguator": "vm_rows",
+     "externs": {
+      "markers": "markers"
+     }
+    }
+   ],
+   "externs": {
+    "markers": "markers",
+    "rows": "rows"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/borrowed-slice-fields/constant.rs",
+   "source_sha256": "eed88829e93b68c93c7b43467fcd996ec3ef47c09bbdb7b35f16e4b627b4af3a",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "markers",
+     "path": "tests/spec/borrowed-slice-fields/markers.rs",
+     "crate_name": "markers",
+     "disambiguator": "vm_markers",
+     "externs": {}
+    },
+    {
+     "name": "rows",
+     "path": "tests/spec/borrowed-slice-fields/rows.rs",
+     "crate_name": "rows",
+     "disambiguator": "vm_rows",
+     "externs": {
+      "markers": "markers"
+     }
+    }
+   ],
+   "externs": {
+    "markers": "markers",
+    "rows": "rows"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/borrowed-slice-fields/saved.rs",
+   "source_sha256": "5cbbfca08c22002a3ca7ef4ac32924b999690e91c2beb8a276afaed3ed595ed3",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "markers",
+     "path": "tests/spec/borrowed-slice-fields/markers.rs",
+     "crate_name": "markers",
+     "disambiguator": "vm_markers",
+     "externs": {}
+    },
+    {
+     "name": "rows",
+     "path": "tests/spec/borrowed-slice-fields/rows.rs",
+     "crate_name": "rows",
+     "disambiguator": "vm_rows",
+     "externs": {
+      "markers": "markers"
+     }
+    }
+   ],
+   "externs": {
+    "markers": "markers",
+    "rows": "rows"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/borrowed-slice-fields/other.rs",
+   "source_sha256": "034a547d9e36a70e2179b868808aa2e3eda0f8ecdc09d664e8a64013547fec00",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "markers",
+     "path": "tests/spec/borrowed-slice-fields/markers.rs",
+     "crate_name": "markers",
+     "disambiguator": "vm_markers",
+     "externs": {}
+    },
+    {
+     "name": "rows",
+     "path": "tests/spec/borrowed-slice-fields/rows.rs",
+     "crate_name": "rows",
+     "disambiguator": "vm_rows",
+     "externs": {
+      "markers": "markers"
+     }
+    }
+   ],
+   "externs": {
+    "markers": "markers",
+    "rows": "rows"
+   }
+  },
+  {
+   "path": "tests/spec/borrowed-slice-fields/mutable.rs",
+   "source_sha256": "c064e9da9232b620cf0b6e772b7a38b07f31a2cd022c701c0b261171dd4a60b9",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "markers",
+     "path": "tests/spec/borrowed-slice-fields/markers.rs",
+     "crate_name": "markers",
+     "disambiguator": "vm_markers",
+     "externs": {}
+    },
+    {
+     "name": "rows",
+     "path": "tests/spec/borrowed-slice-fields/rows.rs",
+     "crate_name": "rows",
+     "disambiguator": "vm_rows",
+     "externs": {
+      "markers": "markers"
+     }
+    }
+   ],
+   "externs": {
+    "markers": "markers",
+    "rows": "rows"
+   }
+  },
+  {
+   "path": "tests/spec/borrowed-slice-fields/layers.rs",
+   "source_sha256": "bb397af47d211756289f748f4538d5b5fb0fd1b353c0eaca3577153de84bbdb2",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "levels",
+     "path": "tests/spec/borrowed-slice-fields/levels.rs",
+     "crate_name": "levels",
+     "disambiguator": "vm_levels",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "levels": "levels"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/constant.rs",
+   "source_sha256": "114cdc74ca01b06bce703fae644f3b174e45b6ba6e50abdc920dd69548c7b4fd",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "numbers",
+     "path": "tests/spec/nested-slices/numbers.rs",
+     "crate_name": "numbers",
+     "disambiguator": "vm_numbers",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "numbers": "numbers"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/depth.rs",
+   "source_sha256": "b17f7e1b24f82f424b739579f0a940a8facaeb48bca808b18d31cb9e259cb465",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "deep",
+     "path": "tests/spec/nested-slices/deep.rs",
+     "crate_name": "deep",
+     "disambiguator": "vm_deep",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "deep": "deep"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/fixed.rs",
+   "source_sha256": "cbf6f7eeed5e934d82e04c537cdeaf6d23d7a33820a89913c898b491d68a72b3",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "arrays",
+     "path": "tests/spec/nested-slices/arrays.rs",
+     "crate_name": "arrays",
+     "disambiguator": "vm_arrays",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "arrays": "arrays"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/length.rs",
+   "source_sha256": "094c4754d05d50942eaf754643c17b4a9bc3861ecdff400fd89e45d9ec487daf",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "arrays",
+     "path": "tests/spec/nested-slices/arrays.rs",
+     "crate_name": "arrays",
+     "disambiguator": "vm_arrays",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "arrays": "arrays"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/permission.rs",
+   "source_sha256": "5bf18f9c7c4e378e9642b0b8c24a8a654ed81368f4346f814828afd1cb50eb7b",
+   "exit_status": 1,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "numbers",
+     "path": "tests/spec/nested-slices/numbers.rs",
+     "crate_name": "numbers",
+     "disambiguator": "vm_numbers",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "numbers": "numbers"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/read.rs",
+   "source_sha256": "aa665332a8fb934d4d21e3aa4ec15d8c429ba9f6d3bf4151565f0bdff5f61c4b",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "words",
+     "path": "tests/spec/nested-slices/words.rs",
+     "crate_name": "words",
+     "disambiguator": "vm_words",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "words": "words"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/nested-slices/tuple.rs",
+   "source_sha256": "b5861b2f258a8cd1566865897426b9e5fbd6527338819a7a64c214930fe817ab",
+   "exit_status": 0,
+   "input": "file",
+   "features": [
+    "pa29.array-storage"
+   ],
+   "work_units": [
+    "value-metadata"
+   ],
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj",
+    "default_lints": true
+   },
+   "crates": [
+    {
+     "name": "pairs",
+     "path": "tests/spec/nested-slices/pairs.rs",
+     "crate_name": "pairs",
+     "disambiguator": "vm_pairs",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "pairs": "pairs"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
    }
   },
   {
@@ -10822,6 +11781,1433 @@
     "status": 1,
     "emit": "obj"
    }
+  },
+  {
+   "path": "tests/spec/projected-inherent-parameters/word.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/projected-inherent-parameters/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "projected_inherent_parameters",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/projected-inherent-parameters/array.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/projected-inherent-parameters/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "projected_inherent_parameters",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/projected-inherent-parameters/wrong-word.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/projected-inherent-parameters/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "projected_inherent_parameters",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/projected-inherent-parameters/scalar-blocks.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/projected-inherent-parameters/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "projected_inherent_parameters",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/imported-projection-aliases/client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-projection-aliases/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_projection_aliases",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/imported-projection-aliases/mismatched-member.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-projection-aliases/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_projection_aliases",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/imported-projection-aliases/missing-impl.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.projections"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-projection-aliases/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_projection_aliases",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/glob-client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "narrow": "narrow"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/shared-client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "narrow": "narrow"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "source_sha256": "8d266ff72cff89f30970c6b1e99947b79dc3aa482a285a24577e40382e95a20f"
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/nested-client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "narrow": "narrow"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/relay-client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    },
+    {
+     "name": "relay",
+     "path": "tests/spec/anonymous-reexports/relay.rs",
+     "crate_name": "relay",
+     "disambiguator": "anonymous_reexports_relay",
+     "externs": {
+      "narrow": "narrow"
+     }
+    }
+   ],
+   "externs": {
+    "relay": "relay"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/crate-limited.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "narrow": "narrow"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/private-limited.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "narrow": "narrow"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/anonymous-reexports/module-path.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa29.public-names"
+   ],
+   "crates": [
+    {
+     "name": "narrow",
+     "path": "tests/spec/anonymous-reexports/provider.rs",
+     "crate_name": "narrow",
+     "disambiguator": "anonymous_reexports",
+     "externs": {}
+    }
+   ],
+   "externs": {
+    "narrow": "narrow"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/fundamental-absence/foreign-self.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.coherence"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/fundamental-absence/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "fundamental_absence",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/fundamental-absence/foreign-reference.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.coherence"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/fundamental-absence/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "fundamental_absence",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/fundamental-absence/plain-foreign-self.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.coherence"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/fundamental-absence/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "fundamental_absence",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/fundamental-absence/implemented-self.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa20.coherence"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/fundamental-absence/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "fundamental_absence",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/imported-field-outlives/imported-field.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa19.trait-bounds"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-field-outlives/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_field_outlives",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/imported-field-outlives/local-field.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa19.trait-bounds"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-field-outlives/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_field_outlives",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/imported-field-outlives/unbounded-field.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa19.trait-bounds"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-field-outlives/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_field_outlives",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/imported-field-outlives/unflagged-use.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa19.trait-bounds"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-field-outlives/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "imported_field_outlives",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/template-storage/client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/template-storage/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "templates",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/dyn-inherent/associated.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa23.members",
+    "pa23.dispatch"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/dyn-inherent/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "dyn_inherent",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/dyn-inherent/receiver.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa23.members",
+    "pa23.dispatch"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/dyn-inherent/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "dyn_inherent",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/dyn-inherent/dispatch.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa23.members",
+    "pa23.dispatch"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/dyn-inherent/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "dyn_inherent",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/dyn-inherent/missing.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa23.members",
+    "pa23.dispatch"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/dyn-inherent/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "dyn_inherent",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/dyn-inherent/wrong.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa23.members",
+    "pa23.dispatch"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/dyn-inherent/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "dyn_inherent",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/dyn-inherent/foreign.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa23.members",
+    "pa23.dispatch"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/dyn-inherent/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "dyn_inherent",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/opaque-call-arguments/client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport",
+    "pa24.closures"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/opaque-call-arguments/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "opaque_inputs",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/promoted-array/client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/promoted-array/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "promoted_array",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/eager-arguments/accepted.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "origin",
+     "path": "tests/spec/eager-arguments/provider.rs",
+     "crate_name": "host",
+     "disambiguator": "eager",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "package": "origin"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   }
+  },
+  {
+   "path": "tests/spec/eager-arguments/reject.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "origin",
+     "path": "tests/spec/eager-arguments/provider.rs",
+     "crate_name": "host",
+     "disambiguator": "eager",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "package": "origin"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   }
+  },
+  {
+   "path": "tests/spec/qualified-pattern/client.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "origin",
+     "path": "tests/spec/qualified-pattern/provider.rs",
+     "crate_name": "paint",
+     "disambiguator": "paint_pattern",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "palette": "origin"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "source_sha256": "57eb4030ac9f3eb73028e2226846b554033e91512a90fe85dd50879eb1781aa4"
+  },
+  {
+   "path": "tests/spec/qualified-pattern/generic.rs",
+   "exit_status": 0,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "origin",
+     "path": "tests/spec/qualified-pattern/provider.rs",
+     "crate_name": "paint",
+     "disambiguator": "paint_pattern",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "palette": "origin"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass"
+   },
+   "source_sha256": "6d552170e2df7a4082e90ada5fc89b8b64eb663c6e203c69bb1ec6fce471390d"
+  },
+  {
+   "path": "tests/spec/qualified-pattern/wrong.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "origin",
+     "path": "tests/spec/qualified-pattern/provider.rs",
+     "crate_name": "paint",
+     "disambiguator": "paint_pattern",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "palette": "origin"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   },
+   "source_sha256": "f8450e24f6d68494e5c7ac24a1aeae813ff396f236490adeba7354aa3b8295b4"
+  },
+  {
+   "path": "tests/spec/qualified-pattern/argument.rs",
+   "exit_status": 1,
+   "input": "file",
+   "work_units": [
+    "generic-transport"
+   ],
+   "features": [
+    "pa29.generic-transport"
+   ],
+   "crates": [
+    {
+     "name": "origin",
+     "path": "tests/spec/qualified-pattern/provider.rs",
+     "crate_name": "paint",
+     "disambiguator": "paint_pattern",
+     "externs": {},
+     "source_profile": "bootstrap-bodies-v15",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "palette": "origin"
+   },
+   "rustc": {
+    "kind": "program",
+    "status": 1,
+    "emit": "obj"
+   },
+   "source_sha256": "b9e91b43f3bdec2e2ee7081212f2b12ba3095965a9101ad1ae72df808e0c3e62"
+  },
+  {
+   "path": "tests/spec/imported-requirements/satisfied.rs",
+   "exit_status": 0,
+   "features": [
+    "pa29.generic-transport",
+    "pa19.traits"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "library": {
+    "crate_name": "client",
+    "disambiguator": "imported_requirement_0"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-requirements/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "pa29_requirements",
+     "externs": {},
+     "source_core": true,
+     "source_profile": "module-body-operations-v14",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "source_client": "base",
+   "rustc": {
+    "kind": "library",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass",
+    "driver": "tests/spec/generic-transport-drivers/driver42.c"
+   },
+   "work_units": [
+    "generic-transport"
+   ],
+   "input": "file"
+  },
+  {
+   "path": "tests/spec/imported-requirements/missing.rs",
+   "exit_status": 1,
+   "features": [
+    "pa29.generic-transport",
+    "pa19.traits"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "library": {
+    "crate_name": "client",
+    "disambiguator": "imported_requirement_1"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-requirements/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "pa29_requirements",
+     "externs": {},
+     "source_core": true,
+     "source_profile": "module-body-operations-v14",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "source_client": "base",
+   "rustc": {
+    "kind": "library",
+    "status": 1,
+    "emit": "obj"
+   },
+   "work_units": [
+    "generic-transport"
+   ],
+   "input": "file"
+  },
+  {
+   "path": "tests/spec/imported-requirements/promotion.rs",
+   "exit_status": 0,
+   "features": [
+    "pa29.generic-transport",
+    "pa25.const-machine"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "library": {
+    "crate_name": "client",
+    "disambiguator": "imported_requirement_2"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-requirements/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "pa29_requirements",
+     "externs": {},
+     "source_core": true,
+     "source_profile": "module-body-operations-v14",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "source_client": "base",
+   "rustc": {
+    "kind": "library",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass",
+    "driver": "tests/spec/generic-transport-drivers/driver42.c"
+   },
+   "work_units": [
+    "generic-transport"
+   ],
+   "input": "file"
+  },
+  {
+   "path": "tests/spec/imported-requirements/union-byte.rs",
+   "exit_status": 0,
+   "features": [
+    "pa29.generic-transport",
+    "pa27.unions"
+   ],
+   "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+   },
+   "library": {
+    "crate_name": "client",
+    "disambiguator": "imported_requirement_3"
+   },
+   "crates": [
+    {
+     "name": "base",
+     "path": "tests/spec/imported-requirements/provider.rs",
+     "crate_name": "base",
+     "disambiguator": "pa29_requirements",
+     "externs": {},
+     "source_core": true,
+     "source_profile": "module-body-operations-v14",
+     "cap_lints": "allow"
+    }
+   ],
+   "externs": {
+    "base": "base"
+   },
+   "source_client": "base",
+   "rustc": {
+    "kind": "library",
+    "status": 0,
+    "emit": "obj"
+   },
+   "native": {
+    "kind": "execute",
+    "outcome": "pass",
+    "driver": "tests/spec/generic-transport-drivers/driver42.c"
+   },
+   "work_units": [
+    "generic-transport"
+   ],
+   "input": "file"
   }
  ]
 }
