@@ -27,6 +27,16 @@ and the argument classification for direct and indirect calls.
 
 ## Symbols and storage
 
+For [a standalone executable](tests/spec/bindings/program.rs), give
+compiler-private functions, instances and data internal binding. Include
+private mutable statics. Preserve the entry point, declarations and exact
+export names for functions and data. A library can have downstream Rust
+callers. Keep its exported definitions available to them.
+
+The `object_view` manifest option asks for `--emit-lowir --object-view`.
+Show the bindings used by `--emit-object` before native optimization.
+Plain `--emit-lowir` keeps its ordinary course view.
+
 Use typed symbol identities for foreign imports and Rust definitions. Apply
 `link_name`, `unsafe(no_mangle)`, and `unsafe(export_name)` to select exact
 linker names. A name can come from a macro: a forwarded literal or expression,
@@ -41,6 +51,14 @@ Retain a foreign static's type, mutability, and access safety. An imported
 object is a declaration of external storage. Exported storage keeps its
 initializer and the callbacks or other symbols it reaches. Forming an
 address and loading a foreign value keep their distinct checks.
+
+For an [optional C callback](tests/spec/hosted-weak-callback/main.rs),
+an `extern_weak` static contains the symbol's address when present and
+null when absent. Give the declaration weak binding. The relocation cell
+can be private. Load its address value once, check for null and call the
+function through that value. If the optimizer folds the load, use the
+symbol's address directly. A second load through that address would read
+the function's machine code. Check both cases with and without optimization.
 
 ## Aggregate calls
 
@@ -60,6 +78,22 @@ the same number does not itself provide the required address. In
 `bump` returns a one-word record and `update` takes a larger record
 and a pair. Changing the first result must leave the original input
 and the second result intact.
+
+The [compact-aggregate program](tests/spec/hosted-compact-aggregates/main.rs)
+calls Rust functions directly and through pointers. In a whole graph,
+use compatible register representations for small Rust aggregates,
+including a single floating field and a union of scalar bits. Transport
+unaligned bytes and padding safely. The same program calls a C function
+that takes and returns a mixed record. Apply the C classification at
+both ends of that call.
+
+In [the compact read example](tests/spec/hosted-compact-reads/main.rs),
+a three-byte array and a twelve-byte record each return in a wider
+register. When a read supplies only the return value, assemble it
+directly from the source bytes. Keep every load inside the object,
+including the last element of a slice. Avoid copying into a wider
+stack temporary. Capture the value when the return expression runs,
+before a destructor can change the source.
 
 ## Build and run a C interoperation example
 

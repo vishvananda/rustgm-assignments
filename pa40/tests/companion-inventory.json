@@ -3,6 +3,12 @@
   "stage": "pa40",
   "suites": [
     {
+      "id": "hosted-copy-cleanup",
+      "files": {
+        "tests/spec/hosted-copy-cleanup/main.rs": "926c5a768eb21a128a13e427e86ce0c5bd2189c5b6b922c8520d4ad6c54e8bdd"
+      }
+    },
+    {
       "id": "hosted-enum-drop-unwind",
       "files": {
         "tests/spec/hosted-enum-drop-unwind/main.rs": "2447aaf8afb27c125b920a1d7f6f3fbb5b0bc115842168d3d6db293456737d50"
@@ -12,6 +18,12 @@
       "id": "hosted-partial-record",
       "files": {
         "tests/spec/hosted-partial-record/main.rs": "76a333c919a96e7ae29392ff0cf25cf0c9aece331e5dea11044b63a72461dda4"
+      }
+    },
+    {
+      "id": "hosted-replacement-unwind",
+      "files": {
+        "tests/spec/hosted-replacement-unwind/main.rs": "97f9a6035820b5261c00383752f755c6876e9f10b1d8d054365a3c5c03296fe4"
       }
     },
     {

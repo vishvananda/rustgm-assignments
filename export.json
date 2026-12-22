@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_commit": "38ed1729b5614a56919f58eb5edfa945ad67b2bf",
-  "backend_lock_sha256": "7c147ad5487f16c9faba1d009df861eb095b6ad6bc5f4bd8d6dc292005f62b93",
+  "source_commit": "634f79ebc2212b6a7b64461ba68489462eb04a3b",
+  "backend_lock_sha256": "34f018d18a25eee0f313e19ae0ecc58dbcf955dfd97968fffdb63729655b4d87",
   "cases": {
     "pa1": 51,
     "pa2": 142,
@@ -14,31 +14,31 @@
     "pa9": 205,
     "pa10": 96,
     "pa11": 194,
-    "pa12": 146,
+    "pa12": 147,
     "pa13": 830,
     "pa14": 126,
     "pa15": 269,
     "pa16": 460,
     "pa17": 228,
-    "pa18": 577,
-    "pa19": 1354,
+    "pa18": 578,
+    "pa19": 1355,
     "pa20": 2011,
     "pa21": 1100,
     "pa22": 435,
     "pa23": 555,
     "pa24": 1657,
-    "pa25": 530,
+    "pa25": 534,
     "pa26": 996,
     "pa27": 441,
     "pa28": 633,
     "pa29": 342,
-    "pa30": 183,
+    "pa30": 184,
     "pa31": 78,
     "pa32": 22,
     "pa33": 27,
     "pa34": 76,
     "pa35": 12,
-    "pa36": 14,
+    "pa36": 15,
     "pa37": 4,
     "pa38": 53,
     "pa39": 27,
@@ -273,9 +273,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 146,
+            "count": 147,
             "unit": "cases",
-            "declared": 146
+            "declared": 147
           }
         },
         "progress": [
@@ -387,9 +387,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 577,
+            "count": 578,
             "unit": "cases",
-            "declared": 577
+            "declared": 578
           }
         },
         "progress": [
@@ -406,9 +406,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1354,
+            "count": 1355,
             "unit": "cases",
-            "declared": 1354
+            "declared": 1355
           }
         },
         "progress": [
@@ -520,9 +520,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 530,
+            "count": 534,
             "unit": "cases",
-            "declared": 530
+            "declared": 534
           }
         },
         "progress": [
@@ -615,9 +615,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 183,
+            "count": 184,
             "unit": "cases",
-            "declared": 183
+            "declared": 184
           }
         },
         "progress": [
@@ -736,9 +736,9 @@
         "gates": {
           "consumers": {
             "target": "test",
-            "count": 14,
+            "count": 15,
             "unit": "cases",
-            "declared": 14
+            "declared": 15
           }
         },
         "progress": [
@@ -1032,7 +1032,7 @@
           },
           "hosted": {
             "target": "test-hosted",
-            "count": 68,
+            "count": 69,
             "unit": "fixtures",
             "case_ids": [
               "pa42-hosted-avx-floating-tests",
@@ -1096,6 +1096,7 @@
               "pa42-hosted-two-table-permute",
               "pa42-hosted-unavailable-rtm",
               "pa42-hosted-vaes",
+              "pa42-hosted-vector-operations",
               "pa42-hosted-vnni",
               "pa42-hosted-vpclmul",
               "pa42-hosted-wide-division-overlap",
