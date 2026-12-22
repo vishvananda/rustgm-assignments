@@ -45,12 +45,30 @@ dependency's source again at every step would check *n(n + 1)/2* crates.
    objects under `lib/rustlib/x86_64-unknown-linux-gnu/lib`. A later
    invocation must work with the installed artifacts alone, even when the
    library sources are absent.
+   Build the procedural-macro bridge's server once against the unwind
+   libraries. Install its checked metadata and optimized object alongside
+   them. Only macro hosts need this extension. Link each generated harness
+   with that server and the macro crate Cargo selected. Compile the macro
+   crate and its dependencies with their own profile settings. The
+   [mixed workspace](tests/workspaces/mixed/Cargo.toml) uses different
+   debug assertions for the macro and its caller. Both must work after the
+   server sources have been removed.
 2. **Publish each library.** Reuse the indexed declaration and checked
    generic-body metadata from [PA29](../pa29/README.md) and PA32.
    Preserve visibility, defining editions, crate identities, macro
    re-exports, allocator requirements and native links. Include enough
    information to locate transitive dependencies. A list of build inputs
    alone cannot satisfy a consumer. The on-disk encoding is yours.
+   For a concrete Rust function marked `#[inline]` or a small accessor
+   without an inline hint, make the checked body available to the
+   client's optimizer for direct calls. Also publish a native entry for
+   function pointers and vtables. The optimizer can decide which calls
+   to inline.
+   Estimate the work a client would repeat. A short call that passes
+   a closure or function to a generic helper can bring that helper and
+   its callees into every client. For a concrete wrapper without an
+   inline hint, reuse the provider's native entry in this case. Keep
+   explicit inline hints and bodies needed for constant evaluation.
 3. **Load on demand.** For `--extern`, admit each compiled crate once per
    invocation. Check its identity and dependency mapping. Read a generic
    template when the client needs it. Generate the client's own instances
@@ -61,6 +79,43 @@ dependency's source again at every step would check *n(n + 1)/2* crates.
    to enable a feature. Cargo can then supply the same library under the
    same alias twice. Accept repeated bindings to the same provider, keep
    distinct aliases, and reject a use of an alias naming two providers.
+   Keep the full crate identity on symbols used across objects. You
+   can shorten a generated name if it stays local to a single object.
+   Still distinguish the units within one object. Preserve explicit
+   export names, weak definitions and declarations. The
+   [two providers](tests/direct/compiled/twin.rs) share a crate name
+   but have different metadata and private data. Their
+   [client](tests/direct/compiled/use_twin.rs) must see both versions.
+   In the [reader library](tests/direct/compiled/reader.rs), an optional
+   input source needs a foreign symbol. The [client](tests/direct/compiled/use_reader.rs)
+   always passes `false`. At optimization level 3, propagate that argument
+   through the imported `read` body so the optional call disappears.
+   The same client reads each byte through `peek`, through a function
+   pointer returned by the library and through `dyn Input`. All three
+   routes must also report the end of the slice. The [second client](tests/direct/compiled/read_external.rs)
+   supplies the foreign symbol and calls `read` through a function pointer.
+   Preserve both branches in that callable entry. At level 0 you can call
+   the provider's native entry directly when the function needs no caller
+   substitution. Keep the body available for constant evaluation and
+   optimized clients. In particular, `next_index(255)` wraps to zero at
+   runtime because the library was built with overflow checks off. This
+   holds even when the client checks its own arithmetic.
+   The [accessor library](tests/direct/compiled/accessor.rs) exports
+   `Table::entry` and `free_entry` without inline hints. Its `Entry` type
+   derives `Clone` and `Copy`. A [second library](tests/direct/compiled/reexport_accessor.rs)
+   stores function pointers in a constant and a static. After removing
+   both libraries' sources, [the optimized client](tests/direct/compiled/use_accessor.rs)
+   must get the same values through the pointers and direct calls. Use
+   the small body of `Table::contains_index` to see that index 3 is valid.
+   The client must link without `missing_entry` or the unused foreign
+   fallback in the inlined `Table::lookup`. A [client
+   that defines the fallback](tests/direct/compiled/accessor_external.rs)
+   must still be able to call it through a pointer at levels 0 and 3.
+   In the same example, `read_first` passes a capturing closure and
+   `record` passes a function pointer. Both should work from the compiled
+   library alone. The explicit `#[inline]` on `record_choice` lets the
+   first client eliminate the unused foreign call. The second client
+   calls both branches through a function pointer.
    Preserve the cleanup of a [temporary box](tests/direct/compiled/boxed_receiver.rs)
    in a generic closure. Its type may first appear behind a pointer
    in a field. When a client instantiates the closure, copying the
@@ -90,6 +145,9 @@ dependency's source again at every step would check *n(n + 1)/2* crates.
    `-Wl,--gc-sections`. An archive member can contain a function you
    need alongside one with unresolved references you never use.
    Keep the entry point, required initializers and native exports live.
+   Honor an explicit linker and pass through its arguments in order.
+   You may use the host's LLD for the default link when available. A
+   system with the usual C compiler and GNU linker must still work.
 4. **Let Cargo decide when to rebuild.** Report the inputs of this unit in
    its dep-info. A change to a library must reach its dependents. A change
    confined to the program must leave its dependencies reusable.
@@ -222,7 +280,15 @@ the original standard library. Each entry names a test in the assignment
 that introduces the feature. These examples are separate from the graded
 Cargo workspaces. The runner prepares the hosted sysroot once and uses
 your PA46 command line for every case. It compares each program with
-pinned Rust, including the expected failures.
+pinned Rust, including the expected failures. For a manifest with
+`also_test_installed_o3`, repeat the comparison with both compilers
+at `-Copt-level=3`. Keep the panic and overflow settings unchanged.
+The [PA30 aggregate example](../pa30/tests/hosted-aggregate-slots.json)
+checks the storage of the C return value in both builds. The
+[PA27 slice example](../pa27/tests/hosted-empty-slice-storage.json)
+checks alignment and the addresses of empty views into a static.
+The [PA26 pinned box](../pa26/tests/hosted-pinned-box.json) checks
+both a virtual call and indexing a slice inside the same two wrappers.
 
 To work on one case, build your compiler and run the following command
 with its path and the manifest you want to check.

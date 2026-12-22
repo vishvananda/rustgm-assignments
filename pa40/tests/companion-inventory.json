@@ -3,9 +3,21 @@
   "stage": "pa40",
   "suites": [
     {
+      "id": "hosted-enum-drop-unwind",
+      "files": {
+        "tests/spec/hosted-enum-drop-unwind/main.rs": "2447aaf8afb27c125b920a1d7f6f3fbb5b0bc115842168d3d6db293456737d50"
+      }
+    },
+    {
       "id": "hosted-partial-record",
       "files": {
         "tests/spec/hosted-partial-record/main.rs": "76a333c919a96e7ae29392ff0cf25cf0c9aece331e5dea11044b63a72461dda4"
+      }
+    },
+    {
+      "id": "hosted-resume",
+      "files": {
+        "tests/spec/hosted-resume/main.rs": "fdce9dbb948c2f44aca301eb592d02236d8825e381e6e47c82543d6e4219993d"
       }
     },
     {

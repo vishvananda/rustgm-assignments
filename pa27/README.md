@@ -40,11 +40,42 @@ A plain raw address creates no reference loan or reference alignment promise.
 The direct `&raw const *p` and `&raw mut *p` forms can preserve the pointer
 without reading its referent.
 
+When a [loop borrows through a raw pointer](tests/spec/native/fresh-raw-borrow.rs),
+each evaluation produces a new reference. Follow any reborrows through
+locals and pattern bindings. A reference saved from an earlier iteration
+can remain live while the next iteration borrows another element. It is
+the unsafe code's responsibility to choose disjoint elements. If the loop
+instead reuses [one safe reference](tests/spec/native/repeated-safe-borrow.rs),
+ordinary loan conflicts apply across iterations and within each iteration.
+
 A slice or `str` built from a data pointer and a length has that length, even
 when the pointer starts a longer allocation. Indexing, patterns and later
 reborrows use it, as in the
-[raw-parts constants](tests/spec/hosted-raw-slice-length/main.rs). A
-published constant reference must lie inside its allocation.
+[raw-parts constants](tests/spec/hosted-raw-slice-length/main.rs).
+For a pointer into an allocation, all bytes of a published reference
+must lie inside that allocation. A zero-length view can start one past
+the last element.
+
+In [a table with empty slices](tests/spec/hosted-empty-slice-storage/main.rs),
+an empty slice still has a nonnull data pointer aligned for its element
+type. For an anonymous zero-length array, the element alignment itself
+can serve as the address. This avoids a separate object and relocation
+for each empty field in a large constant table. Decide this from the
+backing array. A view of a static field or the end of an existing array
+must keep its original address. A slice of five zero-sized elements
+still has length five.
+
+When an integer supplies the address, preserve its exact bits through
+[shared and mutable reborrows](tests/spec/hosted-numeric-empty-reborrow/main.rs).
+Check the byte extent separately from the element count, as in
+[these constant slices](tests/spec/hosted-numeric-slices/main.rs).
+Without an allocation, the extent must be zero. The address must still
+be nonnull and aligned. An empty slice of an uninhabited type is valid
+because it contains no elements. Even one such element would be invalid.
+When a reference to an array becomes a slice, carry the array length
+into the metadata word even if each element occupies zero bytes.
+Reading the length needs only the metadata word. Keeping that word
+and the address gives no permission to read or write backing bytes.
 
 Access to mutable statics requires unsafe permission. Under edition 2024's
 default lint settings, forming an explicit or implicit reference to one is
@@ -70,6 +101,17 @@ A [returned record](tests/spec/hosted-result-places/main.rs) can initialize
 a new field directly when its storage has the required alignment. A packed
 field can have weaker alignment. An assignment to an existing value must
 allow the call to read the old value before replacing it.
+
+A scalar can stay in a temporary when each read follows a write in
+the same block or uses the same incoming parameter on every path.
+Account for every use of its storage first. In
+[the byte replacement loop](tests/spec/hosted-scalar-slots/main.rs),
+a helper writes just one byte of a word through a pointer. Preserve
+the other bytes and use the updated word on the next iteration.
+A loop can run zero times, and either branch can produce the next
+value for the loop. In `copies`, take each snapshot at the point
+of the copy. A later write through the pointer changes the live record
+and leaves both earlier snapshots intact.
 
 ## Unions
 

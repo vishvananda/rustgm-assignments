@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_commit": "101432ce032bf3bbdad87131e55734be575d3417",
-  "backend_lock_sha256": "cb3a9ded5436c3c14d40fc88cb09c74d1bb397bbe76afbbdb7344086ce7dc45c",
+  "source_commit": "38ed1729b5614a56919f58eb5edfa945ad67b2bf",
+  "backend_lock_sha256": "7c147ad5487f16c9faba1d009df861eb095b6ad6bc5f4bd8d6dc292005f62b93",
   "cases": {
     "pa1": 51,
     "pa2": 142,
@@ -10,7 +10,7 @@
     "pa5": 246,
     "pa6": 272,
     "pa7": 187,
-    "pa8": 188,
+    "pa8": 191,
     "pa9": 205,
     "pa10": 96,
     "pa11": 194,
@@ -19,19 +19,19 @@
     "pa14": 126,
     "pa15": 269,
     "pa16": 460,
-    "pa17": 227,
-    "pa18": 576,
+    "pa17": 228,
+    "pa18": 577,
     "pa19": 1354,
     "pa20": 2011,
     "pa21": 1100,
     "pa22": 435,
-    "pa23": 551,
-    "pa24": 1653,
-    "pa25": 527,
+    "pa23": 555,
+    "pa24": 1657,
+    "pa25": 530,
     "pa26": 996,
-    "pa27": 438,
+    "pa27": 441,
     "pa28": 633,
-    "pa29": 340,
+    "pa29": 342,
     "pa30": 183,
     "pa31": 78,
     "pa32": 22,
@@ -48,7 +48,7 @@
     "pa43": 22,
     "pa44": 12,
     "pa45": 10,
-    "pa46": 129
+    "pa46": 132
   },
   "verification": {
     "schema": 1,
@@ -197,9 +197,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 188,
+            "count": 191,
             "unit": "cases",
-            "declared": 188
+            "declared": 191
           }
         },
         "progress": [
@@ -368,9 +368,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 227,
+            "count": 228,
             "unit": "cases",
-            "declared": 227
+            "declared": 228
           }
         },
         "progress": [
@@ -387,9 +387,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 576,
+            "count": 577,
             "unit": "cases",
-            "declared": 576
+            "declared": 577
           }
         },
         "progress": [
@@ -482,9 +482,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 551,
+            "count": 555,
             "unit": "cases",
-            "declared": 551
+            "declared": 555
           }
         },
         "progress": [
@@ -501,9 +501,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1653,
+            "count": 1657,
             "unit": "cases",
-            "declared": 1653
+            "declared": 1657
           }
         },
         "progress": [
@@ -520,9 +520,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 527,
+            "count": 530,
             "unit": "cases",
-            "declared": 527
+            "declared": 530
           }
         },
         "progress": [
@@ -558,9 +558,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 438,
+            "count": 441,
             "unit": "cases",
-            "declared": 438
+            "declared": 441
           }
         },
         "progress": [
@@ -596,9 +596,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 340,
+            "count": 342,
             "unit": "cases",
-            "declared": 340
+            "declared": 342
           }
         },
         "progress": [
@@ -1370,9 +1370,9 @@
         "gates": {
           "cargo": {
             "target": "test",
-            "count": 129,
+            "count": 132,
             "unit": "cases",
-            "declared": 129,
+            "declared": 132,
             "case_ids": [
               "diagnostics/capped-lint-warning-human",
               "diagnostics/capped-lint-warning-json",
@@ -1396,9 +1396,12 @@
               "direct/compiled-boxed-receiver",
               "direct/compiled-boxed-tree",
               "direct/compiled-diamond",
+              "direct/compiled-inline-reader",
+              "direct/compiled-local-symbols",
               "direct/compiled-palette",
               "direct/compiled-palette-cell",
               "direct/compiled-sections",
+              "direct/compiled-small-accessor",
               "direct/compiled-stale-dependent",
               "direct/compiled-std",
               "direct/compiled-token-escape",

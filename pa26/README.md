@@ -177,6 +177,16 @@ wrapper](tests/spec/hosted-length-wrapper/main.rs) can require a second
 `Copy` proof for its field. A `Clone` implementation alone cannot justify
 copying through an index, through a shared borrow, or from a static.
 
+Mark a derived `Clone::clone` method `#[inline]`. When an item derives
+both `Clone` and `Copy` and has no type parameters, its generated clone
+can return `*self`. If the library supplies the `trivial_clone` trait,
+emit `unsafe impl TrivialClone` for that case, or `const unsafe impl` for
+a const derive. This lets the library copy a slice in bulk. Lifetime and
+const parameters are fine. A generic wrapper can still need to call a
+field's own `clone` even when the field implements `Copy`. The
+[slice example](tests/spec/hosted-trivial-clone-derive/main.rs)
+counts those calls both directly and inside a wrapper.
+
 `option_env!` gets its result
 from the compilation's source provider and constructs the canonical
 `Option<&'static str>`. A missing value selects `None`. Disabled or unused
@@ -464,6 +474,14 @@ to `Box<dyn Any + Send + Sync>`, prove both markers for the concrete
 type. Repeated fields of one type share the same obligations, even
 when a coercion triggers the search. A raw pointer in a nested field
 still prevents the conversion.
+
+A [pinned box](tests/spec/hosted-pinned-box/main.rs) can widen from
+`Pin<Box<T>>` to `Pin<Box<dyn Width + Send + Sync>>`. Infer the concrete
+`T` from the input to `Box::pin`. Check the coercion through both
+wrappers even though the inner box already has a known size. The
+same rule permits an array to become a slice inside a pinned box.
+Each wrapper must support the conversion and the concrete type must
+meet every requested marker bound.
 
 A [worker borrowing a map](tests/spec/hosted-scoped-map/main.rs)
 can share `&Mutex<BTreeMap<u8, u64>>` across threads. A previous
