@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "2eaaafb1a9819d1d58c7b10d473aff527750aa60",
+  "source_commit": "b266cca45bb08233ce40c1e02e734ee3a76d688a",
   "backend_lock_sha256": "f93b88929cbc62a7705918924d447e8fc49a7abbeed69e7dd538c932d34e42c7",
   "cases": {
     "pa1": 51,
@@ -37,18 +37,18 @@
     "pa32": 22,
     "pa33": 27,
     "pa34": 76,
-    "pa35": 12,
-    "pa36": 15,
-    "pa37": 4,
-    "pa38": 53,
+    "pa35": 15,
+    "pa36": 7,
+    "pa37": 12,
+    "pa38": 46,
     "pa39": 27,
     "pa40": 9,
     "pa41": 448,
     "pa42": 78,
     "pa43": 22,
     "pa44": 12,
-    "pa45": 10,
-    "pa46": 142
+    "pa45": 142,
+    "pa46": 10
   },
   "verification": {
     "schema": 1,
@@ -717,25 +717,6 @@
         "gates": {
           "consumers": {
             "target": "test",
-            "count": 12,
-            "unit": "cases",
-            "declared": 12
-          }
-        },
-        "progress": [
-          "consumers"
-        ]
-      },
-      "pa36": {
-        "ordinary": [
-          "consumers"
-        ],
-        "full": [
-          "consumers"
-        ],
-        "gates": {
-          "consumers": {
-            "target": "test",
             "count": 15,
             "unit": "cases",
             "declared": 15
@@ -745,60 +726,52 @@
           "consumers"
         ]
       },
-      "pa37": {
-        "ordinary": [],
+      "pa36": {
+        "ordinary": [
+          "host-tools"
+        ],
         "full": [
-          "self-hosting"
+          "host-tools"
         ],
         "gates": {
-          "self-hosting": {
+          "host-tools": {
             "target": "test",
-            "count": 4,
+            "count": 8,
             "unit": "cases",
-            "declared": 4,
-            "optimization": 3,
-            "artifacts": [
-              "object",
-              "lowir"
-            ],
-            "ladder": "pa1-pa24",
-            "checks": [
-              "stage1",
-              "ladder",
-              "stage2",
-              "compare",
-              "negative-controls"
-            ],
-            "ladder_checks": [
-              "text:pa1",
-              "text:pa2",
-              "text:pa3",
-              "text:pa4",
-              "text:pa5",
-              "text:pa6",
-              "text:pa7",
-              "text:pa8",
-              "text:pa9",
-              "text:pa10",
-              "text:pa11",
-              "text:pa12",
-              "text:pa13",
-              "text:pa14",
-              "text:pa15",
-              "text:pa16",
-              "text:pa17",
-              "text:pa18",
-              "text:pa19",
-              "text:pa20",
-              "text:pa21",
-              "text:pa22",
-              "text:pa23",
-              "text:pa24"
+            "declared": 7,
+            "case_ids": [
+              "programs/generated",
+              "scripts/directives",
+              "scripts/exits",
+              "scripts/pa34-driver",
+              "scripts/pa34-driver-replay",
+              "scripts/panics",
+              "scripts/proc-macro2",
+              "scripts/quote"
             ]
           }
         },
         "progress": [
-          "stage1"
+          "host-tools"
+        ]
+      },
+      "pa37": {
+        "ordinary": [
+          "consumers"
+        ],
+        "full": [
+          "consumers"
+        ],
+        "gates": {
+          "consumers": {
+            "target": "test",
+            "count": 12,
+            "unit": "cases",
+            "declared": 12
+          }
+        },
+        "progress": [
+          "consumers"
         ]
       },
       "pa38": {
@@ -811,9 +784,9 @@
         "gates": {
           "host-tools": {
             "target": "test",
-            "count": 56,
+            "count": 48,
             "unit": "cases",
-            "declared": 53,
+            "declared": 46,
             "case_ids": [
               "expansions/abort",
               "expansions/captures",
@@ -859,18 +832,10 @@
               "macros/isolation",
               "programs/counter",
               "programs/course",
-              "programs/generated",
               "programs/hygiene",
               "programs/introspection",
               "programs/reexported-host",
-              "scaling/echo",
-              "scripts/directives",
-              "scripts/exits",
-              "scripts/pa34-driver",
-              "scripts/pa34-driver-replay",
-              "scripts/panics",
-              "scripts/proc-macro2",
-              "scripts/quote"
+              "scaling/echo"
             ]
           }
         },
@@ -1258,111 +1223,6 @@
       },
       "pa45": {
         "ordinary": [
-          "text",
-          "hosted"
-        ],
-        "full": [
-          "text",
-          "hosted",
-          "self-hosting"
-        ],
-        "gates": {
-          "text": {
-            "target": "test-text",
-            "count": 10,
-            "unit": "cases",
-            "declared": 10
-          },
-          "hosted": {
-            "target": "test-hosted",
-            "count": 2,
-            "unit": "fixtures",
-            "case_ids": [
-              "pa45-hosted-cross-feature-acceptance",
-              "pa45-hosted-unwind-async-acceptance"
-            ]
-          },
-          "self-hosting": {
-            "target": "test-self-hosting",
-            "count": 1,
-            "unit": "gate",
-            "optimization": 3,
-            "artifacts": [
-              "object",
-              "lowir"
-            ],
-            "ladder": "complete",
-            "checks": [
-              "stage1",
-              "ladder",
-              "stage2",
-              "compare",
-              "negative-controls"
-            ],
-            "ladder_checks": [
-              "cargo:pa46",
-              "consumers:pa32",
-              "consumers:pa33",
-              "consumers:pa35",
-              "consumers:pa36",
-              "driver:pa34",
-              "host-tools:pa38",
-              "host-tools:pa39",
-              "hosted:pa40-unwind",
-              "hosted:pa41-editions",
-              "hosted:pa42-fixtures",
-              "hosted:pa42-target-intrinsics",
-              "hosted:pa43-async",
-              "hosted:pa44-fixtures",
-              "hosted:pa44-source-transport",
-              "hosted:pa45-fixtures",
-              "text:pa1",
-              "text:pa10",
-              "text:pa11",
-              "text:pa12",
-              "text:pa13",
-              "text:pa14",
-              "text:pa15",
-              "text:pa16",
-              "text:pa17",
-              "text:pa18",
-              "text:pa19",
-              "text:pa2",
-              "text:pa20",
-              "text:pa21",
-              "text:pa22",
-              "text:pa23",
-              "text:pa24",
-              "text:pa25",
-              "text:pa26",
-              "text:pa27",
-              "text:pa28",
-              "text:pa29",
-              "text:pa3",
-              "text:pa30",
-              "text:pa31",
-              "text:pa34",
-              "text:pa4",
-              "text:pa40",
-              "text:pa41",
-              "text:pa42",
-              "text:pa43",
-              "text:pa44",
-              "text:pa45",
-              "text:pa5",
-              "text:pa6",
-              "text:pa7",
-              "text:pa8",
-              "text:pa9"
-            ]
-          }
-        },
-        "progress": [
-          "text"
-        ]
-      },
-      "pa46": {
-        "ordinary": [
           "cargo"
         ],
         "full": [
@@ -1522,6 +1382,112 @@
         },
         "progress": [
           "cargo"
+        ]
+      },
+      "pa46": {
+        "ordinary": [
+          "text",
+          "hosted"
+        ],
+        "full": [
+          "text",
+          "hosted",
+          "self-hosting"
+        ],
+        "gates": {
+          "text": {
+            "target": "test-text",
+            "count": 10,
+            "unit": "cases",
+            "declared": 10
+          },
+          "hosted": {
+            "target": "test-hosted",
+            "count": 2,
+            "unit": "fixtures",
+            "case_ids": [
+              "pa46-hosted-cross-feature-acceptance",
+              "pa46-hosted-unwind-async-acceptance"
+            ]
+          },
+          "self-hosting": {
+            "target": "test-self-hosting",
+            "count": 1,
+            "unit": "gate",
+            "optimization": 3,
+            "artifacts": [
+              "object",
+              "lowir"
+            ],
+            "ladder": "complete",
+            "checks": [
+              "stage1",
+              "ladder",
+              "stage2",
+              "compare",
+              "negative-controls"
+            ],
+            "ladder_checks": [
+              "cargo:pa45",
+              "consumers:pa32",
+              "consumers:pa33",
+              "consumers:pa35",
+              "consumers:pa37",
+              "driver:pa34",
+              "host-tools:pa36",
+              "host-tools:pa38",
+              "host-tools:pa39",
+              "hosted:pa40-unwind",
+              "hosted:pa41-editions",
+              "hosted:pa42-fixtures",
+              "hosted:pa42-target-intrinsics",
+              "hosted:pa43-async",
+              "hosted:pa44-fixtures",
+              "hosted:pa44-source-transport",
+              "hosted:pa46-fixtures",
+              "text:pa1",
+              "text:pa10",
+              "text:pa11",
+              "text:pa12",
+              "text:pa13",
+              "text:pa14",
+              "text:pa15",
+              "text:pa16",
+              "text:pa17",
+              "text:pa18",
+              "text:pa19",
+              "text:pa2",
+              "text:pa20",
+              "text:pa21",
+              "text:pa22",
+              "text:pa23",
+              "text:pa24",
+              "text:pa25",
+              "text:pa26",
+              "text:pa27",
+              "text:pa28",
+              "text:pa29",
+              "text:pa3",
+              "text:pa30",
+              "text:pa31",
+              "text:pa34",
+              "text:pa4",
+              "text:pa40",
+              "text:pa41",
+              "text:pa42",
+              "text:pa43",
+              "text:pa44",
+              "text:pa46",
+              "text:pa5",
+              "text:pa6",
+              "text:pa7",
+              "text:pa8",
+              "text:pa9"
+            ]
+          }
+        },
+        "progress": [
+          "text"
         ]
       }
     }

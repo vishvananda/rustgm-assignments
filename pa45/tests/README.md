@@ -1,10 +1,10 @@
-# PA46 tests
+# PA45 tests
 
-Run `make -C pa46 test` from the repository root. The Makefile builds your
+Run `make -C pa45 test` from the repository root. The Makefile builds your
 compiler and passes its path to `scripts/grade_cargo.py`. The grader
-prepares a sysroot under `obj/pa46/toolchain`. To use an existing compiler,
+prepares a sysroot under `obj/pa45/toolchain`. To use an existing compiler,
 pass `RUSTGM_TEST_APP=/absolute/path/to/rustgm`. To run part of the suite,
-pass `PA46_ARGS='--family workspaces'` or `PA46_ARGS='--case NAME'`.
+pass `PA45_ARGS='--family workspaces'` or `PA45_ARGS='--case NAME'`.
 
 `outcomes.json` declares every case and its expected outcome before any
 oracle exists. For each case, the grader works in this order:
@@ -16,12 +16,12 @@ oracle exists. For each case, the grader works in this order:
 3. Your compiler runs the same case in a fresh folder, and the grader
    compares the two.
 
-The pinned toolchain's results are saved under `obj/oracle-cache/pa46`. Each
+The pinned toolchain's results are saved under `obj/oracle-cache/pa45`. Each
 result's key hashes the pinned tools, the grader and the case's inputs, so
 the pinned toolchain runs again only after one of those changes. Pass
-`PA46_ARGS=--fresh-oracle` to rerun it anyway.
+`PA45_ARGS=--fresh-oracle` to rerun it anyway.
 
-Results go to `obj/tests/pa46/<time>/results.json`, one row per case. A
+Results go to `obj/tests/pa45/<time>/results.json`, one row per case. A
 failing case keeps its folders for diagnosis.
 
 ## Families
@@ -213,7 +213,7 @@ failing case keeps its folders for diagnosis.
   crates.io archives, locked by `Cargo.lock`. Each is attributed with its
   checksum in `third_party/sources.json`. `scripts/setup_rust_src.py`
   verifies and extracts them under `obj/vendor-crates`, and the grader turns
-  them into a Cargo directory source under `obj/pa46/vendor`.
+  them into a Cargo directory source under `obj/pa45/vendor`.
 - **rebuilds**: after a workspace builds, a second build must compile
   nothing. Touching each declared file must rebuild exactly the units it
   declares, and those must be exactly the units rustc's build rebuilt.
@@ -238,18 +238,18 @@ classes:
   instead.
 - **Rejected:** fail with an error that names the option.
 
-The **PA46** column lists what this assignment grades:
+The **PA45** column lists what this assignment grades:
 - **required:** Cargo sends it for a unit or one of its profile keys, or a
   person types it.
 - **later:** a follow-on step implements it. Until then, reject it by name.
-- **stage B:** additional object and library formats. Reject these by name for PA46.
+- **stage B:** additional object and library formats. Reject these by name for PA45.
 
 Never accept an option silently without giving it its class's behaviour.
 rustc's errors for unstable and removed options stay errors.
 
 ### Command line
 
-| Option | Class | PA46 | Notes |
+| Option | Class | PA45 | Notes |
 | --- | --- | --- | --- |
 | input path, `-` | same | required | Build-script probes read standard input |
 | `@path` | same | required | One argument per line |
@@ -285,7 +285,7 @@ rustc's errors for unstable and removed options stay errors.
 
 ### Crate types
 
-| Type | Class | PA46 | Notes |
+| Type | Class | PA45 | Notes |
 | --- | --- | --- | --- |
 | `bin`, `lib`, `rlib`, `proc-macro` | same | required | Both library files carry checked metadata. The `.rlib` also supplies native code |
 | `cdylib` | same | required | A native shared object, alone or together with `rlib` |
@@ -293,7 +293,7 @@ rustc's errors for unstable and removed options stay errors.
 
 ### Emit kinds
 
-| Kind | Class | PA46 | Notes |
+| Kind | Class | PA45 | Notes |
 | --- | --- | --- | --- |
 | `link` | same | required | The outputs of each crate type |
 | `metadata` | same | required | |
@@ -307,7 +307,7 @@ rustc's errors for unstable and removed options stay errors.
 
 ### Print kinds
 
-| Kind | Class | PA46 | Notes |
+| Kind | Class | PA45 | Notes |
 | --- | --- | --- | --- |
 | `cfg` | same | required | Exactly the cfgs your compiler evaluates as true, after `--cfg`, `-C panic`, `-C debug-assertions`, `-C overflow-checks` and target features |
 | `sysroot`, `target-libdir` | same | required | Your RustGM sysroot |
@@ -321,7 +321,7 @@ rustc's errors for unstable and removed options stay errors.
 
 ### Codegen settings
 
-| Setting | Class | PA46 | Notes |
+| Setting | Class | PA45 | Notes |
 | --- | --- | --- | --- |
 | `opt-level` | difference | required | `0`–`3`, `s`, `z` pick the backend's level and the `debug-assertions` default. Apply each Cargo unit's own level when compiling its object |
 | `debug-assertions`, `overflow-checks` | same | required | |
@@ -349,7 +349,7 @@ rustc's errors for unstable and removed options stay errors.
 
 ### Environment
 
-| Variable | Class | PA46 | Notes |
+| Variable | Class | PA45 | Notes |
 | --- | --- | --- | --- |
 | `RUSTC_BOOTSTRAP` | same | required | `1` permits `#![feature]`; a comma-separated list permits it for the `--crate-name`s it names; `-1` keeps the stable channel |
 | Variables Cargo and build scripts set | same | required | `env!` and `option_env!` read them, and dep-info records them |
