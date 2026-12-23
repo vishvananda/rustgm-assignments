@@ -122,6 +122,12 @@ with the parameter. Removing all later uses still leaves that error.
 Likewise, forming a [constructor item](tests/spec/constructors/uncalled-unpaid.rs)
 already requires its substituted bounds, even if the item is never called.
 
+A [destructuring assignment](tests/spec/arguments/array-pattern/)
+constrains a generic right-hand side. Build the expected array type
+from the number and types of its destinations. Do the same inside a
+tuple constructor pattern. Reject a known length mismatch even when
+each destination has the right element type.
+
 ## Template proofs and concrete execution
 
 Resolve a borrowed generic field's instance before checking move and lifetime
@@ -136,6 +142,13 @@ does not authorize duplication. Support inline and where-clause bounds,
 reference well-formedness. An assumption about a composite type is not a proof
 of an arbitrary stronger element bound. Imported or reexported built-ins keep
 their identity; a user trait with the same spelling does not acquire it.
+
+Check the bounds of each type application nested in a field or constant
+annotation, even if no value of that type is constructed. A
+[shared reference](tests/spec/bounds/nested/field-shared.rs) satisfies
+`Packet<T: Copy>`. A [mutable reference](tests/spec/bounds/nested/field-mut-ref.rs)
+fails that requirement. Initializing an [optional packet](tests/spec/bounds/nested/constant.rs)
+with `None` still requires its payload type to be well formed.
 
 Composite builtin assumptions respect proved lifetime identity. For example,
 `(&'x u8, &'x u8, T): Copy` permits copying `(&'x u8, &'y u8, T)` when
@@ -291,6 +304,12 @@ recipe, run it for each initialized field at its drop site.
 The type substitution, layout, promotion, ownership and cleanup
 budgets also apply. Report a resource limit if the work cannot be
 completed within the applicable bound.
+
+Count only data kept across bodies toward retained storage. In
+[the guarded classifier](tests/spec/demand/guard-storage.rs), the checker
+can discard the match decisions when it moves on to `short`. Clearing
+that temporary data must leave the next body's storage count valid.
+The failed guard selects 17, which the destructor checks at scope exit.
 
 [Source sysroot builds](../pa31/README.md#source-runtime) scale retained
 storage and dependency work with the distinct templates and ordinary

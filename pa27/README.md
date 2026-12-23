@@ -61,7 +61,9 @@ the last element.
 When [reborrowing the same slice](tests/spec/hosted-slice-reborrow/main.rs)
 through a raw pointer, keep the address and length together. If the reborrow
 is the only use of the dereference, copy the two words as a single value
-in hosted code. Capture them before any change to the source pointer. A
+in hosted code. Capture them before any change to the source pointer.
+If a later argument redirects that pointer, the earlier argument must
+still refer to the original elements with their original length. A
 subslice has its own starting address and length. In all cases, the bytes
 of the referenced elements stay in place.
 
@@ -159,6 +161,11 @@ retain their separate places. A move from a non-Copy field consumes the
 containing union. Use the canonical `ManuallyDrop` rules for eligible fields,
 and run an explicit union destructor without automatically destroying the
 overlapping fields.
+
+For a projected field, apply the union's declared equalities before
+checking whether the field is allowed. [`Item = u8`](tests/spec/unions/projected-byte.rs)
+allows a byte field. [`Item = Owner`](tests/spec/unions/projected-owner.rs)
+requires a wrapper such as `ManuallyDrop` when `Owner` lacks `Copy`.
 
 A reference read from a field written with another pointer type keeps the
 stored address and metadata and views that storage at its own pointee type,

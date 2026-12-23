@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "b266cca45bb08233ce40c1e02e734ee3a76d688a",
+  "source_commit": "4ded05170a5bf319fd0b878dfb882cb7cedca59a",
   "backend_lock_sha256": "f93b88929cbc62a7705918924d447e8fc49a7abbeed69e7dd538c932d34e42c7",
   "cases": {
     "pa1": 51,
@@ -16,20 +16,20 @@
     "pa11": 194,
     "pa12": 149,
     "pa13": 830,
-    "pa14": 126,
+    "pa14": 128,
     "pa15": 269,
-    "pa16": 465,
+    "pa16": 477,
     "pa17": 228,
-    "pa18": 584,
-    "pa19": 1365,
-    "pa20": 2044,
-    "pa21": 1121,
-    "pa22": 436,
-    "pa23": 572,
-    "pa24": 1695,
+    "pa18": 590,
+    "pa19": 1370,
+    "pa20": 2056,
+    "pa21": 1127,
+    "pa22": 439,
+    "pa23": 581,
+    "pa24": 1715,
     "pa25": 534,
     "pa26": 996,
-    "pa27": 443,
+    "pa27": 445,
     "pa28": 633,
     "pa29": 342,
     "pa30": 186,
@@ -43,11 +43,11 @@
     "pa38": 46,
     "pa39": 27,
     "pa40": 9,
-    "pa41": 448,
+    "pa41": 454,
     "pa42": 78,
     "pa43": 22,
     "pa44": 12,
-    "pa45": 142,
+    "pa45": 150,
     "pa46": 10
   },
   "verification": {
@@ -311,9 +311,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 126,
+            "count": 128,
             "unit": "cases",
-            "declared": 126
+            "declared": 128
           }
         },
         "progress": [
@@ -349,9 +349,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 465,
+            "count": 477,
             "unit": "cases",
-            "declared": 465
+            "declared": 477
           }
         },
         "progress": [
@@ -387,9 +387,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 584,
+            "count": 590,
             "unit": "cases",
-            "declared": 584
+            "declared": 590
           }
         },
         "progress": [
@@ -406,9 +406,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1365,
+            "count": 1370,
             "unit": "cases",
-            "declared": 1365
+            "declared": 1370
           }
         },
         "progress": [
@@ -425,9 +425,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 2044,
+            "count": 2056,
             "unit": "cases",
-            "declared": 2044
+            "declared": 2056
           }
         },
         "progress": [
@@ -444,9 +444,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1121,
+            "count": 1127,
             "unit": "cases",
-            "declared": 1121
+            "declared": 1127
           }
         },
         "progress": [
@@ -463,9 +463,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 436,
+            "count": 439,
             "unit": "cases",
-            "declared": 436
+            "declared": 439
           }
         },
         "progress": [
@@ -482,9 +482,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 572,
+            "count": 581,
             "unit": "cases",
-            "declared": 572
+            "declared": 581
           }
         },
         "progress": [
@@ -501,9 +501,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1695,
+            "count": 1715,
             "unit": "cases",
-            "declared": 1695
+            "declared": 1715
           }
         },
         "progress": [
@@ -558,9 +558,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 443,
+            "count": 445,
             "unit": "cases",
-            "declared": 443
+            "declared": 445
           }
         },
         "progress": [
@@ -958,9 +958,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 448,
+            "count": 454,
             "unit": "cases",
-            "declared": 448
+            "declared": 454
           },
           "native": {
             "target": "test-native",
@@ -1231,18 +1231,26 @@
         "gates": {
           "cargo": {
             "target": "test",
-            "count": 142,
+            "count": 150,
             "unit": "cases",
-            "declared": 142,
+            "declared": 150,
             "case_ids": [
               "diagnostics/capped-lint-warning-human",
               "diagnostics/capped-lint-warning-json",
+              "diagnostics/diagnostic-const-limit",
+              "diagnostics/diagnostic-expansion-closing",
               "diagnostics/diagnostic-expansion-escaped",
               "diagnostics/diagnostic-expansion-forward",
               "diagnostics/diagnostic-expansion-missing",
+              "diagnostics/diagnostic-expansion-numbered",
+              "diagnostics/diagnostic-expansion-precision",
               "diagnostics/diagnostic-expansion-raw",
+              "diagnostics/diagnostic-expansion-raw-index",
               "diagnostics/diagnostic-expansion-reject",
+              "diagnostics/diagnostic-expansion-specifier",
               "diagnostics/diagnostic-expansion-unresolved",
+              "diagnostics/diagnostic-expansion-unused-argument",
+              "diagnostics/diagnostic-expansion-width",
               "diagnostics/feature-stable-human",
               "diagnostics/feature-stable-json",
               "diagnostics/macro-expansion-json",

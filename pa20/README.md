@@ -26,10 +26,26 @@ the promised result under its actual parameter environment. A caller can use tha
 promise only after proving the parent trait application. A requirement on an
 associated result does not imply the same requirement on its inputs.
 
+Normalize each element of a composite result before checking its storage.
+For [`type Result = (T::Out, u16)`](tests/spec/associated-types/equality-formation/tuple-result.rs),
+the impl's `T: Slot<Out = u8>` proves that the first element is sized
+and that the pair is `Copy`. If `Slot` allows unsized outputs,
+[`T: Slot` alone](tests/spec/associated-types/equality-formation/tuple-result-unproved.rs)
+leaves the first element's size unproved.
+
 Check the types written in [associated equalities](tests/spec/associated-types/sibling-borrow.rs)
 at the declaration. In `type View: Values<Item = &'static Self::Word>`,
 the reference requires [`Self::Word: 'static`](tests/spec/associated-types/sibling-borrow-reject.rs)
 even when the trait has no implementations.
+
+The same check applies to a [function's own bounds](tests/spec/associated-types/equality-formation/unbounded.rs).
+For `View<Item = &'static U>`, prove
+[`U: 'static`](tests/spec/associated-types/equality-formation/static.rs) from
+the function's premises. Normalize [sibling projections](tests/spec/associated-types/equality-formation/sibling.rs)
+with known equalities before checking references or nested types such as
+[`Packet<Self::Word>`](tests/spec/associated-types/equality-formation/copy.rs).
+A reference to a [container of projected values](tests/spec/associated-types/equality-formation/projected-borrow.rs)
+can lend a value for the lifetime of that borrow.
 
 In a [default method](tests/spec/projections/member-promise/), a declaration
 `type Entry: Row<Item = T>` lets a bound on `<Self::Entry as Row>::Item`
@@ -341,6 +357,12 @@ the implementation's definition. If the bounds supply two applications
 of the same trait with [different arguments](tests/spec/contracts/member-requirements/lowir/ambiguous-parent.rs),
 the shorthand is ambiguous.
 
+An impl for `&'a u8` is generic in `'a`. The same rule keeps
+[`Self::Item`](tests/spec/contracts/member-requirements/lowir/reference-projected.rs)
+abstract in its [method signature](tests/spec/contracts/member-requirements/lowir/reference-selected.rs)
+and [body](tests/spec/contracts/member-requirements/lowir/reference-body.rs)
+when the method assumes a subtrait of the implemented trait.
+
 Support inherent associated type aliases on concrete closed owners when the
 source enables `inherent_associated_types`. A type and function of the same
 name in one impl conflict. Distinct owners can use the names independently.
@@ -519,10 +541,20 @@ scope while keeping its lifetime slots distinct from the method's. Reject a
 fixed `'static` input or a projection that needs a stronger premise
 (`tests/spec/projections/signature-binders/`).
 
+Check the lifetime relationships of a method's [normalized result](tests/spec/contracts/member-requirements/lowir/normalized-method-result.rs).
+If `impl<Q> Key<Q> for u8` defines `Item = u8`, the result
+`<u8 as Key<&'a &'b u8>>::Item` imposes no `'b: 'a` requirement.
+Selection must still prove the impl's declared bounds.
+
 A method on `&Row` may use `Self::Slice` from another impl for `&Row`.
 Use the selected member when checking the method's parameters and passing
 them to generic functions. The [constructor examples](tests/spec/selection/reference-members/lowir/)
 cover both named and elided receiver lifetimes.
+
+A [field equality](tests/spec/projections/open-field/equality.rs)
+such as `A: Source<Value = B>` can fix the other field's type after
+a use determines `A`. Normalize the associated type for that subject
+before reporting an unconstrained `B`.
 
 ### Coherence and recursive obligations
 

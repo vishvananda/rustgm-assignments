@@ -124,7 +124,8 @@ failing case keeps its folders for diagnosis.
   - `compiled-hidden-wrapper` calls a generic method after the provider's
     source is removed. `compiled-conventions` checks distinct calling
     conventions through metadata and rejects a mismatched pointer.
-    `compiled-const-limit` checks short, allowed and denied evaluations.
+    `compiled-const-limit` checks short and permitted evaluations.
+    `diagnostic-const-limit` checks the denied evaluation and its location.
   - `compiled-visibility` removes a metadata-only provider. A public generic
     function remains callable and a direct call to its private helper fails.
   - a `cdylib` and `rlib` built together, with one client using the shared
@@ -161,7 +162,10 @@ failing case keeps its folders for diagnosis.
   - The primary span names the same file as rustc's. Human cases with
     `position` also compare the line and column. The [expansion cases](diagnostics/expansion/first.rs)
     remove the provider source before invoking imported macros and check
-    missing format operands in plain, escaped and raw strings.
+    missing format operands in plain, escaped and raw strings. They also
+    locate bad counts, format traits, unmatched braces and unused values.
+    [The long evaluation](direct/compiled/long_eval.rs) checks the loop's
+    position even though the array length supplies the lint level.
   - Any error code you give equals rustc's.
   - The output ends with rustc's `aborting due to` summary.
 
