@@ -26,6 +26,16 @@ the promised result under its actual parameter environment. A caller can use tha
 promise only after proving the parent trait application. A requirement on an
 associated result does not imply the same requirement on its inputs.
 
+Check the types written in [associated equalities](tests/spec/associated-types/sibling-borrow.rs)
+at the declaration. In `type View: Values<Item = &'static Self::Word>`,
+the reference requires [`Self::Word: 'static`](tests/spec/associated-types/sibling-borrow-reject.rs)
+even when the trait has no implementations.
+
+In a [default method](tests/spec/projections/member-promise/), a declaration
+`type Entry: Row<Item = T>` lets a bound on `<Self::Entry as Row>::Item`
+supply that same bound on `T`. Use it when looking up methods on `T`.
+It gives no permission to call those methods on another parameter.
+
 A callee type parameter that only an associated equality determines, as `U` in
 `fn record<M, U>(m: &M) where M: Measure<Unit = U>`, is inferred at each call
 from the normal form of `<M as Measure>::Unit`, through the caller's premise or
@@ -89,6 +99,11 @@ second argument. A value of type `&&S::Item` can then coerce to
 `&S::Item` whether the caller infers `S` or writes it explicitly. The
 caller still needs evidence that an unrelated element type matches.
 
+In a call taking `&C` and `C::Item`, allow a [shared borrow inside a wrapper](tests/spec/projections/borrow-arguments/wrapped.rs)
+to shorten covariantly in either argument order. A [mutable reference](tests/spec/projections/borrow-arguments/wrapped-mut-reject.rs)
+to `C` keeps its referent invariant. A result cannot
+[outlive the source of the borrow](tests/spec/projections/borrow-arguments/wrapped-escape-reject.rs).
+
 When a [method](tests/spec/projections/method-equalities/) requires
 `F: Feed<Item = Self::Part>`, an implementation can repeat that equality.
 If it defines `type Part = Self`, both spellings supply the same result
@@ -146,6 +161,20 @@ single implementation of `Change<B>` and it defines `Output = View<B>`.
 If the caller expects `View<u8>` from `change()`, infer `B = u8`.
 The call still needs to satisfy the impl's bounds. When different
 impls are possible, the associated output alone cannot choose one.
+
+For [a call through the trait](tests/spec/projections/method-outputs/semantics/),
+`Source::read(&source)` infers `Self` from its argument. A caller bound
+`S: Source` then supplies `S::Item` even inside a result such as
+`Packet<Self::Item>`. Apply the same rule in semantic listings. A unique
+bound can determine the trait's other inputs. Two applicable bounds
+with different inputs still require a choice from the caller.
+
+For [a function taking only `S::Item`](tests/spec/projections/member-inference/semantics/),
+the item cannot determine `S`, even if only one type implements `Source`.
+If `receive<S: Source>(item: S::Item)` returns `S`, discarding its result
+still leaves `receive(1)` ambiguous. An explicit type argument, a separate
+parameter such as `&S`, or an expected result of type `Sensor` can fix
+`S`. Check the item against the associated type once `S` is known.
 
 Use a [method’s bounds](tests/spec/projections/method-premises/)
 in its body after resolving projections. Suppose `Holder<T>` implements
@@ -286,20 +315,31 @@ annotation. Check field values against the resulting type arguments
 and lifetimes. If the associated type stays abstract, the field names
 alone cannot determine the struct.
 
-Inside a trait implementation, `Self::Member` names the implementation's own
-member, its selected type. A trait method's clause instantiated at the
-implementation names the same member as `<Self as Trait>::Member`. Without a
-Self bound that projection normalizes to the selected type, so the
-implementation method may write either spelling. A Self bound on the trait
-method that implies the implementation's own trait, as generic-array 0.14's
-`inverted_zip` has in `Self: MappedGenericSequence<T, U>`, keeps the projection
-rigid. rustc then compares the clauses as written: the implementation's clause
-meets the promise only where it writes `Self::Member` in the places where the
-trait's clause names the member. The trait method supplies this bound even
-when the implementation omits it or uses the member in a parameter type.
-Writing the selected type in its place rejects (E0276), as does a clause
-the trait method's clauses do not imply
-(`tests/spec/contracts/member-requirements/`).
+Inside a generic trait implementation, `Self::Member` normally resolves to
+the implementation's selected type. A trait method's bound can imply the
+implementation's own trait, directly or through a supertrait, as
+`Self: MappedGenericSequence<T, U>` does in generic-array 0.14's
+`inverted_zip`. Compare the signature and clauses with the member still
+abstract. An [explicit projection](tests/spec/contracts/member-requirements/lowir/projected-parameter.rs)
+can match `Self::Member`. Writing the selected type in its place can make
+the [signature incompatible](tests/spec/contracts/member-requirements/lowir/selected-parameter.rs)
+(E0053) or a clause stronger than the trait promises (E0276).
+
+Keep the same `Self::Item` inside a parameter, a bound on
+`Packet<Self::Item>` and a [return type alias](tests/spec/contracts/member-requirements/lowir/aliased-result.rs).
+If `Extract<P>` names `<P as Unpack>::Value`, expanding
+`Extract<Packet<Self::Item>>` must give the same result as
+[writing the projection directly](tests/spec/contracts/member-requirements/lowir/qualified-result.rs).
+
+Check the [body](tests/spec/contracts/member-requirements/lowir/assumed-supertrait.rs)
+under the bounds the implementation method declares. With the same
+`Self` bound, it cannot treat a parameter of type `Self::Member` as the
+selected type without proof of equality. If it
+[omits the bound](tests/spec/contracts/member-requirements/lowir/omitted-parent.rs),
+the signature still owes the trait's contract, but the body can select
+the implementation's definition. If the bounds supply two applications
+of the same trait with [different arguments](tests/spec/contracts/member-requirements/lowir/ambiguous-parent.rs),
+the shorthand is ambiguous.
 
 Support inherent associated type aliases on concrete closed owners when the
 source enables `inherent_associated_types`. A type and function of the same
@@ -327,6 +367,18 @@ can name an inherent constant that has the same spelling as a trait
 method. For example, `Self::answer` denotes the constant even in the
 body of `fn answer()`. To name the method as a function item use
 `<Self as Properties>::answer`.
+
+A private inherent constant can be used from its defining module.
+Outside that module, consider a [visible trait constant](tests/spec/constants/member-lookup/private-fallback.rs)
+of the same name. An [implementation for an unrelated type](tests/spec/constants/member-lookup/private-unavailable.rs)
+does not grant access.
+
+For an associated constant declared as `Self`, use the written receiver
+as the expression type. A [call or later assignment](tests/spec/constants/inferred-self/by-use.rs)
+can then fill in the argument of `<Cell<_> as Seed>::START`. Require a
+unique applicable implementation once the argument is known. Reject an
+[unresolved choice](tests/spec/constants/inferred-self/ambiguous.rs)
+and a [receiver with no implementation](tests/spec/constants/inferred-self/missing.rs).
 
 As in a free constant, an elided reference lifetime in an associated constant's
 type is `'static` when its trait or impl has no lifetime in scope

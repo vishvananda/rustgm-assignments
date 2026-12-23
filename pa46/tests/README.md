@@ -79,6 +79,14 @@ failing case keeps its folders for diagnosis.
     To check repeated work, inspect the first client's lowered functions
     before optimization. Check that the two unannotated wrappers are
     external calls and that the hinted choice is available to inline.
+  - `compiled-generic-relays` compiles the [provider](direct/compiled/relays.rs)
+    at levels zero and three, removes its source, then builds the
+    [client](direct/compiled/use_relays.rs) twice at level zero. Both runs
+    must preserve pointer identity and ownership, choose the second argument
+    in `reversed`, and count three calls. In both `client0.ll` and
+    `client3.ll`, inspect `selected` for a direct call to `element` and
+    `through_boundary` for a call to `boundary`. The same checks apply
+    when a client imports a library built before this optimization.
   - `compiled-boxed-receiver` removes the library source and instantiates
     a closure for two element types. It copies the payload through a
     temporary box, checks both returned pointers and observes one guard
@@ -113,6 +121,10 @@ failing case keeps its folders for diagnosis.
   - `compiled-allocators` imports a library that selects the global
     allocator. Reject a second selection in the consumer. The diamond
     uses a single selection shared by both branches.
+  - `compiled-hidden-wrapper` calls a generic method after the provider's
+    source is removed. `compiled-conventions` checks distinct calling
+    conventions through metadata and rejects a mismatched pointer.
+    `compiled-const-limit` checks short, allowed and denied evaluations.
   - `compiled-visibility` removes a metadata-only provider. A public generic
     function remains callable and a direct call to its private helper fails.
   - a `cdylib` and `rlib` built together, with one client using the shared
@@ -146,7 +158,10 @@ failing case keeps its folders for diagnosis.
     - human: `error[CODE]: message`, then ` --> file:line:column`
     - short: `file:line:column: error[CODE]: message`
     - JSON: one message object per line, with rustc's keys and spans
-  - The primary span names the same file as rustc's.
+  - The primary span names the same file as rustc's. Human cases with
+    `position` also compare the line and column. The [expansion cases](diagnostics/expansion/first.rs)
+    remove the provider source before invoking imported macros and check
+    missing format operands in plain, escaped and raw strings.
   - Any error code you give equals rustc's.
   - The output ends with rustc's `aborting due to` summary.
 

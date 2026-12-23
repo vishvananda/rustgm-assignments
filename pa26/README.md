@@ -35,7 +35,22 @@ arguments, associated output, and ordinary method requirements.
   `match`, or `loop` operand coerces its result to it, so it can fix the
   operand's type before the operator is selected, and the operator's
   result must then coerce to the same type. A call, path, or borrow
-  operand gets no type from it.
+  operand gets no type from it. When a call returns a reference consumed
+  by `Neg` or `Not`, evaluate the call once and pass its returned pointer
+  directly to the operator. See [the call operand](tests/spec/operators/unary-uncoerced-reference.rs).
+- Pass an expected result through nested unary operators to a block,
+  including a labeled block. Check each operator using the resulting
+  operand type. For [inferred closure operands](tests/spec/hosted-deferred-operands/main.rs),
+  use the first call to resolve open types before numeric fallback.
+  A shift count may have a different width and an overloaded operation
+  may return a type distinct from either input. Prove the selected
+  operator and its associated output in each case.
+- For [loop and labeled exits](tests/spec/hosted-coercion-joins/main.rs),
+  find a common reference target and adjust each exit independently.
+  A later array element can provide the wide destination for earlier
+  elements. Retain the selected dereference calls and object metadata,
+  including in casts inside a closure.
+
 - For shared indexing, borrow the receiver, evaluate the index, and dereference
   the selected `Index` call's returned reference as a place. Use `IndexMut`
   for writes and mutable borrows, with the same `Index::Output` and the
@@ -59,7 +74,11 @@ arguments, associated output, and ordinary method requirements.
   assignments. An overloaded assignment evaluates its destination before
   the right-hand side and uses the selected mutable receiver call. Preserve
   two-phase receiver reservation where applicable. A borrow for mutable
-  square indexing itself is immediate.
+  square indexing itself is immediate. When a [mutable place](tests/spec/assignment/trait-order.rs)
+  comes from a call, keep its returned address across the evaluation of
+  the right-hand side. A single reborrow for the assignment method needs
+  no extra pointer slot. Check the [generic case](tests/spec/assignment/generic-order.rs)
+  for the same order of effects.
 - Select canonical methods through the same qualified, lexical, and
   parameter-bound lookup used for user traits. Retain the usual orphan and
   overlap checks, and verify normal call and reification requirements.
@@ -71,6 +90,15 @@ The result still cannot promise a static borrow of caller data. For an
 indexed closure, check whether the call needs a mutable receiver before
 choosing between `Index` and `IndexMut`. Exercise manual `Copy` implementations
 against the hosted declarations as in [the wrapper test](tests/spec/hosted-copy-u8/main.rs).
+
+For an [implementation restricted to a lifetime](tests/spec/hosted-conditional-copy/main.rs),
+check the lifetime at each by-value read, including the first read of a
+wrapper such as `Option<Byte<'a>>`. Borrowing the wrapper or reading just
+its reference field does not require copying the wrapper.
+When a method requires `T: 'a` and calls a [visitor](tests/spec/hosted-callback-copy/main.rs)
+with a value containing `'a`, first prove the bound at the call. Inside
+the visitor, the same bound can justify copying an extracted entry.
+Without the bound, a generic function cannot duplicate that entry.
 
 ## Comparisons and library values
 
@@ -139,7 +167,9 @@ the implementation before the literal defaults to `i32`. Check both
 operand orders and the [result of the call](tests/spec/hosted-numeric-input/reverse.rs).
 A [user-defined operand](tests/spec/hosted-numeric-input/overload.rs)
 can select another implementation. A shift count can have a different
-width from the value being shifted.
+width from the value being shifted. An [explicit `u32` index](tests/spec/hosted-numeric-input/typed-reject.rs)
+cannot be inferred as `usize`. Report the incompatible operands of
+`stride * index` even when the closure is called by a macro.
 
 In a sort callback, `(key(a), a).cmp(&(key(b), b))` can shorten both
 borrows to the comparison. In a nested closure, a later call can supply
@@ -371,7 +401,14 @@ satisfy either requirement.
 A [generic accumulator](tests/spec/hosted-family-accumulator/main.rs)
 can pass `Vec::new` to one method and a closure to another. When both
 methods use the same associated family, retain the vector type so that
-`acc.push(item)` can infer its element type.
+`acc.push(item)` can infer its element type. The vector can come from
+[a nested call](tests/spec/hosted-nested-family-accumulator/main.rs)
+or an array of results of the same family.
+
+When an iterator supplies `Item = A`, a [bound on the item](tests/spec/hosted-projected-copy/main.rs)
+such as `I::Item: Copy` lets the body copy and clone values of `A`.
+This includes iterators declared as associated types. Keep the bound
+local to the body that requires it.
 
 A [parser chain](tests/spec/hosted-opaque-capture/main.rs) can produce its
 next parser inside a callback. Its marker field can use an error type
@@ -572,6 +609,11 @@ The initial pair alone need not determine that lifetime.
 In a [parser pair](tests/spec/hosted-opaque-operand/main.rs) the second
 operand supplies the output type through its own opaque bound. This
 inference also applies when callable types implement the parsing trait.
+For a [returned callback](tests/spec/hosted-opaque-call-input/main.rs),
+match the argument against the input tuple of its public `Fn` bound.
+A shared reference to that callback and adapters that forward its output
+preserve the argument's lifetime. A supertrait such as `Fn(I) -> I`
+also constrains the output.
 When a [parser factory](tests/spec/hosted-opaque-invocation/main.rs)
 returns `impl Fn`, invoking it can determine the input type. Use
 the result of `and_then` to determine the remaining output and error types.
@@ -794,7 +836,15 @@ In a [pair of parsers](tests/spec/hosted-callable-pair/main.rs), a generic
 function item can implement the parser trait through its callable signature.
 Infer the item's input and both parsers' common error type before checking a
 callback on that error. The bound must still hold for every input lifetime.
-The `wrong_error` case gives the second parser a fixed, incompatible error type.
+In the `wrong_error` case, the second parser returns `()` as its error.
+The first parser's error `E` is fixed by the caller, so the method cannot
+apply even if the second parser's success type is still unknown.
+
+Check [competing methods](tests/spec/hosted-callable-lookup/competing.rs)
+before choosing one. An implementation requiring a callback to return
+`Result<T, u8>` cannot use a function returning `Result<u32, u16>`, even
+while `T` is unknown. When both methods apply, reject the ambiguous call
+and allow the caller to name the intended trait explicitly.
 
 A [transaction callback](tests/spec/hosted-transaction-callback/main.rs)
 can call another function that borrows the same mutable context.
@@ -1251,6 +1301,20 @@ a bound such as `&'a A: Neg<Output = A>` can also determine the lifetime
 of a reborrow used in `(&**self).neg()`. Resolve the associated output
 under the caller's bound. Reject a call that would need a static borrow
 of an input supplied for a shorter lifetime.
+
+For [method calls through a pointer](tests/spec/hosted-receiver-inference/main.rs),
+determine the final dereference target when looking up the method.
+For example, `value.clone()` on `Rc<_>` needs a known target even though
+`Rc` itself implements `Clone`. A later annotation can still supply the
+type for `Rc::clone(&value)`. Follow the selected `Deref::Target` of
+a user-defined pointer. A known target such as `[T]` can contain an
+inferred element type, and a numeric literal can await its final width.
+
+Resolve the result of an [inferred range index](tests/spec/hosted-range-receiver/main.rs)
+before checking the next method call. In a closure, the range in
+`values.get(start..)` can determine that the borrowed result is a slice
+even if the call that supplies the closure's input comes later. Check
+the index type against the selected implementation.
 
 When an argument defaults to an [associated element type](tests/spec/hosted-open-deref/main.rs),
 a method call can determine the element through `Deref::Target`. Use

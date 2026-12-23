@@ -31,6 +31,14 @@ binders: supplying a late lifetime explicitly is invalid. Resolution of a bare
 path in an argument follows Rust's type/const ambiguity rules; a const block can
 select the value namespace explicitly.
 
+A fixed [array pattern in a local binding](tests/spec/arguments/array-pattern/local.rs)
+can tell a generic initializer the array length and leave the element type
+to later uses. A [match arm](tests/spec/arguments/array-pattern/open-match.rs)
+or [conditional pattern](tests/spec/arguments/array-pattern/open-condition.rs)
+needs to know whether its input is an array or a slice before checking
+the elements. Apply this rule to a [variant field](tests/spec/arguments/array-pattern/nested.rs)
+even when the enum is known.
+
 An enum named in a [unit pattern](tests/spec/constructors/qualified/explicit.rs)
 carries its arguments into the match. Infer an [omitted argument](tests/spec/constructors/qualified/inferred.rs)
 from the scrutinee and reject a [conflicting one](tests/spec/constructors/qualified/different.rs).
@@ -136,6 +144,10 @@ relationships use the same proof. One-way bounds do not establish equality.
 Retain inferred call requirements until the body lifetime proof can validate
 them, including nested composite uses and unused generic bodies. Concrete
 specializations must still satisfy their substituted requirements.
+[Selecting a function item](tests/spec/bounds/item-lifetime.rs) with
+`::<'static, (U, u16)>` must prove `U: 'static` when its type parameter
+must outlive the named lifetime, even if the caller
+[never invokes the item](tests/spec/bounds/item-lifetime-reject.rs).
 
 Perform initialization, move, promotion, region and loan checks on unused
 bodies too. Reject double moves, uninitialized reads, invalid field moves,
@@ -216,6 +228,14 @@ empty LowIR when it demands no concrete instance.
 `--emit-patterns` inspects coverage for canonical instantiated fields and
 module visibility. It uses PA13's selected-pattern format. The other
 inspection commands retain their original obligations.
+
+A constructor can take a thin reference [returned by a call](tests/spec/arguments/branch-lifetimes/borrowed-first.rs)
+directly as a field value. Preserve the borrow and the return convention
+without a separate store and reload of the argument. A [match arm](tests/spec/arguments/branch-lifetimes/match-borrowed-first.rs)
+can shorten the lifetime with a single reborrow of the same address.
+Keep the storage needed by separate dereferences. When computing field
+addresses, two consecutive identical index instructions in a block can
+share one result.
 
 The LowIR dialect, entry adapter `main`, aggregate calling convention, globals,
 scalar operations and cleanup vocabulary are inherited from PA11–PA17. Ordinary

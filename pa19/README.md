@@ -125,6 +125,32 @@ and a `&mut Program` argument, alone or in a tuple, coerces to `&Program`
 under a fresh lifetime. A second implementation leaves the input to the
 argument's own type (`tests/spec/trait-argument-coercion/`).
 
+Include [aggregate bounds](tests/spec/trait-inference/aggregate-numbers/)
+when solving numeric literals. For example, given `struct Pixel<T: Sample>
+{ value: T }` and only `impl Sample for u8`, the field in
+`Pixel { value: 4 }` has type `u8`. A tuple constructor, enum variant
+or assignment through `Pixel<_>` uses the same bound. Check all trait
+arguments before choosing an implementation. If both `u8` and `u16`
+remain possible, leave the literal open for more context or ordinary
+numeric fallback. Check its range against the inferred type. Reading
+an unknown field in `pixel.value + 1` leaves its type open because the
+right operand can have a different type.
+
+A unique [caller bound](tests/spec/trait-argument-coercion/caller-slice.rs)
+can supply the slice type for an array argument. Apply it to both
+`reader.read(values)` and `Read::read(&reader, values)` after the first
+operand establishes the receiver. A pair of
+[competing bounds](tests/spec/trait-argument-coercion/competing-slices.rs)
+cannot choose a slice type by declaration order.
+
+When a generic argument shortens a [fresh shared borrow](tests/spec/impl-lifetimes/rhs-elided.rs),
+check its lifetime and pass the address directly through a single safe
+reborrow. Keep any storage needed by later dereferences. For an unchanged
+[slice or string view](tests/spec/trait-inference/text-pattern-result.rs)
+passed as a value, copy the data pointer and length together at the original
+evaluation point. A subslice or a new slice built from an array still needs
+its own length.
+
 A unique compatible impl may expose a partial type constructor or array length
 before every parameter is resolved. Retain that candidate and its unfinished
 conditions while other body goals determine the remaining inputs. Partial input
@@ -249,7 +275,9 @@ local trait from `Sub` to `Add` should leave its role unchanged. Use a slice
 pattern to inspect a returned slice here. A slice pattern reads its input's
 shape, so first make the trait progress that can still determine a call's
 result: a selected bound or a unique implementation fixes `value.pick()`'s
-open trait argument, while two candidate bounds leave it ambiguous. A literal
+open trait argument, while [two candidate bounds](tests/spec/receiver-bounds/bound-argument-slice-pattern-two-bounds.rs)
+leave it ambiguous. If the shape remains unknown, report that the match needs
+type annotations. A literal
 pattern also constrains such a result, as in rustc. A string literal relates
 `&'static str` to its input without resolving it first, so `"true"` fixes the
 open referent of `flag.view()` to `str` before the pending goal selects

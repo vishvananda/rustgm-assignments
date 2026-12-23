@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_commit": "634f79ebc2212b6a7b64461ba68489462eb04a3b",
-  "backend_lock_sha256": "34f018d18a25eee0f313e19ae0ecc58dbcf955dfd97968fffdb63729655b4d87",
+  "source_commit": "2eaaafb1a9819d1d58c7b10d473aff527750aa60",
+  "backend_lock_sha256": "f93b88929cbc62a7705918924d447e8fc49a7abbeed69e7dd538c932d34e42c7",
   "cases": {
     "pa1": 51,
     "pa2": 142,
@@ -11,28 +11,28 @@
     "pa6": 272,
     "pa7": 187,
     "pa8": 191,
-    "pa9": 205,
+    "pa9": 207,
     "pa10": 96,
     "pa11": 194,
-    "pa12": 147,
+    "pa12": 149,
     "pa13": 830,
     "pa14": 126,
     "pa15": 269,
-    "pa16": 460,
+    "pa16": 465,
     "pa17": 228,
-    "pa18": 578,
-    "pa19": 1355,
-    "pa20": 2011,
-    "pa21": 1100,
-    "pa22": 435,
-    "pa23": 555,
-    "pa24": 1657,
+    "pa18": 584,
+    "pa19": 1365,
+    "pa20": 2044,
+    "pa21": 1121,
+    "pa22": 436,
+    "pa23": 572,
+    "pa24": 1695,
     "pa25": 534,
     "pa26": 996,
-    "pa27": 441,
+    "pa27": 443,
     "pa28": 633,
     "pa29": 342,
-    "pa30": 184,
+    "pa30": 186,
     "pa31": 78,
     "pa32": 22,
     "pa33": 27,
@@ -44,11 +44,11 @@
     "pa39": 27,
     "pa40": 9,
     "pa41": 448,
-    "pa42": 76,
+    "pa42": 78,
     "pa43": 22,
     "pa44": 12,
     "pa45": 10,
-    "pa46": 132
+    "pa46": 142
   },
   "verification": {
     "schema": 1,
@@ -216,9 +216,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 205,
+            "count": 207,
             "unit": "cases",
-            "declared": 205
+            "declared": 207
           }
         },
         "progress": [
@@ -273,9 +273,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 147,
+            "count": 149,
             "unit": "cases",
-            "declared": 147
+            "declared": 149
           }
         },
         "progress": [
@@ -349,9 +349,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 460,
+            "count": 465,
             "unit": "cases",
-            "declared": 460
+            "declared": 465
           }
         },
         "progress": [
@@ -387,9 +387,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 578,
+            "count": 584,
             "unit": "cases",
-            "declared": 578
+            "declared": 584
           }
         },
         "progress": [
@@ -406,9 +406,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1355,
+            "count": 1365,
             "unit": "cases",
-            "declared": 1355
+            "declared": 1365
           }
         },
         "progress": [
@@ -425,9 +425,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 2011,
+            "count": 2044,
             "unit": "cases",
-            "declared": 2011
+            "declared": 2044
           }
         },
         "progress": [
@@ -444,9 +444,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1100,
+            "count": 1121,
             "unit": "cases",
-            "declared": 1100
+            "declared": 1121
           }
         },
         "progress": [
@@ -463,9 +463,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 435,
+            "count": 436,
             "unit": "cases",
-            "declared": 435
+            "declared": 436
           }
         },
         "progress": [
@@ -482,9 +482,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 555,
+            "count": 572,
             "unit": "cases",
-            "declared": 555
+            "declared": 572
           }
         },
         "progress": [
@@ -501,9 +501,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1657,
+            "count": 1695,
             "unit": "cases",
-            "declared": 1657
+            "declared": 1695
           }
         },
         "progress": [
@@ -558,9 +558,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 441,
+            "count": 443,
             "unit": "cases",
-            "declared": 441
+            "declared": 443
           }
         },
         "progress": [
@@ -615,9 +615,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 184,
+            "count": 186,
             "unit": "cases",
-            "declared": 184
+            "declared": 186
           }
         },
         "progress": [
@@ -1021,9 +1021,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 76,
+            "count": 78,
             "unit": "cases",
-            "declared": 76
+            "declared": 78
           },
           "targets": {
             "target": "test-targets",
@@ -1371,12 +1371,18 @@
         "gates": {
           "cargo": {
             "target": "test",
-            "count": 132,
+            "count": 142,
             "unit": "cases",
-            "declared": 132,
+            "declared": 142,
             "case_ids": [
               "diagnostics/capped-lint-warning-human",
               "diagnostics/capped-lint-warning-json",
+              "diagnostics/diagnostic-expansion-escaped",
+              "diagnostics/diagnostic-expansion-forward",
+              "diagnostics/diagnostic-expansion-missing",
+              "diagnostics/diagnostic-expansion-raw",
+              "diagnostics/diagnostic-expansion-reject",
+              "diagnostics/diagnostic-expansion-unresolved",
               "diagnostics/feature-stable-human",
               "diagnostics/feature-stable-json",
               "diagnostics/macro-expansion-json",
@@ -1396,7 +1402,11 @@
               "direct/compiled-archive-mismatch",
               "direct/compiled-boxed-receiver",
               "direct/compiled-boxed-tree",
+              "direct/compiled-const-limit",
+              "direct/compiled-conventions",
               "direct/compiled-diamond",
+              "direct/compiled-generic-relays",
+              "direct/compiled-hidden-wrapper",
               "direct/compiled-inline-reader",
               "direct/compiled-local-symbols",
               "direct/compiled-palette",

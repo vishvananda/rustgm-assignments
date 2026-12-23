@@ -29,6 +29,12 @@ libraries its dependencies produced.
 - **Probe.** A build script may test the compiler with a file or standard
   input. The probe succeeds exactly when the crate compiles.
 
+For [long constant evaluations](tests/direct/compiled/long_eval.rs),
+count loop backedges and calls. At two million, apply
+`long_running_const_eval` at the constant being evaluated. The default
+is deny. An allowance on a constant also covers its array length.
+Keep a separate guard against runaway evaluations.
+
 ## Separate compilation
 
 Extend [PA32](../pa32/README.md)'s standalone `core` approach through
@@ -64,6 +70,11 @@ dependency's source again at every step would check *n(n + 1)/2* crates.
    re-exports, allocator requirements and native links. Include enough
    information to locate transitive dependencies. A list of build inputs
    alone cannot satisfy a consumer. The on-disk encoding is yours.
+   A public result type can live in a private module. Publish the
+   [generic methods](tests/direct/compiled/wrapper.rs) a client can call
+   even when the client cannot write a path to that type. A metadata-only
+   request checks bodies and preserves [calling conventions](tests/direct/compiled/calling.rs)
+   without requiring native code for those conventions.
    For a concrete Rust function marked `#[inline]` or a small accessor
    without an inline hint, make the checked body available to the
    client's optimizer for direct calls. Also publish a native entry for
@@ -80,6 +91,14 @@ dependency's source again at every step would check *n(n + 1)/2* crates.
    with distinct local symbols. Use the library's object for its existing
    functions and statics. Two branches of a diamond may instantiate the same
    template, but they must link the shared provider just once.
+   An imported generic function marked `#[inline]` may just pass its
+   arguments unchanged to another function and return its result.
+   After specialization, check the calling convention, argument order,
+   result, side effects and drops. In the [level-zero client](tests/direct/compiled/use_relays.rs),
+   call the indexing function directly through two such wrappers.
+   Keep the wrapper available for function pointers and respect
+   `#[inline(never)]`. Use the ordinary library metadata at both provider
+   optimization levels.
    A package can [depend on itself for tests](tests/workspaces/tested/calc/Cargo.toml)
    to enable a feature. Cargo can then supply the same library under the
    same alias twice. Accept repeated bindings to the same provider, keep
@@ -191,7 +210,11 @@ because Cargo and build scripts parse them.
 - **Diagnostics.** Write rustc's human format, `error[E0308]: …` with
   `--> path:line:column`, and with `--error-format=json` write rustc's
   message objects. The wording is yours, but the primary span must name the
-  file that rustc's names.
+  file that rustc's names. For [expansion errors](tests/diagnostics/expansion/first.rs),
+  report the line and column of the call in the client when the offending
+  tokens come from imported rules. Keep the position of an argument supplied
+  by the caller. When `format_args!` has too few operands for its implicit
+  placeholders, point to the first such placeholder in the source string.
 - **Outputs.** Leave every file the requested emit kinds name, using Cargo's
   names. A library built with `--emit=dep-info,metadata,link` leaves
   `lib<crate><extra>.rlib`, `lib<crate><extra>.rmeta` and `<crate><extra>.d`.

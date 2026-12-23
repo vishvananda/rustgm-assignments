@@ -15,6 +15,9 @@ existing LowIR backend contract.
   marker-only objects and aliases. Distinguish user traits from builtin markers
   by resolved identity. Retain the binding time of defaulted object lifetimes,
   including defaults supplied by container parameters and supertraits.
+  [Permuting bound lifetimes](tests/spec/lifetimes/binder-order.rs)
+  or leaving one unused preserves the object type. Two independent
+  lifetime slots still differ from [one repeated slot](tests/spec/lifetimes/binder-repeat-reject.rs).
   A function pointer in a local annotation introduces its own lifetime
   binder. In `fn(&dyn Query, &Ask) -> u32`, the object borrows for the
   first reference's lifetime. A function requiring `&'static dyn Query`
@@ -85,7 +88,10 @@ existing LowIR backend contract.
   object's principal unchanged. A forwarding impl whose bound the object
   cannot meet does not cause a conflict, even through a generic wrapper.
   Check for a matching supertrait or written implementation first
-  (`tests/spec/members/object-coherence/`).
+  (`tests/spec/members/object-coherence/`). Compare the arguments of
+  each supplied trait and the associated types the object specifies.
+  An object with `Item = u8` cannot supply `Item = u16`. A single
+  `Read<'a>` bound cannot supply `for<'b> Read<'b>`.
 - Permit nominal struct-tail reference `as` casts through the existing object
   coercion proof and selected terminal conversion. Preserve single evaluation,
   prefix storage, virtual dispatch, mutability and borrowed object lifetimes.
@@ -137,7 +143,10 @@ existing LowIR backend contract.
   current search. Discard conditional results that depend on a
   failed candidate and check the rest of the record for raw pointers.
   A [cycle through another ordinary trait](tests/spec/markers/nested-obligations/inductive.rs)
-  cannot use a provisional marker result to prove itself.
+  cannot use a provisional marker result to prove itself. If a
+  [sibling field](tests/spec/markers/nested-obligations/sibling.rs)
+  establishes the same marker through an independent marker cycle,
+  the ordinary trait may use that proof in either field order.
   When [several methods](tests/spec/markers/nested-obligations/table.rs)
   share a trait object table, select the implementation once for each
   trait and its arguments. Resolve default and overridden methods
@@ -169,6 +178,15 @@ make different demands. At the use site, substitute the bindings and
 prove the declared bounds in the caller's environment. Check generic
 parameters, outlives promises and [equalities with an inherited member](tests/spec/members/inherited-equality-reject.rs).
 A caller cannot acquire a missing `Copy` bound by writing a binding.
+
+Keep the type variables in an object conversion connected to the body.
+A [later use](tests/spec/conversions/open-storage/late-input.rs) can fix
+the source type, and a [virtual call's expected result](tests/spec/conversions/open-storage/virtual-result.rs)
+can fix the argument in `dyn Sample<_>`. Resolve an omitted associated
+binding even in a [struct tail](tests/spec/conversions/open-storage/tail.rs).
+Prove the full implementation and lifetime requirements before emitting
+a vtable. Reject a [failed bound](tests/spec/conversions/open-storage/bad-bound.rs)
+or an [ambiguous target](tests/spec/conversions/open-storage/ambiguous.rs).
 
 Before unsizing a shared reference, a covariant field can use a
 [shorter borrow](tests/spec/lifetimes/shorten-view-inline.rs). Check

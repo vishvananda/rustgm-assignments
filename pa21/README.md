@@ -36,7 +36,10 @@ result does not name the binder's lifetimes: `F: for<'a> Apply<&'a T, Out = X>`
 infers `X` from the normal form of `<F as Apply<&'a T>>::Out` for a fresh `'a`,
 and the call still proves the clause for every lifetime. A caller premise whose
 result names the bound lifetime, as `Out = &'a u8`, supplies no single `X` and
-rejects (`tests/spec/binders/equality-arguments/`). A clause that settles an
+rejects (`tests/spec/binders/equality-arguments/`). A result borrowing
+[an outer lifetime](tests/spec/binders/equality-arguments/outer-result.rs)
+can determine `X`, since every choice of the inner lifetime gives the
+same result. A clause that settles an
 open input, as `F: for<'a> Apply<&'a Pair>` does for `f.apply(&value)`, gives
 the input a fresh lifetime for each bound one, never `'static`, and the
 borrowed argument then coerces to it.
@@ -105,6 +108,14 @@ body operation only in that caller's environment. Preserve quantified proof
 scopes through normalization, header waits, specialization and concrete body
 instance validation. A semantic inspection alone is not a completed region proof.
 
+Check a [written aggregate type](tests/spec/binders/nominal-uses/) even
+when no constructor runs. If `Row<T>` requires `T: for<'a> Read<'a>`,
+then a parameter, field, constant or unused local of that type needs
+the same proof. For `Row<_>`, wait until later field reads or assignments
+determine the argument. Check it in the caller's scope, including any
+higher-ranked bounds on the caller. An implementation for `'static`
+alone cannot satisfy this requirement.
+
 Use user-defined traits and scalar or reference programs to exercise these
 rules. Later assignments cover trait objects, closures, and library iterators.
 See the pinned
@@ -118,11 +129,24 @@ and trait inputs, and separate family arguments. Validate arity, parameter kinds
 visibility, result bounds and each family's where clauses, including unused impls.
 A definition cannot strengthen the declared application requirements.
 
+Check each [family's result bounds](tests/spec/families/member-bounds/)
+under its own parameter bounds and where clauses. For example,
+`type Map<K>: Lookup<K::Id> where K: Key` can use the associated type
+`Id` from `Key`. The clause applies only to `Map`.
+A [family equality](tests/spec/families/member-bounds/borrow.rs) that
+borrows `Self::Word` for `'a` can use the family's own `Self::Word: 'a`
+clause. Reject the equality if that [bound is missing](tests/spec/families/member-bounds/borrow-reject.rs)
+and no other premise proves it.
+
 Apply the pinned rules for required where clauses on GAT declarations, including
 requirements inferred from method uses, their intersection across multiple uses
 and propagation through associated result bounds. Do not assume every GAT needs
 `Self: 'a`, or omit a required clause because the current impl happens to work.
 Use the retained typed signatures and contracts to compute these requirements.
+For `fn view<'a>(&'a self) -> Self::View<'a, Self::Id<u16>>`, the
+[projected argument](tests/spec/families/required/projected-argument.rs)
+outlives the borrow. The declaration of `View<'a, T>` therefore requires
+both `Self: 'a` and `T: 'a`.
 
 A projection outlives a lifetime when every input of its application does, even
 when no bound states it. Apply this in impl headers and associated definitions
@@ -170,6 +194,14 @@ own identity and checked hidden concrete type; callers use the published bounds.
 A matching hidden representation does not make two opaque declarations equal.
 Return values must establish one compatible hidden type and satisfy its declared
 bounds through ordinary body typing.
+
+Use the [public bound](tests/spec/opaque/bound-inputs/element.rs)
+of an opaque receiver to determine the argument coercion, even for a
+projected return type. In the defining body, prove the result's bounds
+before defaulting a [literal inside a constructor](tests/spec/opaque/bound-inputs/hidden-literal.rs).
+A [higher-ranked bound](tests/spec/binders/argument-coercion/reborrow.rs)
+opens a fresh lifetime for each call. Reborrow a mutable argument as shared
+for that call and permit a later write when the borrow has ended.
 
 A [default argument that uses `Self`](tests/spec/opaque/default-self/)
 refers to the result itself. In `fn key(n: u32) -> impl Pair`, the
@@ -284,6 +316,10 @@ For a [pair of opaque values](tests/spec/opaque/primitive-results/cases/lowir/pa
 a public `Output = u8` determines a type argument of `pair`. The enclosing
 return type can determine the error type of both operands later. Reject
 [an incompatible error type](tests/spec/opaque/primitive-results/cases/lowir/wrong-error.rs).
+When the returned call supplies a different error type from the one
+promised by `impl Parser<..., Error = E>`, report the mismatch at the
+declared return bound. Inserting another adapter inside the call must
+leave that location unchanged.
 
 Implement edition-2024 generic capture and explicit `use<...>` capture bounds
 under the pinned rules. Preserve type, const and lifetime capture, including

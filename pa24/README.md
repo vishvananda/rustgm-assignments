@@ -19,6 +19,8 @@ LowIR instances.
   with an [annotated reborrow](tests/spec/captures/discard-reborrow.rs).
   The reborrow needs access to the referent when the closure runs. Check
   whether capturing that access conflicts with an existing loan.
+  Coercing a captured `&mut T` to a [discarded shared reference](tests/spec/captures/discard-reborrow-reject.rs)
+  also borrows the referent. Keep that loan live through the closure's last use.
 - Give each closure expression a distinct anonymous identity. Infer its inputs
   and result from annotations, calls and contextual callable requirements.
   A [match assigned back to a capture](tests/spec/match-write/write-back.rs)
@@ -107,10 +109,21 @@ LowIR instances.
   A written `Choice<&'a Row>` fixes its lifetime. Check that the chosen
   result can be returned from every possible branch, including when the
   reference is mutable.
+  Check a [written closure parameter](tests/spec/callback-formation/unused-short.rs)
+  even if no call follows. If `Held<'a>` requires `'a: 'static`, the
+  [enclosing function](tests/spec/callback-formation/read.rs) must supply
+  that bound. Inside the closure, retain the enclosing generic bounds
+  when checking a [local type](tests/spec/callback-formation/stored.rs).
+  Compare the [same declaration without the bound](tests/spec/callback-formation/stored-short.rs).
   In an [immediate call](tests/spec/immediate-object/inferred.rs), the
   argument can fill in an omitted type inside a closure's written parameter
   before a method is selected through one of its fields. Preserve the
   parameter's own borrow lifetime and check the actual argument.
+  When the argument is a [constructor or tuple](tests/spec/immediate-inputs/caller.rs),
+  use the lifetimes of the enclosing function to check the inferred
+  parameter and result together. Keep independent lifetimes distinct.
+  A [swapped result](tests/spec/immediate-inputs/swapped.rs) or a
+  [borrow of a local](tests/spec/immediate-inputs/local.rs) must fail.
   A call that builds an array through a [generic callback](tests/spec/array-result-inputs/)
   uses the expected element type when checking the callback's result.
   This can determine an associated input of a trait constructor inside it.
@@ -263,7 +276,10 @@ LowIR instances.
   on a type being uncallable: `impl<T, F: FnMut(&T, &T) -> bool> P<T> for F`
   is disjoint from `impl P<u8> for Local` and, for `P`, from `impl P for u8`.
   `&F` is callable only through `F: Fn` and `&mut F` through `F: FnMut`.
-  Function pointers and callable objects remain possible implementers
+  A safe Rust function pointer can satisfy a callable bound when its
+  input types, arity and output match. An unsafe or foreign function
+  pointer cannot. Check the call trait and signature supplied by a
+  callable object before declaring an overlap
   (`tests/spec/callable-coherence/`).
 - Coerce noncapturing closures to compatible function pointers through the
   existing calling convention. Check inputs, result and callable safety. A
@@ -317,11 +333,24 @@ LowIR instances.
   `Output` equality. Keep the lifetime of its `Error` when matching the
   alternatives. Both must accept the same input and agree on the result
   and error types, even when only one alternative is called.
+- In `F: for<'a> FnMut(L::Item<'a>)`, each call can borrow the lender
+  for a fresh lifetime. The associated type's `where Self: 'a` clause
+  applies when the callback input is formed. Check it with the actual
+  lender. A [second visit](tests/spec/lending-inputs/twice.rs) can see
+  the first visit's update. The same rule applies to a [stored
+  callback](tests/spec/lending-inputs/filter.rs).
+  Reject a [borrow that escapes](tests/spec/lending-inputs/escape.rs)
+  or a [lender that cannot support the bound](tests/spec/lending-inputs/short.rs).
+  An [explicit `'static` argument](tests/spec/lending-inputs/fixed.rs)
+  needs its outlives proof at the declaration.
 - A [callback view](tests/spec/projection-inputs/) can use a projected
   default such as `<Borrow<&'v mut T> as Raw>::Elem`. When checking
   `for<'v> FnOnce(View<'v, T>)`, the borrow in the input gives
-  `T: 'v` at each invocation. Requiring `T: 'static` or returning the
-  borrowed input still needs a separate proof.
+  `T: 'v` at each invocation. If [`T` is a reference](tests/spec/projection-inputs/borrowed.rs),
+  keep its caller lifetime in both the referent and the projected element.
+  A callback receiving [just the element](tests/spec/projection-inputs/element.rs)
+  may use it for that lifetime. Requiring [`'static`](tests/spec/projection-inputs/element-static-reject.rs)
+  or returning the borrowed view still needs a separate proof.
 - A [wrapper](tests/spec/wrapped-output/) can implement a trait with
   `type Output = R` when its callback implements `FnOnce() -> R`.
   Infer the result before using its fields or methods, including when
@@ -367,8 +396,10 @@ LowIR instances.
   An earlier call can return a type with an unknown argument, such as
   `M::Value<Buffer<_>>`. When the next call takes that same abstract
   family, the closure can use the [buffer's methods](tests/spec/family-callable-inputs/accumulator/assignment.rs)
-  to determine the missing element type. Keep both family applications
-  subject to their original bounds.
+  to determine the missing element type. This also applies when the
+  [first call is nested](tests/spec/family-callable-inputs/accumulator/nested.rs)
+  inside the second. Keep both family applications subject to their
+  original bounds.
   An opaque result that captures a callback can still expose its
   declared associated item type. Use that type to choose between
   implementations taking owned or borrowed items, even when the
@@ -440,8 +471,10 @@ LowIR instances.
   borrowed tuple field in a result. Infer the [tuple fields](tests/spec/mapped-tuple-fields/tuple.rs)
   even when their lifetimes are still open. A lifetime inferred while
   checking the mapper constrains its caller, just as one inferred
-  before checking the mapper does. The mapper cannot
-  [return the field as static](tests/spec/mapped-tuple-fields/tuple-reject.rs)
+  before checking the mapper does. A [helper](tests/spec/mapped-tuple-fields/reborrow.rs)
+  may reborrow that field. A helper that returns [independent static data](tests/spec/mapped-tuple-fields/shorten.rs)
+  can supply a shorter covariant result without demanding a static input.
+  The mapper cannot [return the field as static](tests/spec/mapped-tuple-fields/tuple-reject.rs)
   unless its input permits that.
   A [nested callback](tests/spec/nested-parser-inputs/closure.rs)
   can determine the referent of an outer `&mut _` parameter. The data
@@ -476,6 +509,13 @@ LowIR instances.
   the borrow for `I` while the function determines its referent. This
   lets an array borrow coerce to a slice. A [returned slice](tests/spec/borrowed-dispatch/borrow.rs)
   still borrows that array and cannot [escape](tests/spec/borrowed-dispatch/escape-reject.rs).
+  When a [wrapped closure](tests/spec/wrapped-inputs/static.rs) forwards a
+  method argument through a generic function, the result keeps the
+  argument's lifetime. A [short borrow](tests/spec/wrapped-inputs/escape-reject.rs)
+  cannot supply a static result.
+  This also applies when [one opaque result](tests/spec/wrapped-inputs/relay.rs)
+  exposes the associated output of another. Resolve that output using
+  the lifetime of the actual argument.
   A [factory that returns a parser](tests/spec/borrowed-adapters/adapter.rs)
   can wrap a generic function whose associated output borrows the input.
   Resolve that output before determining which borrows the parser carries.
@@ -571,7 +611,9 @@ LowIR instances.
   becomes the lifetime it stands for. A reborrow of a captured slice that
   the accumulator receives is named by the capture it equals, in the
   signature and in the hole. A borrow of a body local or of a moved capture
-  has no caller name and stays rejected. An input hole that only the body
+  has no caller name and stays rejected. A borrow of an
+  [enclosing local](tests/spec/context-hole-lifetimes/enclosing-local.rs)
+  can instead use the lifetime of the shared capture. An input hole that only the body
   settles, as digest's `buf.try_into().map(|buf| finalize_into(self, buf))`
   makes `try_into`'s open target `&mut Output<D>`, takes a lifetime the caller
   owns, just as for a written or elided annotation of the input. The caller
@@ -588,6 +630,8 @@ LowIR instances.
   the end of the binding's scope unless the caller knows that the
   callback implements [Copy](tests/spec/opaque-drop/shared-copy.rs)
   or has already moved it away.
+  The same rule applies to a [tuple field](tests/spec/opaque-drop/tuple-reject.rs).
+  Accessing a sibling leaves the opaque value in place.
   When a callback returns a tuple, a record moved out of the tuple
   can take a shorter lifetime in a new local. Check the record's variance
   and keep any borrowed value alive through the last use of that field,
@@ -673,6 +717,23 @@ LowIR instances.
   a callback's result. Use the inner call's bounds to infer the remaining
   arguments, including the error type. An incompatible element or error
   type must fail ([nested collection](tests/spec/pending-callback-inputs/gather/)).
+  Point to the inner collection call when its element requirement
+  fails after the outer result type becomes known.
+  A [method bound](tests/spec/bound-inputs/function.rs) can give a closure
+  its parameter types and the function pointer it must coerce to.
+  Reject a [capturing closure](tests/spec/bound-inputs/capture.rs) in
+  that same position.
+
+  The expected type of a [trait constructor's result](tests/spec/bound-inputs/trait-result.rs)
+  can also expose a function pointer input. For a closure that
+  [casts its argument](tests/spec/bound-inputs/casts.rs), wait for the caller
+  to determine the input type before checking the cast. Preserve the
+  input borrow on a returned slice and reject a [slice that escapes](tests/spec/bound-inputs/cast-escape.rs).
+  When [building a reader](tests/spec/bound-inputs/adapter.rs), let a
+  function item determine its stored input independently of the borrow
+  used for each call. Exclude a competing method whose associated type
+  requires an implementation missing on that input.
+
   A closure may [borrow an empty slot](tests/spec/borrowed-fallback/borrow.rs)
   before its element type is known. If a call inside the closure determines
   that type, check its lifetime in the body that owns the slot. The borrow

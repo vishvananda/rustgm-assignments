@@ -19,6 +19,13 @@ their declaration. Check calls and function-pointer coercions with the selected
 ABI, signature, safety, and lifetime constraints. A C method or pointer does
 not gain const-call permission from its spelling.
 
+On Linux x86-64, [`extern "system"`](tests/spec/named-sysv/system.rs)
+uses the same register and stack convention as C. Keep the two ABIs
+distinct in trait selection and [pointer coercions](tests/spec/named-sysv/system-as-c.rs).
+Preserve the spelling and unwind permission in library metadata.
+PA46 also checks metadata for `win64` and `efiapi`. Those signatures
+use Microsoft x64, which the native backend does not implement.
+
 For variadic C calls, apply normal coercions to fixed parameters and check
 extra arguments independently. Require the applicable C promotions at the
 source boundary. For example, pass an `f64` in place of an `f32` variadic
@@ -86,6 +93,14 @@ including a single floating field and a union of scalar bits. Transport
 unaligned bytes and padding safely. The same program calls a C function
 that takes and returns a mixed record. Apply the C classification at
 both ends of that call.
+
+In [the compact return example](tests/spec/hosted-compact-relay/main.rs),
+one Rust function returns a small value for the next Rust function to
+consume. A three-byte array fits in four bytes, and a nine-byte result
+fits in sixteen. Forward the register value when the complete object
+has traveled unchanged through private copies. Its spare bytes lie
+outside the Rust object. Preserve a separate snapshot across mutation,
+and respect the exact size of an object behind a pointer.
 
 In [the compact read example](tests/spec/hosted-compact-reads/main.rs),
 a three-byte array and a twelve-byte record each return in a wider

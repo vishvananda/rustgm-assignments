@@ -16,6 +16,8 @@ validity requirements.
   supplies permission to descendant expressions and closures. A nested item
   starts its own context. A call to an unsafe function requires permission,
   including selected methods and calls through function pointers.
+  Infer an [array of safe and unsafe pointers](tests/spec/callable-safety/array-join.rs)
+  with a common unsafe function pointer type, even when the safe pointer comes first.
 - Apply the edition's `unsafe_op_in_unsafe_fn` policy to operations in unsafe
   functions. Lexical lint levels for this policy and `static_mut_refs` can
   reach nested items independently of unsafe permission. An explicit unsafe
@@ -56,6 +58,13 @@ For a pointer into an allocation, all bytes of a published reference
 must lie inside that allocation. A zero-length view can start one past
 the last element.
 
+When [reborrowing the same slice](tests/spec/hosted-slice-reborrow/main.rs)
+through a raw pointer, keep the address and length together. If the reborrow
+is the only use of the dereference, copy the two words as a single value
+in hosted code. Capture them before any change to the source pointer. A
+subslice has its own starting address and length. In all cases, the bytes
+of the referenced elements stay in place.
+
 In [a table with empty slices](tests/spec/hosted-empty-slice-storage/main.rs),
 an empty slice still has a nonnull data pointer aligned for its element
 type. For an anonymous zero-length array, the element alignment itself
@@ -72,6 +81,8 @@ Check the byte extent separately from the element count, as in
 Without an allocation, the extent must be zero. The address must still
 be nonnull and aligned. An empty slice of an uninhabited type is valid
 because it contains no elements. Even one such element would be invalid.
+An [allocation-backed pointer](tests/spec/raw-shared-reference/uninhabited.rs)
+also cannot form a reference to an uninhabited value, even at size zero.
 When a reference to an array becomes a slice, carry the array length
 into the metadata word even if each element occupies zero bytes.
 Reading the length needs only the metadata word. Keeping that word
@@ -122,6 +133,21 @@ old values a raw pointer, a destructor or another argument can still
 observe. On replacement, finish evaluating the new value before
 destroying the old one. Follow both branches of a join and distinguish
 a last move from a copy whose source remains live.
+
+In [the copy chain](tests/spec/hosted-copy-chain/main.rs), pass the
+selected row to the next call without copying it through another private
+slot. Two consecutive transfers of the same bytes can become one when
+the intermediate slot has no other use and the endpoints are disjoint.
+Use the weaker alignment. Preserve reads at their evaluation points,
+including across pointer writes and calls. The windows in `slide` overlap
+in both directions. Each assignment must read the entire old row before
+writing the new one.
+
+The two-byte input to `pair` has only byte alignment. Preserve that
+guarantee when shortening a chain. A pointer into the middle of an
+array can start at an odd address. You may retain the full sequence
+of snapshots for a weakly aligned object, including copies between
+private slots after the initial read.
 
 ## Unions
 
