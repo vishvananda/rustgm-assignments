@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "target": "x86_64-unknown-linux-gnu",
+  "edition": "2024",
+  "panic_strategy": "abort",
+  "source": "spec/hosted-deferred-closure-captures/main.rs",
+  "source_sha256": "72e2d236701c46e0a9916ef4dd96330e10b175bc909f61397d3732ab47fa40e2",
+  "cfg": [
+    "escape_local"
+  ],
+  "compile_error": {
+    "rustc_status": 1,
+    "rustc": "lifetime may not live long enough",
+    "rustgm": "required lifetime does not outlive its target"
+  }
+}

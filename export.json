@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "4ded05170a5bf319fd0b878dfb882cb7cedca59a",
+  "source_commit": "3a54b922c13e074971079bba8841dffe28840552",
   "backend_lock_sha256": "f93b88929cbc62a7705918924d447e8fc49a7abbeed69e7dd538c932d34e42c7",
   "cases": {
     "pa1": 51,
@@ -10,7 +10,7 @@
     "pa5": 246,
     "pa6": 272,
     "pa7": 187,
-    "pa8": 191,
+    "pa8": 192,
     "pa9": 207,
     "pa10": 96,
     "pa11": 194,
@@ -21,11 +21,11 @@
     "pa16": 477,
     "pa17": 228,
     "pa18": 590,
-    "pa19": 1370,
+    "pa19": 1371,
     "pa20": 2056,
     "pa21": 1127,
     "pa22": 439,
-    "pa23": 581,
+    "pa23": 584,
     "pa24": 1715,
     "pa25": 534,
     "pa26": 996,
@@ -43,11 +43,11 @@
     "pa38": 46,
     "pa39": 27,
     "pa40": 9,
-    "pa41": 454,
+    "pa41": 458,
     "pa42": 78,
     "pa43": 22,
     "pa44": 12,
-    "pa45": 150,
+    "pa45": 165,
     "pa46": 10
   },
   "verification": {
@@ -197,9 +197,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 191,
+            "count": 192,
             "unit": "cases",
-            "declared": 191
+            "declared": 192
           }
         },
         "progress": [
@@ -406,9 +406,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 1370,
+            "count": 1371,
             "unit": "cases",
-            "declared": 1370
+            "declared": 1371
           }
         },
         "progress": [
@@ -482,9 +482,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 581,
+            "count": 584,
             "unit": "cases",
-            "declared": 581
+            "declared": 584
           }
         },
         "progress": [
@@ -958,9 +958,9 @@
         "gates": {
           "text": {
             "target": "test-text",
-            "count": 454,
+            "count": 458,
             "unit": "cases",
-            "declared": 454
+            "declared": 458
           },
           "native": {
             "target": "test-native",
@@ -1161,7 +1161,7 @@
           },
           "hosted": {
             "target": "test-hosted",
-            "count": 45,
+            "count": 47,
             "unit": "fixtures",
             "case_ids": [
               "pa44-hosted-array-async-drop",
@@ -1194,6 +1194,8 @@
               "pa44-hosted-future-send-scoped",
               "pa44-hosted-future-send-value",
               "pa44-hosted-future-sync-held",
+              "pa44-hosted-generic-async-block-send-not-send",
+              "pa44-hosted-generic-async-block-send",
               "pa44-hosted-inferred-lending",
               "pa44-hosted-lending-async",
               "pa44-hosted-lending-capture-input",
@@ -1231,9 +1233,9 @@
         "gates": {
           "cargo": {
             "target": "test",
-            "count": 150,
+            "count": 165,
             "unit": "cases",
-            "declared": 150,
+            "declared": 165,
             "case_ids": [
               "diagnostics/capped-lint-warning-human",
               "diagnostics/capped-lint-warning-json",
@@ -1270,15 +1272,28 @@
               "direct/compiled-archive-mismatch",
               "direct/compiled-boxed-receiver",
               "direct/compiled-boxed-tree",
+              "direct/compiled-cdylib-shared-static",
               "direct/compiled-const-limit",
               "direct/compiled-conventions",
+              "direct/compiled-cross-crate-async-send",
+              "direct/compiled-cross-crate-async-send-reject",
+              "direct/compiled-cross-crate-const-cell",
+              "direct/compiled-cross-crate-const-cell-chain-reject",
+              "direct/compiled-cross-crate-const-cell-reject",
+              "direct/compiled-cross-crate-const-transparent-dst",
+              "direct/compiled-cross-edition-proc-macro",
               "direct/compiled-diamond",
+              "direct/compiled-edition2015-test",
+              "direct/compiled-extern-format-check",
+              "direct/compiled-extern-format-reject",
               "direct/compiled-generic-relays",
               "direct/compiled-hidden-wrapper",
               "direct/compiled-inline-reader",
               "direct/compiled-local-symbols",
+              "direct/compiled-macro-crate-and-unused-extern",
               "direct/compiled-palette",
               "direct/compiled-palette-cell",
+              "direct/compiled-raw-ident-test-harness",
               "direct/compiled-sections",
               "direct/compiled-small-accessor",
               "direct/compiled-stale-dependent",
@@ -1286,6 +1301,7 @@
               "direct/compiled-token-escape",
               "direct/compiled-token-method",
               "direct/compiled-tokens",
+              "direct/compiled-unused-extern-impl-isolation",
               "direct/compiled-visibility",
               "direct/crate-name-attribute",
               "direct/exit-status",
@@ -1349,6 +1365,7 @@
               "options/print-file-names-extra-filename",
               "options/print-native-static-libs",
               "options/print-sysroot-target-libdir",
+              "options/print-target-features",
               "options/print-target-list",
               "options/print-unknown-kind",
               "options/probe-anyhow-nightly",
